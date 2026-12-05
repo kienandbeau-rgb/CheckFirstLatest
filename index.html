@@ -1231,28 +1231,67 @@ function autoFillLocationFromCv(cvText, forceReplaceAuto = true) {
   return '';
 }
 
+const QUERY_FLUFF_RE = /\b(?:senior|junior|snr|jnr|lead|chief|trainee|apprentice|graduate|entry[- ]level|experienced?|qualified|deputy|temporary|permanent|temp|casual|flexible|flexibility|full[- ]?time|part[- ]?time|weekends?|nights?|evenings?|day[- ]shift|overtime|remote|hybrid|home[- ]based|immediate\s+start|level\s*\d)\b/gi;
+const QUERY_STOPWORD_RE = /^(?:a|an|the|and|or|of|for|to|in|at|on|with|my|me|i|is|are|as|any|job|jobs|vacancy|vacancies|role|roles|position|positions|wanted|needed|near|new|all)$/i;
+
+function slugifyForBoard(s) {
+  return String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function normalizeSearchKeywords(raw, maxWords = 3) {
+  let s = String(raw || '').trim();
+  if (!s) return '';
+  s = s.replace(/\[[^\]]*\]|\{[^}]*\}/g, ' ');
+  s = s.replace(/\([^)]*\)/g, ' ');
+  s = (s.split(/\s*[|\u00b7\u2013\u2014,\/]\s*|\s+-\s+|:\s*/)[0] || s).trim();
+  s = s.replace(/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/gi, ' ');
+  s = s.replace(/[,\u00b7\u2013\u2014]\s*(?:in|near)\s+[A-Za-z][A-Za-z\s'-]*$/i, ' ');
+  s = s.replace(/\b(?:in|near)\s+[A-Za-z][A-Za-z\s'-]*$/i, ' ');
+  s = s.replace(QUERY_FLUFF_RE, ' ');
+  s = s.replace(/[^A-Za-z0-9'&\s-]/g, ' ');
+  s = s.replace(/&/g, ' and ');
+  const words = s.split(/[\s-]+/).map(w => w.trim()).filter(w => w && w.length > 1 && !QUERY_STOPWORD_RE.test(w));
+  const kept = words.slice(0, maxWords);
+  if (kept.length) return kept.join(' ');
+  const fallback = String(raw || '').replace(/[^A-Za-z0-9\s-]/g, ' ').split(/[\s-]+/).map(w => w.trim()).filter(w => w.length > 1 && !QUERY_STOPWORD_RE.test(w));
+  return fallback.slice(0, 2).join(' ');
+}
+
 function buildExternalUrl(board, kw, loc, rad, hrs) {
   const c = readConstraintsFromUI();
   const autoEx = document.getElementById('autoExcludeIndeed').checked;
   if (board === 'reed') {
+    const nkw = normalizeSearchKeywords(kw);
     const p = new URLSearchParams();
-    if (kw) p.set('keywords', kw); p.set('location', loc); p.set('proximity', rad);
+    if (nkw) p.set('keywords', nkw); p.set('location', loc); p.set('proximity', rad);
     if (hrs === 'full_time') p.set('fulltime', 'true'); if (hrs === 'part_time') p.set('parttime', 'true');
+    const filters = [];
+    if (loc && rad) filters.push(`proximity=${encodeURIComponent(rad)}`);
+    if (hrs === 'full_time') filters.push('fulltime=true');
+    if (hrs === 'part_time') filters.push('parttime=true');
+    const kwSlug = slugifyForBoard(nkw);
+    const locIsTextual = !!loc.trim() && !/\d/.test(loc.trim());
+    const locSlug = locIsTextual ? slugifyForBoard(loc) : '';
+    if (kwSlug && locSlug) return `https://www.reed.co.uk/jobs/${kwSlug}-jobs-in-${locSlug}` + (filters.length ? '?' + filters.join('&') : '');
+    if (kwSlug && !loc.trim()) return `https://www.reed.co.uk/jobs/${kwSlug}-jobs` + (filters.length ? '?' + filters.join('&') : '');
     return 'https://www.reed.co.uk/jobs?' + p.toString();
   }
   if (board === 'nhs') {
+    const nkw = normalizeSearchKeywords(kw);
     const p = new URLSearchParams();
-    if (kw) p.set('keyword', kw); p.set('location', loc); p.set('distance', rad);
+    if (nkw) p.set('keyword', nkw); p.set('location', loc); p.set('distance', rad);
     return 'https://www.jobs.nhs.uk/candidate/search/results?' + p.toString();
   }
   if (board === 'dwp') {
+    const nkw = normalizeSearchKeywords(kw);
     const p = new URLSearchParams();
-    if (kw) p.set('q', kw); p.set('w', loc); p.set('d', rad);
+    if (nkw) p.set('q', nkw); p.set('w', loc); p.set('d', rad);
     return 'https://findajob.dwp.gov.uk/search?' + p.toString();
   }
   if (board === 'cvlib') {
+    const nkw = normalizeSearchKeywords(kw);
     const p = new URLSearchParams();
-    if (kw) p.set('q', kw); p.set('location', loc); if (rad) p.set('distance', rad);
+    if (nkw) p.set('q', nkw); p.set('location', loc); if (rad) p.set('distance', rad);
     return 'https://www.cv-library.co.uk/jobs?' + p.toString();
   }
   const ex = [];
@@ -1269,7 +1308,7 @@ function buildExternalUrl(board, kw, loc, rad, hrs) {
 }
 function isBotBlockHtml(txt) {
   const s = String(txt || '');
-  return /cf-browser-verification|Attention Required!\s*\|\s*Cloudflare|Just a moment\.\.\.|Checking if the site connection is secure|Enable JavaScript and cookies to continue|Access denied\s*\|\s*reed\.co\.uk|<title>\s*(?:Access Denied|403 Forbidden|Just a moment|Sorry, there is a problem with the service)/i.test(s)
+  return /cf-browser-verification|challenge-platform|Attention Required!|Just a moment\.\.\.|Checking if the site connection is secure|Verify you are human|Enable JavaScript and cookies to continue|Access denied\s*\|\s*reed\.co\.uk|error code:\s*1015|Access to this page has been denied|Request unsuccessful\.\s*Incapsula|unusual traffic from your computer|<title>\s*(?:Access Denied|403 Forbidden|Just a moment|Sorry, there is a problem with the service)/i.test(s)
     || /Sorry, there is a problem with the service\s*-\s*GOV\.UK/i.test(s);
 }
 
@@ -1304,7 +1343,7 @@ async function fetchViaRelay(relayUrl, unwrapJson = false, timeoutMs = 15000, ou
       }
       throw new Error(`HTTP ${res.status}`);
     }
-    if (!txt || txt.length < 80) throw new Error('Empty response');
+    if (!txt || (txt.length < 80 && !/<\?xml|<nhsJobs|<rss|<html/i.test(txt))) throw new Error('Empty response');
     if (isServiceDownHtml(txt)) throw new Error('Site temporarily unavailable (service error)');
     if (isBotBlockHtml(txt)) throw new Error('Blocked by site anti-bot protection');
     return txt;
@@ -1345,8 +1384,12 @@ async function fetchWithFallback(targetUrl, outerSignal = null) {
   if (customProxy) {
     waves.push([[`${customProxy}?url=${encodeURIComponent(targetUrl)}`, false, 15000]]);
   }
+  const sameOriginRelay = location.protocol.startsWith('http')
+    ? [`/api/proxy?url=${encodeURIComponent(targetUrl)}`, false, 15000]
+    : null;
   waves.push([
     [targetUrl, false, 8000],
+    ...(sameOriginRelay ? [sameOriginRelay] : []),
     [`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`, false, 14000],
     [`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, false, 14000],
     [`https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`, false, 14000]
@@ -1514,6 +1557,20 @@ async function fetchReedJobs(kw, loc, rad, hrs, signal = null) {
     const snippet = (c.querySelector('[data-qa="job-card-description"], p, .job-result-description__details')?.textContent || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 420);
     out.push({ id: `reed_${i}_${Date.now()}`, source: 'Reed', title, company, location: locationText, payText, closingDate: '', url: href, description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', ...metaItems.slice(0, 4), snippet].filter(Boolean).join('\n') });
   }
+  if (!out.length) {
+    const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.reed\.co\.uk)?(\/jobs\/[a-z0-9-]+\/\d+)(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
+    const seenIds = new Set();
+    let am;
+    while ((am = anchorRe.exec(html)) !== null && out.length < 20) {
+      const href = am[1];
+      const jobId = href.split('/').pop();
+      if (seenIds.has(jobId)) continue;
+      seenIds.add(jobId);
+      const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
+      if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
+      out.push({ id: `reed_${jobId}_${Date.now()}`, source: 'Reed', title, company: 'Employer on Reed', location: loc, payText: '', closingDate: '', url: 'https://www.reed.co.uk' + href, description: [title, 'Employer on Reed', `Location: ${loc}`].filter(Boolean).join('\n') });
+    }
+  }
   return out;
 }
 
@@ -1540,6 +1597,20 @@ async function fetchCvLibraryJobs(kw, loc, rad, signal = null) {
     const payText = pick('[class*="salary"]') || metaItems.find(m => /\u00a3/.test(m) && m.length < 60) || '';
     const snippet = (pick('p') || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 420);
     out.push({ id: `cvlib_${i}_${Date.now()}`, source: 'CV-Library', title, company, location: locationText, payText, closingDate: '', url: href, description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', snippet].filter(Boolean).join('\n') });
+  }
+  if (!out.length) {
+    const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.cv-library\.co\.uk)?(\/job\/\d+)(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
+    const seenIds = new Set();
+    let am;
+    while ((am = anchorRe.exec(html)) !== null && out.length < 20) {
+      const href = am[1];
+      const jobId = href.split('/').pop();
+      if (seenIds.has(jobId)) continue;
+      seenIds.add(jobId);
+      const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
+      if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
+      out.push({ id: `cvlib_${jobId}_${Date.now()}`, source: 'CV-Library', title, company: 'Employer on CV-Library', location: loc, payText: '', closingDate: '', url: 'https://www.cv-library.co.uk' + href, description: [title, 'Employer on CV-Library', `Location: ${loc}`].filter(Boolean).join('\n') });
+    }
   }
   return out;
 }
@@ -1711,7 +1782,7 @@ async function searchBoard(board, overrideSearch = null) {
   window._activeSearchUpgradePlan = upgradePlan;
 
   if (board === 'indeed') {
-    const baseQuery = kw || detectedRoles.slice(0, 2).join(' OR ');
+    const baseQuery = normalizeSearchKeywords(kw) || detectedRoles.slice(0, 2).join(' OR ');
     const upgradeTerms = (upgradePlan.steps || []).slice(0, 2).map(s => `"${s.searchQuery}"`);
     const indeedKw = upgradeTerms.length && baseQuery ? `(${baseQuery}) OR ${upgradeTerms.join(' OR ')}` : (baseQuery || upgradeTerms.join(' OR '));
     const extIndeedUrl = buildExternalUrl('indeed', indeedKw, loc, rad, hrs);
@@ -1742,10 +1813,11 @@ async function searchBoard(board, overrideSearch = null) {
   drawProgress();
 
   const fetchFromSource = (src, qTerm) => {
-    if (src === 'nhs') return fetchNhsJobs(qTerm, loc, rad, searchCtrl.signal);
-    if (src === 'reed') return fetchReedJobs(qTerm, loc, rad, hrs, searchCtrl.signal);
-    if (src === 'dwp') return fetchDwpJobs(qTerm, loc, rad, searchCtrl.signal);
-    if (src === 'cvlib') return fetchCvLibraryJobs(qTerm, loc, rad, searchCtrl.signal);
+    const q = normalizeSearchKeywords(qTerm);
+    if (src === 'nhs') return fetchNhsJobs(q, loc, rad, searchCtrl.signal);
+    if (src === 'reed') return fetchReedJobs(q, loc, rad, hrs, searchCtrl.signal);
+    if (src === 'dwp') return fetchDwpJobs(q, loc, rad, searchCtrl.signal);
+    if (src === 'cvlib') return fetchCvLibraryJobs(q, loc, rad, searchCtrl.signal);
     return Promise.resolve([]);
   };
 
@@ -1757,7 +1829,7 @@ async function searchBoard(board, overrideSearch = null) {
   try {
     await Promise.all(sourcesToRun.map(async (src) => {
       try {
-        let res = await fetchFromSource(src, kw);
+        let res = kw ? await fetchFromSource(src, kw) : [];
         if (searchCtrl.signal.aborted) return;
         if (!res.length && mode === 'any' && (baseRole || detectedRoles.length)) {
           res = await fetchFromSource(src, baseRole || detectedRoles[0]);
@@ -4191,7 +4263,7 @@ function buildCareerUpgradeQueries(baseRole, cvText) {
     const prevStep = i > 0 ? ladderInfo.ladder[i - 1] : baseLabel;
     steps.push({
       title: step,
-      searchQuery: buildSearchQueryForLadderStep(step, ladderInfo.domainLabel),
+      searchQuery: normalizeSearchKeywords(buildSearchQueryForLadderStep(step, ladderInfo.domainLabel)),
       stepIndex: i,
       totalSteps: ladderInfo.ladder.length,
       fromStep: prevStep,
