@@ -1,0 +1,6 @@
+{
+  "name": "CheckFirst — UK Job Finder & Honest CV Tailor",
+  "description": "UK job finder, advert dealbreaker and scam checker, and zero-fabrication CV, supporting statement, cover letter, and interview prep builder.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

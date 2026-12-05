@@ -1,0 +1,108 @@
+(() => {
+  if (document.getElementById('checkfirst-float-btn')) return;
+
+  const GENERIC_JOB_META_RE = /^(?:jobs?\s*(?:&|and)?\s*(?:careers?|vacanc\w+|search|listings?|board|portal)|careers?|vacanc\w+|job\s*(?:search|listings?|board|openings?|details?)|job\s+description|find\s+a\s+(?:job|role)|search\s+(?:jobs|roles|vacanc\w+|results?)|all\s+(?:jobs|vacanc\w+)|latest\s+(?:jobs|vacanc\w+)|current\s+vacanc\w+|join\s+(?:us|our\s+team)|work\s+(?:for|with)\s+us|apply\s+(?:now|today|here)|talent\s+(?:network|pool|community)|recruitment(?:\s*portal)?|home(?:\s*page)?|welcome|untitled|upload(ed)?\s+job\s+advert?|engineering|hospitality|healthcare|retail|construction|education|logistics|administration|catering|teaching|customer service|driving|sales|easy\s*apply|save(?:\s*this)?\s*job(?:\s*now)?|share|hide|similar\s+jobs?|report\s+this\s+job|session\s+expired|refresh|promoted|full\s+job\s+description|see\s+more\s+jobs?|view\s+all|new|search\.\.\.|what|where|apply\s+now\s+for\s+immediate.*|\d+\s*(?:hrs?|hours?|mins?|minutes?|days?|weeks?|months?)\s+ago\b.*)$/i;
+  
+  function cleanJobTitle(raw) {
+    const s = String(raw || '').replace(/\s+/g, ' ').trim();
+    return (s && s.length >= 4 && s.length <= 100 && !GENERIC_JOB_META_RE.test(s)) ? s : '';
+  }
+
+  function grabCleanJob() {
+    const host = location.hostname;
+    let title = '';
+    let company = '';
+    let text = '';
+
+    const pickText = (sel) => {
+      const el = document.querySelector(sel);
+      return el ? (el.innerText || el.textContent || '').trim() : '';
+    };
+    const pickDescription = (selectors) => {
+      for (const sel of selectors) {
+        for (const el of document.querySelectorAll(sel)) {
+          const t = (el.innerText || el.textContent || '').trim();
+          if (t.length >= 250) return t;
+        }
+      }
+      return '';
+    };
+
+    if (host.includes('reed.co.uk')) {
+      title = cleanJobTitle(pickText('h1'));
+      company = pickText('[data-qa="job-posted-by"] a, [itemprop="hiringOrganization"] span');
+      text = pickDescription(['[data-qa="job-description"]', '.description', '#job-description', '[itemprop="description"]']);
+    } else if (host.includes('indeed.com')) {
+      title = cleanJobTitle(pickText('h1, [data-testid="jobsearch-JobInfoHeader-title"]'));
+      company = pickText('[data-testid="inlineHeader-companyName"], [data-company-name="true"]');
+      text = pickDescription(['#jobDescriptionText', '.jobsearch-JobComponent-description', '[id*="jobDescription"]']);
+    } else if (host.includes('jobs.nhs.uk')) {
+      title = cleanJobTitle(pickText('h1'));
+      company = pickText('#employer_name, .nhsuk-caption-l');
+      text = pickDescription(['#job_description', '.job-description']);
+    } else if (host.includes('findajob.dwp.gov.uk')) {
+      title = cleanJobTitle(pickText('h1'));
+      company = pickText('.company-name, [itemprop="hiringOrganization"]');
+      text = pickDescription(['.job-details']);
+    }
+
+    if (!text) {
+      const clone = (document.querySelector('main, article') || document.body).cloneNode(true);
+      clone.querySelectorAll('nav, header, footer, aside, script, style, form, [aria-hidden="true"]').forEach(n => n.remove());
+      const html = clone.innerHTML.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(?:p|div|li|ul|ol|h[1-6]|tr|table|section|article|blockquote|header|footer)>/gi, '\n');
+      const holder = document.createElement('div');
+      holder.innerHTML = html;
+      text = (holder.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    }
+    if (!title) title = cleanJobTitle((document.title || '').split('|')[0]);
+
+    return { title, company, url: location.href, text: text.slice(0, 15000) };
+  }
+
+  function encodePayload(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function openInCheckFirst() {
+    chrome.storage.local.get(['checkfirstUrl'], (res) => {
+      let baseUrl = (res.checkfirstUrl || '').trim();
+      if (!baseUrl) {
+        baseUrl = prompt('Paste your CheckFirst web app URL once (or file:///.../index.html):', 'https://');
+        if (!baseUrl || !baseUrl.trim() || baseUrl.trim() === 'https://') return;
+        baseUrl = baseUrl.trim();
+        chrome.storage.local.set({ checkfirstUrl: baseUrl });
+      }
+      const cleanBase = baseUrl.split('#')[0];
+      const job = grabCleanJob();
+      const target = `${cleanBase}#job=${encodeURIComponent(encodePayload(job))}`;
+      window.open(target, '_blank', 'noopener');
+    });
+  }
+
+  const btn = document.createElement('button');
+  btn.id = 'checkfirst-float-btn';
+  btn.textContent = 'Check with CheckFirst \u2192';
+  Object.assign(btn.style, {
+    position: 'fixed',
+    bottom: '20px',
+    right: '20px',
+    zIndex: '999999',
+    background: '#1b365d',
+    color: '#ffffff',
+    border: '2px solid #ffffff',
+    borderRadius: '999px',
+    padding: '10px 16px',
+    font: '600 13.5px system-ui, sans-serif',
+    cursor: 'pointer',
+    boxShadow: '0 4px 16px rgba(0,0,0,0.25)'
+  });
+  btn.addEventListener('click', openInCheckFirst);
+  document.body.appendChild(btn);
+
+  chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+    if (msg && msg.action === 'GRAB_JOB') sendResponse(grabCleanJob());
+  });
+})();

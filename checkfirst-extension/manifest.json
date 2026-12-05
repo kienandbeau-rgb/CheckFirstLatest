@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "CheckFirst — UK Job Ad Checker",
+  "version": "1.2.0",
+  "description": "Send any UK job advert to CheckFirst in 1 click to check dealbreakers and draft an honest CV match.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.reed.co.uk/jobs/*",
+        "https://uk.indeed.com/*",
+        "https://www.jobs.nhs.uk/candidate/jobadvert/*",
+        "https://www.jobs.nhs.uk/xi/vacancy/*",
+        "https://beta.jobs.nhs.uk/candidate/jobadvert/*",
+        "https://beta.jobs.nhs.uk/xi/vacancy/*",
+        "https://findajob.dwp.gov.uk/details/*",
+        "https://www.cv-library.co.uk/job/*",
+        "https://www.totaljobs.com/job/*",
+        "https://www.cwjobs.co.uk/job/*",
+        "https://www.monster.co.uk/job-openings/*"
+      ],
+      "js": ["extractor.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

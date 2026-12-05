@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CheckFirst — UK Job Finder, Dealbreaker Check &amp; Honest CV Tailor</title>
+<style>
+  :root {
+    --bg: #f1f5f9; --surface: #ffffff; --surface-soft: #f8fafc; --ink: #0f172a; --muted: #526074;
+    --border: #dbe3ec; --navy: #142d4c; --blue: #1d5fa7; --blue-soft: #eaf2fb;
+    --red-bg: #fff1f2; --red-ink: #991b1b; --red-bd: #fecdd3;
+    --amber-bg: #fffbeb; --amber-ink: #854d0e; --amber-bd: #fde68a;
+    --green-bg: #ecfdf5; --green-ink: #166534; --green-bd: #a7f3d0;
+    --radius: 14px; --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --font-size: 14.5px; --line-height: 1.55;
+  }
+  body.calm { --bg: #f8f4eb; --surface: #fffdf8; --surface-soft: #f4efe4; --font-size: 16.5px; --line-height: 1.75; letter-spacing: 0.01em; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: var(--font-size); line-height: var(--line-height); text-align: left; }
+  .emoji-bright { display: inline-flex; align-items: center; justify-content: center; font-style: normal; line-height: 1; flex-shrink: 0; font-size: 1.24em; filter: saturate(1.4) brightness(1.06); }
+  header { background: linear-gradient(135deg, #102a49, #1f5085); color: #fff; padding: 20px 24px; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.14); }
+  .header-inner { max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+  header h1 { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -0.015em; display: flex; align-items: center; gap: 10px; }
+  header p { margin: 5px 0 0; font-size: 13.5px; color: #dbeafe; max-width: 700px; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .privacy-pill { font-size: 12px; color: #e0f2fe; background: rgba(255,255,255,0.14); padding: 5px 11px; border-radius: 999px; }
+  main { max-width: 1320px; margin: 20px auto 40px; padding: 0 18px; }
+  .layout { display: grid; grid-template-columns: minmax(330px, 430px) 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 22px; margin-bottom: 18px; box-shadow: var(--shadow); }
+  .card.cv-card { border-top: 4px solid var(--blue); }
+  .card.constraints-card { border-top: 4px solid #0f766e; }
+  .card.advert-card, .card.uploaded-card { border-top: 4px solid #6366f1; }
+  h2 { margin: 0 0 12px; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--navy); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .h-title { display: inline-flex; align-items: center; gap: 9px; }
+  h3 { margin: 0 0 8px; font-size: 14.5px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 7px; }
+  .muted { color: var(--muted); font-size: 0.88em; }
+  label.field-label { display: block; font-weight: 600; font-size: 0.9em; color: var(--navy); margin: 11px 0 5px; }
+  input[type="text"], input[type="number"], input[type="time"], input[type="password"], input[type="url"], select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px; font: inherit; color: var(--ink); background: var(--surface); }
+  textarea { resize: vertical; text-align: left; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid rgba(29, 95, 167, 0.25); border-color: var(--blue); }
+  .finder-grid { display: grid; grid-template-columns: 1.55fr 1fr 0.7fr 0.85fr; gap: 12px; align-items: end; }
+  @media (max-width: 820px) { .finder-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .finder-grid { grid-template-columns: 1fr; } }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 540px) { .row-2 { grid-template-columns: 1fr; } }
+  .toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .toggle-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-soft); font-size: 0.87em; cursor: pointer; user-select: none; }
+  .toggle-pill:has(input:checked) { background: var(--blue-soft); border-color: var(--blue); color: var(--navy); font-weight: 600; }
+  .toggle-pill input { margin: 0; accent-color: var(--blue); }
+  button, a.btn-link { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; border: 1px solid transparent; border-radius: 9px; padding: 8px 13px; font: inherit; font-size: 0.9em; font-weight: 600; cursor: pointer; background: var(--blue-soft); color: var(--navy); transition: background 0.12s; }
+  button:hover, a.btn-link:hover { background: #dbeafe; }
+  button.primary, a.btn-link.primary { background: var(--blue); color: #fff; padding: 9px 15px; font-size: 0.94em; }
+  button.primary:hover, a.btn-link.primary:hover { background: #174c87; }
+  button.primary.accent, a.btn-link.accent { background: #0f766e; color: #fff; padding: 9px 15px; font-size: 0.94em; }
+  button.primary.accent:hover, a.btn-link.accent:hover { background: #0b5d57; }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  button.ghost { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.28); }
+  button.ghost:hover { background: rgba(255,255,255,0.26); }
+  button.subtle { background: transparent; border-color: var(--border); color: var(--muted); padding: 5px 10px; font-size: 0.82em; }
+  button.subtle:hover { background: var(--surface-soft); color: var(--ink); }
+  .role-chip { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; font-size: 0.84em; font-weight: 600; color: var(--navy); cursor: pointer; }
+  .role-chip:hover, .role-chip.active { background: var(--blue-soft); border-color: var(--blue); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  label.dropzone { display: block; border: 2px dashed var(--border); border-radius: 11px; padding: 14px; background: var(--surface-soft); text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s; margin-bottom: 10px; }
+  label.dropzone:hover, label.dropzone.drag { border-color: var(--blue); background: var(--blue-soft); }
+  .dropzone-title { font-weight: 700; color: var(--navy); font-size: 0.95em; margin-bottom: 3px; }
+  .file-status { margin-top: 6px; font-size: 0.84em; color: var(--green-ink); font-weight: 600; }
+  .doc-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .doc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; font-size: 0.82em; font-weight: 600; background: var(--blue-soft); color: var(--navy); border: 1px solid #bfdbfe; }
+  .doc-chip button { padding: 0 4px; background: transparent; border: 0; color: var(--muted); font-size: 1em; line-height: 1; }
+  .doc-chip button:hover { color: var(--red-ink); background: transparent; }
+  .live-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; }
+  .live-controls-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .live-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; max-height: 450px; overflow-y: auto; padding-right: 4px; }
+  .job-card { border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; background: var(--surface); cursor: pointer; transition: border-color 0.14s, box-shadow 0.14s; display: flex; flex-direction: column; gap: 7px; }
+  .job-card:hover { border-color: var(--blue); box-shadow: 0 4px 14px rgba(29, 95, 167, 0.1); }
+  .job-card.selected { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(29, 95, 167, 0.25); background: #f8fbff; }
+  .job-card.blocked { opacity: 0.88; border-left: 4px solid #dc2626; }
+  .job-card.fit-green { border-left: 4px solid #16a34a; }
+  .job-card.fit-amber { border-left: 4px solid #d97706; }
+  .job-card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .job-card-title { font-weight: 700; color: var(--navy); font-size: 0.98em; line-height: 1.3; }
+  .job-card-meta { font-size: 0.85em; color: var(--muted); }
+  .job-card-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; }
+  .job-card-tags { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .source-tag { font-size: 0.74em; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--navy); white-space: nowrap; }
+  .source-tag.uploaded { background: #eef2ff; color: #3730a3; }
+  .card-remove-btn { padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--muted); font-size: 0.78em; line-height: 1.3; }
+  .card-remove-btn:hover { background: var(--red-bg); color: var(--red-ink); border-color: var(--red-bd); }
+  .mini-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78em; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .mini-badge.green { background: var(--green-bg); color: var(--green-ink); border: 1px solid var(--green-bd); }
+  .mini-badge.amber { background: var(--amber-bg); color: var(--amber-ink); border: 1px solid var(--amber-bd); }
+  .mini-badge.red { background: var(--red-bg); color: var(--red-ink); border: 1px solid var(--red-bd); }
+  .mini-badge.neutral { background: var(--surface-soft); color: var(--muted); border: 1px solid var(--border); }
+  .verdict { border-radius: var(--radius); padding: 16px 20px; margin-bottom: 16px; border: 1px solid var(--border); }
+  .verdict.red { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-ink); }
+  .verdict.amber { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber-ink); }
+  .verdict.green { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-ink); }
+  .verdict-title { font-size: 1.12em; font-weight: 800; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .verdict-sub { margin: 0; font-size: 0.94em; }
+  .status-group { border-radius: 11px; padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--border); }
+  .status-group.blockers-group { background: var(--red-bg); border-color: var(--red-bd); }
+  .status-group.checks-group { background: var(--surface-soft); border-color: var(--border); }
+  .finding-list { list-style: none; padding: 0; margin: 8px 0 0; }
+  .finding { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border-radius: 9px; margin-bottom: 7px; border: 1px solid var(--border); background: var(--surface); }
+  .finding:last-child { margin-bottom: 0; }
+  .finding.red { background: #ffffff; border-color: var(--red-bd); }
+  .finding.amber { background: var(--amber-bg); border-color: var(--amber-bd); }
+  .finding.green { background: var(--green-bg); border-color: var(--green-bd); }
+  .finding-body { flex: 1; min-width: 0; }
+  .quote { display: block; margin-top: 3px; font-size: 0.85em; color: var(--muted); font-style: italic; }
+  .finding-explain { margin-top: 4px; font-size: 0.86em; color: var(--ink); background: rgba(15, 23, 42, 0.04); padding: 5px 8px; border-radius: 6px; }
+  .glossary-box { margin-top: 12px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-soft); font-size: 0.88em; }
+  .glossary-box ul { margin: 6px 0 0 18px; padding: 0; }
+  .glossary-box li { margin-bottom: 5px; }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .match-grid { grid-template-columns: 1fr; } }
+  .match-box { border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; background: var(--surface-soft); }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 0.84em; margin: 3px 4px 3px 0; font-weight: 600; }
+  .chip.proven { background: var(--green-bg); color: var(--green-ink); border: 1px solid var(--green-bd); }
+  .chip.missing { background: var(--red-bg); color: var(--red-ink); border: 1px solid var(--red-bd); }
+  .kit-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+  .kit-tab { background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 8px; font-size: 0.87em; font-weight: 700; }
+  .kit-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .kit-pane { display: none; }
+  .kit-pane.active { display: block; }
+  .draft-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .theme-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; border-radius: 9px; background: var(--surface-soft); border: 1px solid var(--border); margin-bottom: 12px; font-size: 0.85em; }
+  .theme-swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: middle; margin-right: 4px; border: 1px solid rgba(0,0,0,0.18); }
+  .submit-box { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #eef6ff; border: 1px solid #bfdbfe; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .recent-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .recent-item:last-child { border-bottom: 0; }
+  .recent-item:hover { background: var(--surface-soft); }
+  details summary { cursor: pointer; font-weight: 600; color: var(--navy); }
+  pre.code-mini { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; font-size: 11.5px; overflow-x: auto; margin: 8px 0 0; }
+  #toast { position: fixed; bottom: 18px; right: 18px; background: var(--navy); color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 0.9em; font-weight: 600; display: none; z-index: 99; box-shadow: 0 6px 18px rgba(0,0,0,0.22); }
+  .empty-state { text-align: center; padding: 36px 20px; color: var(--muted); }
+  .print-only-sheet { display: none; text-align: left; }
+  @media print {
+    header, .left-col, .no-print, #recentCard, #finderCard, #liveJobsCard, #uploadedJobsCard, #verdictBanner, .match-grid, #guardrailAlert, #evidenceNotes, #matchGlossary, .submit-box { display: none !important; }
+    main { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+    .layout { display: block; }
+    body { background: #fff; color: #000; text-align: left !important; }
+    .card { border: 0; box-shadow: none; padding: 0; margin: 0; }
+    .right-col > #resultsPanel > section.card:not(.kit-card) { display: none !important; }
+    .kit-card > h2, .kit-card > p, .theme-bar, .kit-pane { display: none !important; }
+    .print-only-sheet { display: block !important; text-align: left !important; width: 100%; }
+  }
+</style>
+<style id="mirroredPrintStyle"></style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div>
+      <h1><span class="emoji-bright">🛡️</span> CheckFirst</h1>
+      <p>Search live UK jobs or upload adverts, understand every flagged term clearly, download separate tailored documents, and jump back to apply.</p>
+    </div>
+    <div class="header-actions">
+      <button class="ghost" onclick="loadSample()"><span class="emoji-bright">🧪</span> Try Sample CV &amp; Advert</button>
+      <button class="ghost" id="calmBtn" onclick="toggleCalm()">Calm / Large text: Off</button>
+      <span class="privacy-pill">🔒 Saved in your browser only</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="finderCard">
+    <h2>
+      <span class="h-title"><span class="emoji-bright">🔍</span> Check Jobs — Live UK Search</span>
+      <span class="muted">Select "Any" to search purely from your CV, or type a specific role</span>
+    </h2>
+    <div class="finder-grid">
+      <div>
+        <label class="field-label" for="searchMode" style="margin-top:0">Role or keywords (optional)</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="searchMode" style="flex:1;min-width:190px" onchange="updateSearchModeUI()">
+            <option value="any">✨ Any — Match from my CV automatically</option>
+            <option value="custom">🔎 Specific role or keywords...</option>
+          </select>
+          <input type="text" id="searchKeywords" style="flex:1.2;min-width:170px;display:none" placeholder="e.g. receptionist, warehouse, care">
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="homeLocation" style="margin-top:0">Your UK postcode or town</label>
+        <input type="text" id="homeLocation" placeholder="e.g. TN9 1AA or Tonbridge">
+        <div id="locationAutoHint" class="muted" style="margin-top:3px;font-size:0.78em;display:none"></div>
+      </div>
+      <div>
+        <label class="field-label" for="searchRadius" style="margin-top:0">Radius</label>
+        <select id="searchRadius">
+          <option value="5">5 miles</option>
+          <option value="10" selected>10 miles</option>
+          <option value="15">15 miles</option>
+          <option value="25">25 miles</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="searchHours" style="margin-top:0">Hours</label>
+        <select id="searchHours">
+          <option value="any">Any hours</option>
+          <option value="full_time">Full time</option>
+          <option value="part_time">Part time</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="suggestedRolesWrap" style="margin-top:10px;display:none">
+      <span class="muted">🎯 Quick-pick from your CV: </span>
+      <span id="suggestedRoles" style="display:inline-flex;flex-wrap:wrap;gap:6px;margin-top:4px"></span>
+    </div>
+
+    <div class="btn-row" style="margin-top:14px">
+      <button class="primary accent" id="btnAll" onclick="searchBoard('all')"><span class="emoji-bright">⚡</span> Search All Live Boards</button>
+      <button class="primary" id="btnNhs" onclick="searchBoard('nhs')"><span class="emoji-bright">🏥</span> Search NHS Jobs</button>
+      <button class="primary" id="btnReed" onclick="searchBoard('reed')"><span class="emoji-bright">💼</span> Search Reed</button>
+      <button class="primary" id="btnDwp" onclick="searchBoard('dwp')"><span class="emoji-bright">🏛️</span> Search Gov Find a Job</button>
+      <button class="primary" id="btnIndeed" onclick="searchBoard('indeed')"><span class="emoji-bright">🌐</span> Search Indeed UK</button>
+      <label class="toggle-pill" style="margin-left:auto"><input type="checkbox" id="autoExcludeIndeed" checked> Auto-exclude driving/CSCS on Indeed</label>
+    </div>
+  </section>
+
+  <section class="card" id="liveJobsCard" style="display:none">
+    <h2>
+      <span class="h-title"><span class="emoji-bright">📌</span> Live Matched Job Listings</span>
+      <span class="muted" id="liveJobsStats"></span>
+    </h2>
+    <div id="liveJobsStatus" style="margin-bottom:10px"></div>
+    <div class="live-controls">
+      <div class="live-controls-group">
+        <input type="text" id="liveJobsFilter" placeholder="Filter results by title, employer, or skill..." style="width:240px;padding:6px 10px" oninput="renderLiveResults()">
+        <select id="liveJobsSort" style="width:auto;padding:6px 10px" onchange="renderLiveResults()">
+          <option value="match">Sort: Best CV Match</option>
+          <option value="distance">Sort: Closest first</option>
+          <option value="pay">Sort: Highest pay</option>
+        </select>
+      </div>
+      <div class="live-controls-group">
+        <label class="toggle-pill"><input type="checkbox" id="liveJobsHideBlocked" onchange="renderLiveResults()"> Hide blocked jobs</label>
+        <label class="toggle-pill"><input type="checkbox" id="liveJobsCvOnly" onchange="renderLiveResults()"> CV skill match only</label>
+      </div>
+    </div>
+    <div id="liveJobsList" class="live-list"></div>
+  </section>
+
+  <section class="card uploaded-card" id="uploadedJobsCard" style="display:none">
+    <h2>
+      <span class="h-title"><span class="emoji-bright">📂</span> Uploaded &amp; Pasted Job Adverts</span>
+      <span class="live-controls-group">
+        <span class="muted" id="uploadedJobsStats"></span>
+        <button class="subtle" onclick="clearUploadedJobs()">Clear uploaded</button>
+      </span>
+    </h2>
+    <div id="uploadedJobsList" class="live-list"></div>
+  </section>
+
+  <div class="layout">
+    <div class="left-col">
+      <section class="card cv-card">
+        <h2>
+          <span class="h-title"><span class="emoji-bright">📄</span> 1. Your CV Details</span>
+          <button class="subtle" id="cvCollapseBtn" onclick="toggleSection('cv')">Collapse</button>
+        </h2>
+        <div id="cvSummaryBar" class="muted" style="display:none"></div>
+        <div id="cvBody">
+          <input type="file" id="cvFile" accept=".pdf,.docx,.txt,.md" multiple style="display:none" onchange="handleCvFiles(this.files)">
+          <label for="cvFile" class="dropzone" id="cvDropzone">
+            <div class="dropzone-title">📎 Drop your CV or supporting docs here, or click to add</div>
+            <div class="muted">Supports multiple .docx, .pdf, .txt files (stored in your browser only)</div>
+            <div class="file-status" id="cvFileStatus"></div>
+          </label>
+          <div id="cvDocList" class="doc-list" style="display:none"></div>
+          <div id="cvFileError" class="finding amber" style="display:none;margin-bottom:10px"></div>
+          <details id="cvTextDetails">
+            <summary class="muted">View or edit combined CV text manually</summary>
+            <textarea id="cvText" rows="6" style="margin-top:6px" placeholder="Your uploaded CV text appears here — or paste directly."></textarea>
+          </details>
+          <label class="field-label" for="extraInfo">Availability &amp; right to work (optional, 1 line)</label>
+          <input type="text" id="extraInfo" placeholder="e.g. Right to work in UK · Available immediately">
+        </div>
+      </section>
+
+      <section class="card constraints-card">
+        <h2>
+          <span class="h-title"><span class="emoji-bright">🧭</span> 2. Job &amp; Commute Constraints</span>
+          <button class="subtle" id="constraintsCollapseBtn" onclick="toggleSection('constraints')">Collapse</button>
+        </h2>
+        <div id="constraintsSummaryBar" class="muted" style="display:none"></div>
+        <div id="constraintsBody">
+          <label class="field-label" style="margin-top:0">Dealbreakers &amp; requirements you do NOT hold:</label>
+          <div class="toggles">
+            <label class="toggle-pill"><input type="checkbox" id="c-noDrive"> No driving licence</label>
+            <label class="toggle-pill"><input type="checkbox" id="c-noCar"> No own vehicle</label>
+            <label class="toggle-pill"><input type="checkbox" id="c-transit"> Public transport only</label>
+            <label class="toggle-pill"><input type="checkbox" id="c-noCscs"> No CSCS card</label>
+            <label class="toggle-pill"><input type="checkbox" id="c-noSia"> No SIA licence</label>
+            <label class="toggle-pill"><input type="checkbox" id="c-noDbs"> No enhanced DBS</label>
+            <label class="toggle-pill"><input type="checkbox" id="c-noWeekends"> No weekends</label>
+          </div>
+          <div class="row-2" style="margin-top:10px">
+            <div>
+              <label class="field-label" for="c-minPay">Minimum pay (£/hr, opt)</label>
+              <input type="number" id="c-minPay" step="0.10" min="0" placeholder="e.g. 12.50">
+            </div>
+            <div>
+              <label class="field-label" for="c-shiftPreset">Preferred hours</label>
+              <select id="c-shiftPreset" onchange="applyShiftPreset()">
+                <option value="any">Any hours</option>
+                <option value="daytime">Daytime (08:00–18:00)</option>
+                <option value="school">School hours (09:00–15:00)</option>
+                <option value="early">Early shifts (06:00–15:00)</option>
+                <option value="custom">Custom window...</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2" id="customShiftRow" style="display:none;margin-top:6px">
+            <div><label class="field-label" for="c-shiftStart">Earliest start</label><input type="time" id="c-shiftStart"></div>
+            <div><label class="field-label" for="c-shiftEnd">Latest finish</label><input type="time" id="c-shiftEnd"></div>
+          </div>
+
+          <details style="margin-top:12px" id="proxyGuideDetails">
+            <summary class="muted">⚙️ Optional: AI polish &amp; free live-search proxy</summary>
+            <label class="field-label" for="geminiKey">Gemini API key (for screenshot OCR &amp; AI prose polish)</label>
+            <input type="password" id="geminiKey" placeholder="Paste Gemini API key (optional)">
+            <label class="field-label" for="proxyUrl">Custom Cloudflare Worker / CORS Proxy URL (fixes Reed/DWP/NHS timeouts)</label>
+            <input type="url" id="proxyUrl" placeholder="e.g. https://checkfirst-proxy.yourname.workers.dev">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap">
+              <span class="muted">Free Cloudflare Worker code (takes ~2 mins on dash.cloudflare.com):</span>
+              <button type="button" class="subtle" onclick="copyWorkerCode()">📋 Copy Worker Code</button>
+            </div>
+            <pre class="code-mini" id="workerCodePre">export default {
+  async fetch(req) {
+    const u = new URL(req.url).searchParams.get("url");
+    if (!u) return new Response("Missing ?url=", { status: 400 });
+    const r = await fetch(u, {
+      redirect: "follow",
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "Accept": "text/html,application/xml,application/xhtml+xml,*/*"
+      }
+    });
+    return new Response(r.body, {
+      status: r.status,
+      headers: { "Access-Control-Allow-Origin": "*", "Content-Type": r.headers.get("Content-Type") || "text/plain" }
+    });
+  }
+};</pre>
+          </details>
+
+          <div class="btn-row" style="justify-content:space-between">
+            <span class="muted" id="saveStatus">✅ Auto-saved locally</span>
+            <button class="subtle" onclick="resetAll()">Clear local data</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card advert-card">
+        <h2><span class="h-title"><span class="emoji-bright">📋</span> 3. Add / Check Specific Adverts</span></h2>
+        <input type="file" id="adFile" accept=".pdf,.docx,.html,.htm,.txt,.md,.png,.jpg,.jpeg,.webp" multiple style="display:none" onchange="handleAdvertFiles(this.files)">
+        <label for="adFile" class="dropzone" id="adDropzone">
+          <div class="dropzone-title">Drop one or more job adverts here, or click to add</div>
+          <div class="muted">.docx, .pdf, saved .html, .txt, or screenshot — each creates a clickable card</div>
+          <div class="file-status" id="adFileStatus"></div>
+        </label>
+        <div id="adFileError" class="finding amber" style="display:none;margin-bottom:10px"></div>
+        <div class="btn-row" style="margin-top:0;margin-bottom:8px">
+          <button class="primary" id="pasteRunBtn" onclick="pasteAndCheck()"><span class="emoji-bright">📋</span> Paste &amp; Check</button>
+          <button onclick="runCheck()" id="runBtn">Re-check / Update</button>
+          <button class="subtle" onclick="clearAdvert()">Clear editor</button>
+        </div>
+        <details id="adTextDetails">
+          <summary class="muted">View / amend selected advert text, title &amp; job link</summary>
+          <textarea id="advertText" rows="6" style="margin-top:6px" placeholder="Paste advert text here..."></textarea>
+          <div class="row-2" style="margin-top:6px">
+            <input type="text" id="jobTitle" placeholder="Override job title (auto-detected)">
+            <input type="text" id="companyName" placeholder="Override company (auto-detected)">
+          </div>
+          <input type="url" id="advertUrlInput" style="margin-top:6px" placeholder="Job page URL (optional — lets you click back to apply)">
+        </details>
+      </section>
+    </div>
+
+    <div class="right-col">
+      <div id="emptyPanel" class="card empty-state">
+        <h2 style="justify-content:center"><span class="h-title"><span class="emoji-bright">🚀</span> Ready to Check Jobs</span></h2>
+        <p>Search live boards above, or upload/paste one or more job adverts on the left to inspect every blocker, understand flagged terms, and download separate tailored documents.</p>
+      </div>
+
+      <div id="resultsPanel" style="display:none">
+        <div id="verdictBanner" class="verdict"></div>
+
+        <section class="card">
+          <h2>
+            <span class="h-title"><span class="emoji-bright">🚦</span> Blockers &amp; Validation Checks</span>
+            <span id="originalLinkWrap"></span>
+          </h2>
+          <div id="commuteStrip" style="margin-bottom:10px"></div>
+          <div id="blockersGroup" class="status-group blockers-group" style="display:none">
+            <h3 style="color:var(--red-ink)"><span class="emoji-bright">🚫</span> Blockers Found</h3>
+            <ul id="blockersList" class="finding-list"></ul>
+          </div>
+          <div id="checksGroup" class="status-group checks-group">
+            <h3><span class="emoji-bright">✅</span> Validation Checks &amp; Notices</h3>
+            <ul id="checksList" class="finding-list"></ul>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="h-title"><span class="emoji-bright">🎯</span> Honest CV Match</span></h2>
+          <div class="match-grid">
+            <div class="match-box">
+              <strong style="color:var(--green-ink);font-size:0.92em"><span class="emoji-bright">✅</span> Proven in your CV</strong>
+              <div id="provenChips" style="margin-top:6px"></div>
+            </div>
+            <div class="match-box">
+              <strong style="color:var(--red-ink);font-size:0.92em"><span class="emoji-bright">⚠️</span> Asked by advert — not in your CV</strong>
+              <div id="missingChips" style="margin-top:6px"></div>
+            </div>
+          </div>
+          <div id="evidenceNotes" class="muted" style="margin-top:10px"></div>
+          <div id="matchGlossary"></div>
+        </section>
+
+        <section class="card kit-card">
+          <h2>
+            <span class="h-title"><span class="emoji-bright">✨</span> Tailored Application Kit</span>
+            <span class="mini-badge green" id="draftModePill"><span class="emoji-bright">✅</span> Zero Fabrication</span>
+          </h2>
+          <p class="muted" style="margin:-4px 0 10px">Three complete, separate documents tailored to this role using only verified facts from your CV.</p>
+
+          <div class="theme-bar no-print">
+            <div id="themeSummaryText"><span class="emoji-bright">🎨</span> Export style: Classic CheckFirst</div>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer">
+              <span class="muted">Export theme:</span>
+              <select id="exportThemeMode" style="width:auto;padding:3px 8px;font-size:0.92em" onchange="onExportThemeModeChange()">
+                <option value="mirrored">Mirror uploaded CV</option>
+                <option value="classic">CheckFirst Classic</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="guardrailAlert" class="finding amber" style="display:none;margin-bottom:10px"></div>
+
+          <div class="kit-tabs no-print">
+            <button type="button" class="kit-tab active" data-pane="paneSummary" onclick="switchKitTab('paneSummary')">📄 Full Tailored CV</button>
+            <button type="button" class="kit-tab" data-pane="paneWhy" onclick="switchKitTab('paneWhy')">💬 Supporting Statement</button>
+            <button type="button" class="kit-tab" data-pane="paneLetter" onclick="switchKitTab('paneLetter')">✉️ Full Cover Letter</button>
+          </div>
+
+          <div id="paneSummary" class="kit-pane active">
+            <div class="draft-head">
+              <label class="field-label" for="outSummary" style="margin:0">Complete Tailored CV (ready to attach &amp; send)</label>
+              <div class="live-controls-group no-print">
+                <button class="subtle" onclick="downloadSingleDoc('cv')">📄 Download CV (.doc)</button>
+                <button class="subtle" onclick="copyField('outSummary', 'Full CV')">Copy CV</button>
+              </div>
+            </div>
+            <textarea id="outSummary" rows="16"></textarea>
+          </div>
+
+          <div id="paneWhy" class="kit-pane">
+            <div class="draft-head">
+              <label class="field-label" for="outWhy" style="margin:0">Detailed Supporting Statement ("Why I'm a good fit")</label>
+              <div class="live-controls-group no-print">
+                <button class="subtle" onclick="downloadSingleDoc('why')">📄 Download Statement (.doc)</button>
+                <button class="subtle" onclick="copyField('outWhy', 'Supporting statement')">Copy statement</button>
+              </div>
+            </div>
+            <textarea id="outWhy" rows="12"></textarea>
+          </div>
+
+          <div id="paneLetter" class="kit-pane">
+            <div class="draft-head">
+              <label class="field-label" for="outLetter" style="margin:0">Full Tailored Cover Letter</label>
+              <div class="live-controls-group no-print">
+                <button class="subtle" onclick="downloadSingleDoc('letter')">📄 Download Cover Letter (.doc)</button>
+                <button class="subtle" onclick="copyField('outLetter', 'Cover letter')">Copy letter</button>
+              </div>
+            </div>
+            <textarea id="outLetter" rows="15"></textarea>
+          </div>
+
+          <div id="printMirrorSheet" class="print-only-sheet"></div>
+
+          <div class="btn-row no-print">
+            <button class="primary" onclick="downloadSingleDoc('cv')">📄 Download CV (.doc)</button>
+            <button class="primary" onclick="downloadSingleDoc('why')">💬 Download Statement (.doc)</button>
+            <button class="primary" onclick="downloadSingleDoc('letter')">✉️ Download Cover Letter (.doc)</button>
+            <button onclick="printSinglePdf()"><span class="emoji-bright">🖨️</span> Save Active Tab as PDF</button>
+            <button onclick="downloadActiveTxt()">Download Active Tab (.txt)</button>
+          </div>
+
+          <div class="submit-box no-print" id="submitBox"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section class="card" id="recentCard" style="display:none">
+    <h2>
+      <span class="h-title"><span class="emoji-bright">🕘</span> Recent Checks (stored locally · max 5)</span>
+      <button class="subtle" onclick="clearRecent()">Clear history</button>
+    </h2>
+    <div id="recentList"></div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'checkfirst_v1';
+const GEO_CACHE = {};
+let LIVE_JOBS = [];
+let UPLOADED_JOBS = [];
+let CV_DOCS = [];
+let SELECTED_JOB_ID = null;
+let SELECTED_JOB_ORIGIN = null;
+let INSPECT_REQ_ID = 0;
+
+const DEFAULT_CV_THEME = { sourceName: 'CheckFirst Classic', fontStack: "Calibri, 'Segoe UI', Arial, sans-serif", fontLabel: 'Calibri / Sans-serif', accentColor: '#142d4c', bodySizePt: 11, headingCase: 'upper', bulletChar: '•', mirrored: false };
+let CV_THEME = { ...DEFAULT_CV_THEME };
+
+const SAMPLE_DATA = {
+  homeLocation: 'TN9 2BN',
+  cvText: `Alex Taylor — Warehouse & Customer Service Assistant (Tonbridge, Kent)\nRight to work in the UK · Available immediately for full-time daytime shifts.\n\nSUMMARY\nReliable warehouse and customer-facing worker with 4 years of experience in stock control, order picking, goods in/out, and counter support. Known for accurate data entry, calm customer service, and punctual attendance.\n\nEXPERIENCE\nStores & Despatch Assistant · Valley Supplies Ltd (2022–2025)\n- Handled daily goods-in checking, order picking, packing, and stock control counts.\n- Operated handheld barcode scanners and updated stock spreadsheets in Microsoft Excel.\n- Helped trade and retail customers at the collection counter and processed cash/card payments.\n- Followed manual handling and warehouse health and safety procedures daily.\n\nCustomer Service & Reception Assistant · High Street Hardware (2020–2022)\n- Answered phone and email enquiries, booked deliveries, and maintained reception logs.\n- Replenished shop floor stock and kept back-of-house areas tidy and safe.\n\nEDUCATION & TRAINING\nGCSEs including English and Maths · Level 2 Health and Safety in the Workplace.`,
+  extraInfo: 'Right to work in the UK · Available immediately · Public transport commute from Tonbridge',
+  constraints: { noDrive: true, noCar: true, transit: true, noCscs: true, noSia: false, noDbs: false, noWeekends: true, minPay: '12.50', shiftPreset: 'daytime', shiftStart: '08:00', shiftEnd: '18:00' },
+  advertText: `Stores & Customer Counter Assistant\nWeald Trade Supplies — Tunbridge Wells (TN1 1QG)\nSalary: £23,500 per annum (37.5 hours per week, Monday to Friday 08:30 - 17:00)\n\nAbout the role:\nWe are looking for a dependable Stores & Customer Counter Assistant to join our busy trade counter near Tunbridge Wells station.\n\nKey duties:\n- Goods in, order picking, packing, and daily stock control checks\n- Serving trade and walk-in customers at the counter with friendly customer service\n- Updating stock logs using Microsoft Excel and basic data entry\n- Manual handling and keeping the stores area safe\n\nRequirements:\n- Proven experience in warehouse/stores work and customer service\n- Clean UK driving licence essential for occasional van cover and branch deliveries\n- Zero-hours overtime available during peak months`
+};
+
+const SKILL_BANK = [
+  { label: 'Customer service', terms: ['customer service', 'customer care', 'serving customers', 'front of house', 'enquiries', 'client support'], roles: ['Customer Service Advisor', 'Trade Counter Assistant'] },
+  { label: 'Stock control', terms: ['stock control', 'inventory', 'stocktaking', 'stock checks', 'stock counts', 'replenish'], roles: ['Stock Controller', 'Retail Assistant'] },
+  { label: 'Order picking & packing', terms: ['order picking', 'picking', 'packing', 'despatch', 'dispatch', 'goods in', 'goods out'], roles: ['Warehouse Operative', 'Goods-In Assistant'] },
+  { label: 'Warehouse & stores', terms: ['warehouse', 'stores', 'pallet', 'loading', 'unloading'], roles: ['Stores Assistant', 'Warehouse Operative'] },
+  { label: 'Manual handling', terms: ['manual handling', 'heavy lifting', 'lifting'], roles: ['Hospital Porter', 'Stores Assistant'] },
+  { label: 'Reception & admin', terms: ['reception', 'administrator', 'administration', 'admin', 'office', 'filing', 'scheduling', 'diaries'], roles: ['Receptionist', 'Office Administrator'] },
+  { label: 'Data entry', terms: ['data entry', 'spreadsheets', 'typing', 'records', 'logs', 'crm'], roles: ['Data Entry Clerk', 'Admin Assistant'] },
+  { label: 'Microsoft Office / Excel', terms: ['excel', 'microsoft office', 'ms office', 'word', 'outlook', 'powerpoint'], roles: ['Office Administrator'] },
+  { label: 'Cash handling / POS', terms: ['cash handling', 'till', 'pos', 'epos', 'payments', 'retail', 'merchandising'], roles: ['Retail Sales Assistant'] },
+  { label: 'Sales & account management', terms: ['sales', 'account management', 'b2b', 'lead generation', 'upselling'], roles: ['Sales Support Coordinator'] },
+  { label: 'Health & safety', terms: ['health and safety', 'health & safety', 'h&s', 'coshh', 'risk assessment', 'nebosh', 'iosh'], roles: [] },
+  { label: 'Food hygiene & hospitality', terms: ['food hygiene', 'food safety', 'catering', 'kitchen', 'barista', 'waiting', 'allergens'], roles: ['Catering Assistant', 'Cafe Team Member'] },
+  { label: 'Care & safeguarding', terms: ['personal care', 'care worker', 'support worker', 'safeguarding', 'medication', 'care plan'], roles: ['Care Assistant', 'Support Worker'] },
+  { label: 'NHS / clinical admin', terms: ['emis', 'systmone', 'nhs', 'medical terminology', 'patient', 'triage'], roles: ['NHS Ward Clerk', 'GP Receptionist'] },
+  { label: 'Cleaning & housekeeping', terms: ['cleaning', 'cleaner', 'housekeeping', 'sanitising', 'janitorial'], roles: ['Domestic Cleaner', 'Housekeeper'] },
+  { label: 'Trades & maintenance', terms: ['maintenance', 'carpentry', 'plumbing', 'electrical', 'painting', 'decorating', 'handyman', 'grounds'], roles: ['Facilities Maintenance Assistant'] },
+  { label: 'Labouring & site work', terms: ['labourer', 'labouring', 'site work', 'groundworks', 'construction'], roles: ['Site Labourer'] },
+  { label: 'Finance & bookkeeping', terms: ['bookkeeping', 'sage', 'xero', 'quickbooks', 'payroll', 'invoicing', 'accounts payable', 'aat'], roles: ['Accounts Assistant', 'Payroll Administrator'] },
+  { label: 'IT & software', terms: ['python', 'javascript', 'sql', 'html', 'helpdesk', 'active directory', '365', 'it support'], roles: ['IT Helpdesk Support'] },
+  { label: 'Education & childcare', terms: ['teaching assistant', 'sen', 'eyfs', 'childcare', 'classroom', 'nursery'], roles: ['Teaching Assistant', 'Nursery Assistant'] },
+  { label: 'Forklift licence', terms: ['forklift', 'flt', 'counterbalance', 'reach truck'], roles: ['Forklift Operator'] },
+  { label: 'Clean UK driving licence', terms: ['driving licence', 'driving license', 'full uk driving'], roles: [] },
+  { label: 'HGV / LGV licence', terms: ['hgv', 'lgv', 'class 1', 'class 2', 'cpc'], roles: [] },
+  { label: 'CSCS card', terms: ['cscs'], roles: [] },
+  { label: 'SIA licence', terms: ['sia licence', 'sia badge', 'sia card'], roles: [] },
+  { label: 'Enhanced DBS', terms: ['dbs', 'dbs check', 'enhanced dbs'], roles: [] },
+  { label: 'First aid', terms: ['first aid', 'first aider'], roles: [] },
+  { label: 'GCSE Maths & English', terms: ['gcse'], roles: [] }
+];
+
+const CREDENTIAL_GUARD = [
+  { label: 'Driving licence', pattern: /\b(?:full\s+|clean\s+|valid\s+|uk\s+)?driving\s+licen[cs]e\b/i, cvPattern: /\bdriving\s+licen[cs]e\b/i },
+  { label: 'Own car / vehicle', pattern: /\b(?:my|own)\s+(?:car|vehicle|van)\b/i, cvPattern: /\bown\s+(?:car|vehicle)\b/i },
+  { label: 'CSCS card', pattern: /\bcscs\b/i, cvPattern: /\bcscs\b/i },
+  { label: 'SIA licence', pattern: /\bsia\b/i, cvPattern: /\bsia\b/i },
+  { label: 'Enhanced DBS', pattern: /\b(?:enhanced\s+)?dbs\b/i, cvPattern: /\bdbs\b/i },
+  { label: 'Forklift licence', pattern: /\b(?:forklift|flt|counterbalance|reach\s+truck)\b/i, cvPattern: /\b(?:forklift|flt|counterbalance|reach\s+truck)\b/i },
+  { label: 'HGV licence', pattern: /\bhgv\b|\bclass\s+[12]\b/i, cvPattern: /\bhgv\b|\bclass\s+[12]\b/i },
+  { label: 'University degree', pattern: /\b(?:bachelor'?s|master'?s|university\s+degree|bsc|ba\s+hons)\b/i, cvPattern: /\b(?:degree|bsc|ba\b|msc|bachelor|university)\b/i },
+  { label: 'NVQ / Level 3+', pattern: /\bnvq\s*(?:level\s*)?[2-5]\b/i, cvPattern: /\bnvq\b/i }
+];
+
+const UK_POSTCODE_RE = /\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b/i;
+const UK_OUTCODE_RE = /\b([A-Z]{1,2}\d[A-Z\d]?)\b/i;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+function sanitizeDocText(raw) {
+  return String(raw ?? '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/^[\uE000-\uF8FF\u25A0-\u25FF\u2022-\u2043]+\s*/gm, '- ')
+    .replace(/[\uF0A7\uF0B7\uF076\uF0FC\uF0D8\uF104\u25AA\u25CF\u2023\u2043]/g, '- ')
+    .replace(/[\uE000-\uF8FF\uFFFD]/g, '')
+    .replace(/[\u{F0000}-\u{10FFFF}]/gu, '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replace(/\u00A0/g, ' ')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function normalizeProse(raw) {
+  return sanitizeDocText(raw)
+    .replace(/\n+/g, ' ')
+    .replace(/\s*[|·]\s*/g, ', ')
+    .replace(/\s*;\s*/g, ', ')
+    .replace(/≈\s*/g, 'approximately ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/,\s*,+/g, ',')
+    .trim();
+}
+
+function sanitizeJobMeta(rawTitle, rawCompany) {
+  const cleanTitle = normalizeProse(rawTitle || '') || 'this position';
+  let company = normalizeProse(rawCompany || '');
+  const genericRe = /^(?:employer(?:\s+not\s+named|\s+on\s+reed)?|company(?:\s+not\s+named)?|organisation|your\s+organisation|jobs?\s*(?:&|and)\s*careers?|careers?|recruitment(?:\s+team)?|hiring\s+(?:manager|team)|confidential|unknown|not\s+(?:stated|specified|disclosed)|n\/a|tbc|untitled\s+role)$/i;
+  const matchesTitle = company && cleanTitle && (company.toLowerCase() === cleanTitle.toLowerCase() || (cleanTitle.length > 5 && company.toLowerCase().includes(cleanTitle.toLowerCase()) && company.length <= cleanTitle.length + 12));
+  if (!company || genericRe.test(company) || matchesTitle) return { cleanTitle, cleanCompany: 'your organisation', isEmployerKnown: false };
+  return { cleanTitle, cleanCompany: company, isEmployerKnown: true };
+}
+
+const TERM_GLOSSARY = {
+  'hapi': ['HAPI', 'usually means Hospital-Acquired Pressure Injury in healthcare/NHS roles (or a software API framework in IT roles). Check the advert wording to confirm.'],
+  'care & safeguarding': ['Care & safeguarding', 'supporting vulnerable adults or children with daily tasks while protecting their safety, dignity, and wellbeing.'],
+  'nhs / clinical admin': ['NHS / clinical admin', 'managing patient records, bookings, or triage notes using clinical systems such as EMIS or SystmOne.'],
+  'emis': ['EMIS', 'electronic patient record software widely used in UK GP practices and clinics.'],
+  'systmone': ['SystmOne', 'clinical patient record system used across NHS community services and GP surgeries.'],
+  'coshh': ['COSHH', 'Control of Substances Hazardous to Health (UK rules for safely storing and using cleaning chemicals or hazardous materials).'],
+  'cscs card': ['CSCS card', 'Construction Skills Certification Scheme pass required by most UK building sites to prove basic site safety.'],
+  'sia licence': ['SIA licence', 'Security Industry Authority licence legally required for paid UK security, CCTV, or door supervision work.'],
+  'enhanced dbs': ['Enhanced DBS', 'highest-level UK criminal record check, required for roles working closely with children or vulnerable adults.'],
+  'manual handling': ['Manual handling', 'lifting, carrying, pushing, or moving goods or people safely to prevent back and workplace injuries.'],
+  'stock control': ['Stock control', 'counting inventory, checking deliveries against paperwork, and keeping stock records accurate.'],
+  'order picking & packing': ['Order picking & packing', 'selecting items from warehouse shelves, checking quantities, and packing orders for dispatch.'],
+  'warehouse & stores': ['Warehouse & stores', 'receiving deliveries, organising stock bays, loading/unloading, and maintaining safe storage areas.'],
+  'reception & admin': ['Reception & admin', 'welcoming visitors, answering calls/emails, filing, scheduling, and day-to-day office coordination.'],
+  'data entry': ['Data entry', 'entering figures, logs, or customer details accurately into spreadsheets or computer systems.'],
+  'microsoft office / excel': ['Microsoft Office / Excel', 'using everyday office programs—especially Excel spreadsheets, Word documents, and Outlook email.'],
+  'cash handling / pos': ['Cash handling / POS', 'operating a shop till or Electronic Point of Sale system, taking card/cash payments, and cashing up.'],
+  'customer service': ['Customer service', 'helping customers politely in person, by phone, or by email and resolving queries or complaints calmly.'],
+  'food hygiene & hospitality': ['Food hygiene & hospitality', 'safe food handling, allergen awareness, temperature checks, and kitchen or front-of-house service.'],
+  'cleaning & housekeeping': ['Cleaning & housekeeping', 'keeping rooms, workspaces, or public areas clean, sanitised, and stocked to hygiene standards.'],
+  'finance & bookkeeping': ['Finance & bookkeeping', 'tracking invoices, payments, payroll, and accounts using software such as Sage, Xero, or QuickBooks.'],
+  'sen': ['SEN / SEND', 'Special Educational Needs and Disabilities support in schools, nurseries, or care settings.'],
+  'eyfs': ['EYFS', 'Early Years Foundation Stage, the UK statutory standards for learning and care from birth to age 5.'],
+  'gdpr': ['GDPR', 'UK data protection law governing how personal customer, staff, or patient details must be kept private and secure.'],
+  'crm': ['CRM', 'Customer Relationship Management database used to track enquiries, bookings, and customer history.'],
+  'kpi': ['KPI', 'Key Performance Indicator (a target set by the employer, such as orders packed per hour or calls answered).'],
+  'kpis': ['KPIs', 'Key Performance Indicators (measurable targets used to track daily or weekly performance).'],
+  'epos': ['EPOS', 'Electronic Point of Sale (modern computerised shop till and stock-tracking system).'],
+  'flt': ['FLT', 'Forklift Truck licence (such as Counterbalance or Reach) for moving pallets in a warehouse.'],
+  'forklift licence': ['Forklift licence', 'accredited operator certificate (e.g. RTITB or ITSSAR) required to drive warehouse forklifts.'],
+  'hgv / lgv licence': ['HGV / LGV licence', 'Category C or C+E licence required to drive commercial lorries over 3.5 tonnes.'],
+  'nebosh': ['NEBOSH', 'nationally recognised UK health and safety qualification.'],
+  'iosh': ['IOSH', 'Institution of Occupational Safety and Health training certificate for workplace safety.'],
+  'aat': ['AAT', 'Association of Accounting Technicians qualification for UK bookkeeping and finance roles.'],
+  'first aid': ['First aid', 'certified training to provide emergency workplace first aid (e.g. Emergency First Aid at Work).'],
+  'gcse maths & english': ['GCSE Maths & English', 'standard UK secondary school passes often requested to show everyday numeracy and written skills.']
+};
+
+function getTermMeaningParts(term) {
+  const clean = String(term || '').trim();
+  const key = clean.toLowerCase();
+  if (TERM_GLOSSARY[key]) return { title: TERM_GLOSSARY[key][0], desc: TERM_GLOSSARY[key][1] };
+  for (const [k, v] of Object.entries(TERM_GLOSSARY)) {
+    if (key.includes(k) || k.includes(key)) return { title: v[0], desc: v[1] };
+  }
+  return { title: clean, desc: 'specific system, qualification, or acronym asked for in this job advert; check the requirements section to see how it is used.' };
+}
+function getTermMeaningPlain(term) { const p = getTermMeaningParts(term); return `${p.title}: ${p.desc}`; }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3800);
+}
+function getState() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; } }
+function saveState(patch) { const next = { ...getState(), ...patch }; localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); return next; }
+function showInlineAlert(elId, msg) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (!msg) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.style.display = 'flex';
+  el.innerHTML = `<span class="emoji-bright">⚠️</span><div class="finding-body">${esc(msg)}</div>`;
+}
+function extractUrlFromText(text) {
+  const m = String(text || '').match(/https?:\/\/[^\s<>"')]+/i);
+  return m ? m[0].replace(/[.,;]+$/, '') : '';
+}
+function resetAdvertContext() {
+  INSPECT_REQ_ID++; SELECTED_JOB_ID = null; SELECTED_JOB_ORIGIN = null;
+  window._currentAdvertUrl = ''; window._lastCheckedTitle = '';
+  document.getElementById('jobTitle').value = '';
+  document.getElementById('companyName').value = '';
+  document.getElementById('advertUrlInput').value = '';
+  const adFileEl = document.getElementById('adFile');
+  if (adFileEl) adFileEl.value = '';
+  if (LIVE_JOBS.length) renderLiveResults();
+  if (UPLOADED_JOBS.length) renderUploadedResults();
+}
+function switchKitTab(paneId) {
+  document.querySelectorAll('.kit-tab').forEach(b => b.classList.toggle('active', b.dataset.pane === paneId));
+  document.querySelectorAll('.kit-pane').forEach(p => p.classList.toggle('active', p.id === paneId));
+}
+function openProxyGuide() {
+  toggleSection('constraints', false);
+  const det = document.getElementById('proxyGuideDetails');
+  det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function copyWorkerCode() {
+  const code = document.getElementById('workerCodePre')?.textContent || '';
+  try { await navigator.clipboard.writeText(code); toast('Cloudflare Worker code copied'); }
+  catch { toast('Select the code box and press Ctrl+C'); }
+}
+function updateSearchModeUI() {
+  const mode = document.getElementById('searchMode').value;
+  document.getElementById('searchKeywords').style.display = mode === 'custom' ? 'block' : 'none';
+  persistInputs();
+}
+function getDetectedRolesFromCv() {
+  const cvLower = (document.getElementById('cvText').value || '').toLowerCase();
+  if (!cvLower.trim()) return [];
+  const roles = [];
+  for (const s of SKILL_BANK) {
+    if (!s.roles || !s.roles.length) continue;
+    if (s.terms.some(t => new RegExp('\\b' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(cvLower))) {
+      for (const r of s.roles) if (!roles.includes(r)) roles.push(r);
+    }
+  }
+  return roles;
+}
+function refreshSuggestedRoles() {
+  const roles = getDetectedRolesFromCv();
+  const wrap = document.getElementById('suggestedRolesWrap');
+  const host = document.getElementById('suggestedRoles');
+  if (!roles.length) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  const anyBtn = `<button type="button" class="role-chip" onclick="pickAnyRole()">✨ Any (match from CV)</button>`;
+  host.innerHTML = anyBtn + roles.slice(0, 7).map(r => `<button type="button" class="role-chip" onclick="pickRole('${esc(r)}')">${esc(r)}</button>`).join('');
+}
+function pickAnyRole() { document.getElementById('searchMode').value = 'any'; document.getElementById('searchKeywords').value = ''; updateSearchModeUI(); toast('Role set to: Any (auto-matching from your CV)'); }
+function pickRole(role) { document.getElementById('searchMode').value = 'custom'; document.getElementById('searchKeywords').value = role; updateSearchModeUI(); toast(`Search keywords set to: ${role}`); }
+
+function extractLocationFromCv(cvText) {
+  const txt = sanitizeDocText(cvText);
+  if (!txt) return '';
+  const pcM = txt.match(UK_POSTCODE_RE);
+  if (pcM) return (pcM[1] + ' ' + pcM[2]).toUpperCase();
+  const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  for (const l of lines.slice(0, 15)) {
+    const labelM = l.match(/^(?:location|address|based\s+in|town|city)\s*[:\-]\s*(.+)$/i);
+    if (labelM) {
+      const candidate = labelM[1].split(',')[0].replace(/\b(?:uk|united kingdom)\b/gi, '').trim();
+      if (candidate && candidate.length >= 2 && candidate.length <= 40) return candidate;
+    }
+  }
+  for (const l of lines.slice(0, 6)) {
+    const parenM = l.match(/\(([A-Z][a-zA-Z\s-]{2,25})(?:,\s*[A-Z][a-zA-Z\s]{2,20})?\)/);
+    if (parenM && !/uk|cv|resume|full|part|time|remote/i.test(parenM[1])) return parenM[1].trim();
+  }
+  for (const l of lines.slice(0, 8)) {
+    for (const p of l.split(/\s*[·|,]\s*/).map(x => x.trim())) {
+      const ocM = p.match(/^([A-Z]{1,2}\d[A-Z\d]?)$/i);
+      if (ocM) return ocM[1].toUpperCase();
+    }
+  }
+  return '';
+}
+function autoFillLocationFromCv(cvText, forceReplaceAuto = true) {
+  const detected = extractLocationFromCv(cvText);
+  if (!detected) return '';
+  const locEl = document.getElementById('homeLocation');
+  const current = locEl.value.trim();
+  const prevAuto = window._autoFilledLocation || getState().autoFilledLocation || '';
+  if (!current || (forceReplaceAuto && current === prevAuto)) {
+    locEl.value = detected; window._autoFilledLocation = detected; saveState({ autoFilledLocation: detected });
+    const hintEl = document.getElementById('locationAutoHint');
+    if (hintEl) { hintEl.textContent = `📍 Auto-filled from your CV (${detected})`; hintEl.style.display = 'block'; }
+    return detected;
+  }
+  return '';
+}
+
+function buildExternalUrl(board, kw, loc, rad, hrs) {
+  const c = readConstraintsFromUI();
+  const autoEx = document.getElementById('autoExcludeIndeed').checked;
+  if (board === 'reed') {
+    const p = new URLSearchParams();
+    if (kw) p.set('keywords', kw); p.set('location', loc); p.set('proximity', rad);
+    if (hrs === 'full_time') p.set('fulltime', 'true'); if (hrs === 'part_time') p.set('parttime', 'true');
+    return 'https://www.reed.co.uk/jobs?' + p.toString();
+  }
+  if (board === 'nhs') {
+    const p = new URLSearchParams();
+    if (kw) p.set('keyword', kw); p.set('location', loc); p.set('distance', rad);
+    return 'https://www.jobs.nhs.uk/candidate/search/results?' + p.toString();
+  }
+  if (board === 'dwp') {
+    const p = new URLSearchParams();
+    if (kw) p.set('q', kw); p.set('w', loc); p.set('d', rad);
+    return 'https://findajob.dwp.gov.uk/search?' + p.toString();
+  }
+  const ex = [];
+  if (autoEx) {
+    if (c.noDrive) ex.push('-driver -"driving licence"');
+    if (c.noCar) ex.push('-"own car" -"own vehicle"');
+    if (c.noCscs) ex.push('-CSCS');
+  }
+  const q = [kw, ...ex].filter(Boolean).join(' ');
+  const p = new URLSearchParams();
+  if (q) p.set('q', q); p.set('l', loc); p.set('radius', rad);
+  if (hrs === 'full_time') p.set('jt', 'fulltime'); if (hrs === 'part_time') p.set('jt', 'parttime');
+  return 'https://uk.indeed.com/jobs?' + p.toString();
+}
+function isBotBlockHtml(txt) { return /cf-browser-verification|Attention Required!\s*\|\s*Cloudflare|Just a moment\.\.\.|Checking if the site connection is secure|Access denied\s*\|\s*reed\.co\.uk/i.test(txt); }
+
+async function fetchViaRelay(relayUrl, unwrapJson = false, timeoutMs = 18000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(relayUrl, { signal: ctrl.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    let txt = unwrapJson ? ((await res.json())?.contents || '') : await res.text();
+    if (!txt || txt.length < 80) throw new Error('Empty response');
+    if (isBotBlockHtml(txt)) throw new Error('Blocked by site anti-bot protection');
+    return txt;
+  } catch (err) {
+    if (err?.name === 'AbortError') throw new Error('Timed out');
+    throw err;
+  } finally { clearTimeout(timer); }
+}
+
+async function fetchWithFallback(targetUrl) {
+  const customProxy = (document.getElementById('proxyUrl').value || '').trim().replace(/\/$/, '');
+  if (customProxy) return await fetchViaRelay(`${customProxy}?url=${encodeURIComponent(targetUrl)}`, false, 18000);
+  const attempts = [
+    fetchViaRelay(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`, false, 18000),
+    fetchViaRelay(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, true, 18000),
+    fetchViaRelay(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, false, 18000),
+    fetchViaRelay(`https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`, false, 18000)
+  ];
+  try { return await Promise.any(attempts); }
+  catch (agg) {
+    const errs = agg?.errors || [];
+    if (errs.find(e => /anti-bot/i.test(e?.message || ''))) throw new Error('Blocked by anti-bot wall (add free Cloudflare proxy)');
+    const allTimedOut = errs.length && errs.every(e => /timed out|abort|network/i.test((e?.message || '') + ' ' + (e?.name || '')));
+    throw new Error(allTimedOut ? 'Public CORS relays timed out or busy (add free Cloudflare proxy)' : 'Public CORS relays blocked or unavailable');
+  }
+}
+
+function getBackendBase() {
+  const custom = (document.getElementById('proxyUrl').value || '').trim().replace(/\/$/, '');
+  if (custom && /localhost|127\.0\.0\.1|:8787/.test(custom)) return custom;
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return location.port === '8787' ? location.origin : '';
+  return '';
+}
+
+async function fetchNhsJobs(kw, loc, rad) {
+  const backend = getBackendBase();
+  if (backend) {
+    try {
+      const r = await fetch(`${backend}/api/jobs/nhs?keyword=${encodeURIComponent(kw)}&location=${encodeURIComponent(loc)}&distance=${encodeURIComponent(rad)}`);
+      if (r.ok) {
+        const data = await r.json();
+        const rows = data.results || data.listings || data || [];
+        if (Array.isArray(rows) && rows.length) return rows.map((j, i) => ({ id: `nhs_${i}_${Date.now()}`, source: 'NHS Jobs', title: j.title || j.job_title || 'NHS Role', company: j.employer || j.company || 'NHS Trust', location: j.location || loc, payText: j.salary || j.pay || '', closingDate: j.closing_date || '', url: j.url || '', description: j.description || j.advert_text || j.summary || '' }));
+      }
+    } catch {}
+  }
+  const p = new URLSearchParams();
+  p.set('keyword', kw || ''); p.set('location', loc); p.set('distance', rad);
+  const xmlText = await fetchWithFallback(`https://www.jobs.nhs.uk/api/v1/search_xml?${p.toString()}`);
+  const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+  return Array.from(doc.querySelectorAll('vacancyDetails, vacancy, item')).slice(0, 25).map((n, idx) => {
+    const txt = (sel) => (n.querySelector(sel)?.textContent || '').trim();
+    const title = txt('title') || txt('jobTitle');
+    const company = txt('employer') || txt('employerName') || 'NHS';
+    const locations = Array.from(n.querySelectorAll('location')).map(x => x.textContent.trim()).filter(Boolean).join(', ') || txt('town') || loc;
+    const payText = txt('salary') || txt('salaryRange');
+    const closingDate = txt('closeDate') || txt('closingDate');
+    const url = txt('url') || txt('link');
+    const desc = txt('description') || txt('summary') || '';
+    return { id: `nhs_${idx}_${Date.now()}`, source: 'NHS Jobs', title, company, location: locations, payText, closingDate, url, description: [title, company, locations ? `Location: ${locations}` : '', payText ? `Salary: ${payText}` : '', desc].filter(Boolean).join('\n') };
+  }).filter(x => x.title);
+}
+
+async function fetchReedJobs(kw, loc, rad, hrs) {
+  const backend = getBackendBase();
+  if (backend) {
+    try {
+      const r = await fetch(`${backend}/api/jobs/reed?keywords=${encodeURIComponent(kw)}&location=${encodeURIComponent(loc)}&distance=${encodeURIComponent(rad)}`);
+      if (r.ok) {
+        const data = await r.json();
+        const rows = data.results || data.listings || [];
+        if (Array.isArray(rows) && rows.length) return rows.map((j, i) => ({ id: `reed_${i}_${Date.now()}`, source: 'Reed', title: j.jobTitle || j.title || 'Reed Role', company: j.employerName || j.company || 'Employer on Reed', location: j.locationName || j.location || loc, payText: j.salary || (j.minimumSalary ? `£${j.minimumSalary}${j.maximumSalary ? '–£' + j.maximumSalary : ''}` : ''), closingDate: j.expirationDate || j.closing_date || '', url: j.jobUrl || j.url || '', description: j.jobDescription || j.description || j.advert_text || '' }));
+      }
+    } catch {}
+  }
+  const html = await fetchWithFallback(buildExternalUrl('reed', kw, loc, rad, hrs));
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const cards = Array.from(doc.querySelectorAll('article[data-qa="job-card"], article.job-result-card, article'));
+  const out = [];
+  for (let i = 0; i < cards.length && out.length < 20; i++) {
+    const c = cards[i];
+    const linkEl = c.querySelector('a[data-qa="job-card-title"], h2 a, a[href*="/jobs/"]');
+    const title = (linkEl?.textContent || '').trim();
+    if (!title || title.length < 3) continue;
+    let href = linkEl?.getAttribute('href') || '';
+    if (href && href.startsWith('/')) href = 'https://www.reed.co.uk' + href;
+    const company = (c.querySelector('[data-qa="job-posted-by"], .gtmJobListingPostedBy, .job-result-heading__posted-by a')?.textContent || '').trim() || 'Employer on Reed';
+    const metaItems = Array.from(c.querySelectorAll('li, [data-qa="job-card-options"] span')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const payText = metaItems.find(m => /£|competitive|salary/i.test(m)) || '';
+    const locationText = metaItems.find(m => !/£|full-time|part-time|permanent|contract|posted/i.test(m) && m.length < 45) || loc;
+    const snippet = (c.querySelector('p, .job-result-description__details')?.textContent || c.innerText || '').replace(/\s+/g, ' ').trim();
+    out.push({ id: `reed_${i}_${Date.now()}`, source: 'Reed', title, company, location: locationText, payText, closingDate: '', url: href, description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', ...metaItems.slice(0, 4), snippet].filter(Boolean).join('\n') });
+  }
+  return out;
+}
+
+async function fetchDwpJobs(kw, loc, rad) {
+  const backend = getBackendBase();
+  if (backend) {
+    try {
+      const r = await fetch(`${backend}/api/jobs/dwp?q=${encodeURIComponent(kw)}&w=${encodeURIComponent(loc)}&d=${encodeURIComponent(rad)}`);
+      if (r.ok) {
+        const data = await r.json();
+        const rows = data.results || data.listings || [];
+        if (Array.isArray(rows) && rows.length) return rows.map((j, i) => ({ id: `dwp_${i}_${Date.now()}`, source: 'Find a Job', title: j.title || 'Role', company: j.company || j.employer || 'Employer', location: j.location || loc, payText: j.salary || '', closingDate: j.closing_date || '', url: j.url || '', description: j.description || '' }));
+      }
+    } catch {}
+  }
+  const html = await fetchWithFallback(buildExternalUrl('dwp', kw, loc, rad, 'any'));
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const cards = Array.from(doc.querySelectorAll('.search-result, article'));
+  const out = [];
+  for (let i = 0; i < cards.length && out.length < 20; i++) {
+    const c = cards[i];
+    const a = c.querySelector('h3 a, h2 a, a[href*="/details/"]');
+    const title = (a?.textContent || '').trim();
+    if (!title) continue;
+    let href = a?.getAttribute('href') || '';
+    if (href && href.startsWith('/')) href = 'https://findajob.dwp.gov.uk' + href;
+    const textLines = (c.textContent || '').split(/\n+/).map(l => l.trim()).filter(Boolean);
+    out.push({ id: `dwp_${i}_${Date.now()}`, source: 'Find a Job', title, company: textLines[1] || 'Employer', location: textLines.find(l => /,\s*[A-Z]{2}|Tonbridge|Kent|UK/i.test(l)) || loc, payText: textLines.find(l => /£/.test(l)) || '', closingDate: '', url: href, description: textLines.join('\n') });
+  }
+  return out;
+}
+
+async function evaluateListingForCard(item, homeGeo) {
+  const cv = document.getElementById('cvText').value.trim();
+  const extra = document.getElementById('extraInfo').value.trim();
+  const c = readConstraintsFromUI();
+  const radLimit = parseFloat(document.getElementById('searchRadius').value || '10');
+  const det = analyzeDeterministic(item.description || item.title, cv, extra, c);
+  let miles = null;
+  const locHint = (item.location || extractAdvertLocationHint(item.description || '') || '').trim();
+  if (homeGeo && locHint) {
+    const dGeo = await geocodeUK(locHint.split(',')[0].trim());
+    if (dGeo) miles = haversineMiles(homeGeo, dGeo);
+  }
+  if (miles !== null && miles > radLimit) det.findings.unshift({ level: 'red', kind: 'blocker', label: `Outside ${radLimit}-mile radius (≈ ${miles} miles from home)`, quote: `Location: ${locHint}` });
+  else if (miles !== null) det.findings.push({ level: 'green', kind: 'ok', label: `Within ${radLimit}-mile radius (≈ ${miles} miles from home)`, quote: `Location: ${locHint}` });
+  const blockers = det.findings.filter(f => f.level === 'red');
+  const checks = det.findings.filter(f => f.level !== 'red');
+  const vLevel = blockers.length ? 'red' : (checks.some(f => f.level === 'amber') ? 'amber' : 'green');
+  const matchScore = (det.proven.length * 10) - (blockers.length * 25) - (det.missing.length * 2);
+  return { ...item, location: locHint || 'Location TBC', miles, payLabel: item.payText || det.payLabel, hourlyEstimate: det.hourlyEstimate, proven: det.proven, missing: det.missing, blockers, checks, vLevel, matchScore };
+}
+
+function renderJobCardHtml(j, isSelected, origin) {
+  const selClass = isSelected ? 'selected' : '';
+  const fitClass = j.blockers.length ? 'blocked' : (j.vLevel === 'green' ? 'fit-green' : 'fit-amber');
+  const distBadge = j.miles !== null ? `<span class="mini-badge neutral">📍 ${j.miles} mi</span>` : '';
+  const payBadge = j.payLabel && j.payLabel !== 'Pay not stated' ? `<span class="mini-badge neutral">💷 ${esc(j.payLabel)}</span>` : `<span class="mini-badge amber"><span class="emoji-bright">⚠️</span> Pay TBC</span>`;
+  const matchBadge = j.proven.length ? `<span class="mini-badge green"><span class="emoji-bright">✅</span> ${j.proven.length} CV match${j.proven.length === 1 ? '' : 'es'}</span>` : `<span class="mini-badge neutral">0 keyword hits</span>`;
+  const statusBadge = j.blockers.length ? `<span class="mini-badge red"><span class="emoji-bright">🚫</span> ${j.blockers.length} blocker${j.blockers.length === 1 ? '' : 's'}</span>` : (j.checks.some(c => c.level === 'amber') ? `<span class="mini-badge amber"><span class="emoji-bright">⚠️</span> Check details</span>` : `<span class="mini-badge green"><span class="emoji-bright">✅</span> Clear fit</span>`);
+  const clickFn = origin === 'uploaded' ? `selectUploadedJob('${esc(j.id)}')` : `selectLiveJob('${esc(j.id)}')`;
+  const removeBtn = origin === 'uploaded' ? `<button type="button" class="card-remove-btn" title="Remove advert" onclick="removeUploadedJob('${esc(j.id)}', event)">×</button>` : '';
+  return `<div class="job-card ${fitClass} ${selClass}" onclick="${clickFn}"><div class="job-card-top"><div class="job-card-title">${esc(j.title)}</div><div class="job-card-tags"><span class="${origin === 'uploaded' ? 'source-tag uploaded' : 'source-tag'}">${esc(j.source)}</span>${removeBtn}</div></div><div class="job-card-meta">${esc(j.company)} · ${esc(j.location)}</div><div class="job-card-badges">${statusBadge}${matchBadge}${distBadge}${payBadge}</div></div>`;
+}
+
+async function searchBoard(board) {
+  const mode = document.getElementById('searchMode').value;
+  const cv = document.getElementById('cvText').value.trim();
+  const kw = mode === 'any' ? '' : document.getElementById('searchKeywords').value.trim();
+  let loc = document.getElementById('homeLocation').value.trim();
+  if (!loc && cv) loc = autoFillLocationFromCv(cv, false) || document.getElementById('homeLocation').value.trim();
+  const rad = document.getElementById('searchRadius').value || '10';
+  const hrs = document.getElementById('searchHours').value || 'any';
+  if (!loc) { toast('Enter your UK postcode or town first'); document.getElementById('homeLocation').focus(); return; }
+  if (mode === 'any' && !cv) { toast('Upload or paste your CV first so "Any" can match roles automatically'); document.getElementById('cvTextDetails').open = true; return; }
+  persistInputs();
+
+  const card = document.getElementById('liveJobsCard');
+  const statusEl = document.getElementById('liveJobsStatus');
+  const statsEl = document.getElementById('liveJobsStats');
+  const listEl = document.getElementById('liveJobsList');
+  card.style.display = 'block';
+
+  const detectedRoles = getDetectedRolesFromCv();
+  if (board === 'indeed') {
+    const extIndeedUrl = buildExternalUrl('indeed', kw || detectedRoles.slice(0, 2).join(' OR '), loc, rad, hrs);
+    statusEl.innerHTML = `<div class="finding amber"><span class="emoji-bright">⚠️</span><div class="finding-body"><strong>Indeed UK blocks automated in-app scraping (anti-bot protection).</strong><span class="quote">Open your pre-excluded Indeed search${mode === 'any' && detectedRoles.length ? ` (matched from your CV: ${esc(detectedRoles.slice(0, 2).join(', '))})` : ''}, then click the CheckFirst browser extension on any advert to pull it straight back here:</span><div style="margin-top:8px"><a class="btn-link" href="${esc(extIndeedUrl)}" target="_blank" rel="noopener">🌐 Open pre-filtered Indeed UK search →</a></div></div></div>`;
+    if (!LIVE_JOBS.length) listEl.innerHTML = '';
+    return;
+  }
+
+  const btns = ['btnAll', 'btnNhs', 'btnReed', 'btnDwp', 'btnIndeed'].map(id => document.getElementById(id));
+  btns.forEach(b => { if (b) b.disabled = true; });
+  statusEl.innerHTML = `<div class="finding"><span class="emoji-bright">⏳</span><div class="finding-body"><strong>Searching live listings near ${esc(loc)} (${mode === 'any' ? 'using your uploaded CV' : `for "${esc(kw || 'all roles')}"`})...</strong></div></div>`;
+  listEl.innerHTML = '';
+
+  const sourcesToRun = board === 'all' ? ['nhs', 'reed', 'dwp'] : [board];
+  const rawListings = [];
+  const sourceNotes = [];
+  let hadFailure = false;
+
+  try {
+    await Promise.all(sourcesToRun.map(async (src) => {
+      try {
+        let res = [];
+        if (src === 'nhs') res = await fetchNhsJobs(kw, loc, rad);
+        else if (src === 'reed') res = await fetchReedJobs(kw, loc, rad, hrs);
+        else if (src === 'dwp') res = await fetchDwpJobs(kw, loc, rad);
+        if (!res.length && mode === 'any' && detectedRoles.length) {
+          const fk = detectedRoles[0];
+          if (src === 'nhs') res = await fetchNhsJobs(fk, loc, rad);
+          else if (src === 'reed') res = await fetchReedJobs(fk, loc, rad, hrs);
+          else if (src === 'dwp') res = await fetchDwpJobs(fk, loc, rad);
+        }
+        if (res.length) {
+          rawListings.push(...res);
+          sourceNotes.push(`<span class="mini-badge green"><span class="emoji-bright">✅</span> ${src.toUpperCase()}: ${res.length}</span>`);
+        } else {
+          sourceNotes.push(`<span class="mini-badge amber"><span class="emoji-bright">⚠️</span> ${src.toUpperCase()}: 0 matches (<a href="${esc(buildExternalUrl(src, kw || detectedRoles[0] || '', loc, rad, hrs))}" target="_blank" rel="noopener">open site</a>)</span>`);
+        }
+      } catch (err) {
+        hadFailure = true;
+        sourceNotes.push(`<span class="mini-badge red"><span class="emoji-bright">🚫</span> ${src.toUpperCase()}: ${esc(err.message || 'unavailable')} · <a href="${esc(buildExternalUrl(src, kw || detectedRoles[0] || '', loc, rad, hrs))}" target="_blank" rel="noopener">open site</a></span>`);
+      }
+    }));
+
+    const seen = new Set();
+    const deduped = rawListings.filter(item => { const k = (item.url || `${item.title}|${item.company}`).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+    const homeGeo = await geocodeUK(loc);
+    LIVE_JOBS = await Promise.all(deduped.map(item => evaluateListingForCard(item, homeGeo)));
+    if (mode === 'any') document.getElementById('liveJobsSort').value = 'match';
+    const hasCustomProxy = !!(document.getElementById('proxyUrl').value || '').trim();
+    const relayTip = hadFailure && !hasCustomProxy
+      ? `<div class="finding amber" style="margin-top:8px"><span class="emoji-bright">💡</span><div class="finding-body"><strong>Free public relays are currently throttled or blocked by those job sites.</strong> Click <strong>open site</strong> above (and use the CheckFirst browser extension), or paste your free 2-minute Cloudflare Worker proxy URL in Settings.<div style="margin-top:6px"><button type="button" class="subtle" onclick="openProxyGuide()">⚙️ Open 2-minute Cloudflare proxy setup</button></div></div></div>`
+      : '';
+    statusEl.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${sourceNotes.join('')}</div>${relayTip}`;
+    statsEl.textContent = `${LIVE_JOBS.length} listings ranked against your CV`;
+    renderLiveResults();
+    if (LIVE_JOBS.length) { toast(`Pulled ${LIVE_JOBS.length} live job listings`); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    else toast('No live listings returned — use open site links or add a free Cloudflare proxy');
+  } finally { btns.forEach(b => { if (b) b.disabled = false; }); }
+}
+
+function renderLiveResults() {
+  const listEl = document.getElementById('liveJobsList');
+  const q = (document.getElementById('liveJobsFilter').value || '').trim().toLowerCase();
+  const sortBy = document.getElementById('liveJobsSort').value;
+  const hideBlocked = document.getElementById('liveJobsHideBlocked').checked;
+  const cvOnly = document.getElementById('liveJobsCvOnly').checked;
+  let items = LIVE_JOBS.filter(j => (!hideBlocked || j.blockers.length === 0) && (!cvOnly || j.proven.length > 0) && (!q || `${j.title} ${j.company} ${j.location} ${j.proven.join(' ')}`.toLowerCase().includes(q)));
+  items.sort((a, b) => sortBy === 'distance' ? (a.miles ?? 9999) - (b.miles ?? 9999) || b.matchScore - a.matchScore : sortBy === 'pay' ? (b.hourlyEstimate ?? -1) - (a.hourlyEstimate ?? -1) || b.matchScore - a.matchScore : b.matchScore - a.matchScore || (a.miles ?? 999) - (b.miles ?? 999));
+  listEl.innerHTML = items.length ? items.map(j => renderJobCardHtml(j, SELECTED_JOB_ORIGIN === 'live' && j.id === SELECTED_JOB_ID, 'live')).join('') : '<div class="muted" style="padding:14px">No listings match the current filters.</div>';
+}
+
+function renderUploadedResults() {
+  const card = document.getElementById('uploadedJobsCard');
+  const listEl = document.getElementById('uploadedJobsList');
+  const statsEl = document.getElementById('uploadedJobsStats');
+  if (!UPLOADED_JOBS.length) { card.style.display = 'none'; listEl.innerHTML = ''; return; }
+  card.style.display = 'block';
+  statsEl.textContent = `${UPLOADED_JOBS.length} advert${UPLOADED_JOBS.length === 1 ? '' : 's'} checked against your CV`;
+  listEl.innerHTML = UPLOADED_JOBS.map(j => renderJobCardHtml(j, SELECTED_JOB_ORIGIN === 'uploaded' && j.id === SELECTED_JOB_ID, 'uploaded')).join('');
+}
+
+function persistUploadedJobs() {
+  saveState({ uploadedJobs: UPLOADED_JOBS.slice(0, 15).map(j => ({ id: j.id, source: j.source, title: j.title, company: j.company, location: j.location, payText: j.payText || '', url: j.url || '', description: j.description || '' })) });
+}
+
+async function reEvaluateUploadedJobs() {
+  if (!UPLOADED_JOBS.length) return;
+  const loc = document.getElementById('homeLocation').value.trim();
+  const homeGeo = loc ? await geocodeUK(loc) : null;
+  UPLOADED_JOBS = await Promise.all(UPLOADED_JOBS.map(item => evaluateListingForCard(item, homeGeo)));
+  renderUploadedResults();
+}
+
+async function addUploadedJob({ source, title, company, url, text, fileName }) {
+  const cleaned = cleanPastedAdvert(text || '');
+  if (!cleaned) return null;
+  const guessed = guessRoleAndCompany(cleaned);
+  const homeLoc = document.getElementById('homeLocation').value.trim();
+  const homeGeo = homeLoc ? await geocodeUK(homeLoc) : null;
+  const evaluated = await evaluateListingForCard({
+    id: `up_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    source: source || 'Uploaded Advert',
+    title: (title || '').trim() || guessed.title || fileName || 'Uploaded Job Advert',
+    company: (company || '').trim() || guessed.company || 'Employer not named',
+    location: extractAdvertLocationHint(cleaned) || 'Location TBC',
+    payText: '',
+    url: (url || '').trim() || extractUrlFromText(text || ''),
+    description: cleaned
+  }, homeGeo);
+  UPLOADED_JOBS.unshift(evaluated);
+  UPLOADED_JOBS = UPLOADED_JOBS.slice(0, 15);
+  persistUploadedJobs(); renderUploadedResults();
+  return evaluated;
+}
+
+async function selectUploadedJob(jobId) {
+  const job = UPLOADED_JOBS.find(j => j.id === jobId);
+  if (!job) return;
+  INSPECT_REQ_ID++; SELECTED_JOB_ID = jobId; SELECTED_JOB_ORIGIN = 'uploaded';
+  renderLiveResults(); renderUploadedResults();
+  document.getElementById('jobTitle').value = job.title === 'Uploaded Job Advert' ? '' : job.title;
+  document.getElementById('companyName').value = job.company === 'Employer not named' ? '' : job.company;
+  document.getElementById('advertText').value = job.description || '';
+  document.getElementById('advertUrlInput').value = job.url || '';
+  document.getElementById('adFileStatus').textContent = `✅ Selected: ${job.title} (${job.source})`;
+  window._currentAdvertUrl = job.url || '';
+  await runCheck(true);
+  document.getElementById('resultsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function removeUploadedJob(jobId, ev) {
+  if (ev) ev.stopPropagation();
+  UPLOADED_JOBS = UPLOADED_JOBS.filter(j => j.id !== jobId);
+  persistUploadedJobs();
+  if (SELECTED_JOB_ORIGIN === 'uploaded' && SELECTED_JOB_ID === jobId) {
+    SELECTED_JOB_ID = null; SELECTED_JOB_ORIGIN = null;
+    document.getElementById('advertText').value = ''; document.getElementById('jobTitle').value = '';
+    document.getElementById('companyName').value = ''; document.getElementById('advertUrlInput').value = '';
+    document.getElementById('adFileStatus').textContent = '';
+    if (UPLOADED_JOBS.length) selectUploadedJob(UPLOADED_JOBS[0].id);
+    else { document.getElementById('resultsPanel').style.display = 'none'; document.getElementById('emptyPanel').style.display = 'block'; }
+  }
+  renderUploadedResults();
+}
+
+function clearUploadedJobs() {
+  UPLOADED_JOBS = []; persistUploadedJobs();
+  if (SELECTED_JOB_ORIGIN === 'uploaded') { SELECTED_JOB_ID = null; SELECTED_JOB_ORIGIN = null; document.getElementById('resultsPanel').style.display = 'none'; document.getElementById('emptyPanel').style.display = 'block'; }
+  renderUploadedResults(); toast('Cleared uploaded job adverts');
+}
+
+async function selectLiveJob(jobId) {
+  const job = LIVE_JOBS.find(j => j.id === jobId);
+  if (!job) return;
+  SELECTED_JOB_ID = jobId; SELECTED_JOB_ORIGIN = 'live';
+  renderLiveResults(); renderUploadedResults();
+  const reqId = ++INSPECT_REQ_ID;
+  document.getElementById('jobTitle').value = job.title;
+  document.getElementById('companyName').value = job.company;
+  document.getElementById('advertText').value = job.description || `${job.title}\n${job.company}\nLocation: ${job.location}\n${job.payText || ''}`;
+  document.getElementById('advertUrlInput').value = job.url || '';
+  document.getElementById('adFileStatus').textContent = `✅ Selected from ${job.source}`;
+  window._currentAdvertUrl = job.url || '';
+  await runCheck(true);
+  if (job.url && (job.description || '').length < 450) {
+    try {
+      const html = await fetchWithFallback(job.url);
+      if (reqId !== INSPECT_REQ_ID) return;
+      const extracted = extractHtmlAdvert(html);
+      if (extracted.text && extracted.text.length > (job.description || '').length + 120) {
+        job.description = extracted.text; document.getElementById('advertText').value = extracted.text;
+        await runCheck(true); toast('Loaded full advert details and re-tailored documents');
+      }
+    } catch {}
+  }
+  document.getElementById('resultsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function readZipEntries(arrayBuffer, wantedNames) {
+  const bytes = new Uint8Array(arrayBuffer); const view = new DataView(arrayBuffer);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('Not a valid .docx archive');
+  const cdCount = view.getUint16(eocd + 10, true); let pos = view.getUint32(eocd + 16, true);
+  const decoder = new TextDecoder(); const wanted = new Set(wantedNames); const out = {};
+  for (let i = 0; i < cdCount; i++) {
+    if (view.getUint32(pos, true) !== 0x02014b50) break;
+    const method = view.getUint16(pos + 10, true), compSize = view.getUint32(pos + 20, true), nameLen = view.getUint16(pos + 28, true), extraLen = view.getUint16(pos + 30, true), commentLen = view.getUint16(pos + 32, true), localOffset = view.getUint32(pos + 42, true);
+    const name = decoder.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+    pos += 46 + nameLen + extraLen + commentLen;
+    if (wanted.has(name)) {
+      if (view.getUint32(localOffset, true) !== 0x04034b50) throw new Error('Corrupt local file header');
+      const start = localOffset + 30 + view.getUint16(localOffset + 26, true) + view.getUint16(localOffset + 28, true);
+      const slice = bytes.subarray(start, start + compSize);
+      let xmlBytes;
+      if (method === 0) xmlBytes = slice;
+      else if (method === 8 && typeof DecompressionStream !== 'undefined') { xmlBytes = new Uint8Array(await new Response(new Blob([slice]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); }
+      else throw new Error('Unsupported .docx compression');
+      out[name] = decoder.decode(xmlBytes);
+    }
+  }
+  return out;
+}
+
+function mapFontStack(rawFontName) {
+  const f = (rawFontName || '').toLowerCase();
+  if (/georgia|cambria|garamond|times|palatino|book\s*antiqua|serif/.test(f) && !/sans/.test(f)) { const c = rawFontName.replace(/['"]/g, '').trim(); return { fontStack: `'${c}', Georgia, 'Times New Roman', serif`, fontLabel: c || 'Georgia / Serif' }; }
+  if (/calibri|arial|segoe|verdana|tahoma|helvetica|roboto|lato|inter|open\s*sans|aptos|sans/.test(f)) { const c = rawFontName.replace(/['"]/g, '').trim(); return { fontStack: `'${c}', Calibri, 'Segoe UI', Arial, sans-serif`, fontLabel: c || 'Calibri / Sans-serif' }; }
+  return { fontStack: DEFAULT_CV_THEME.fontStack, fontLabel: rawFontName || DEFAULT_CV_THEME.fontLabel };
+}
+
+function detectTextConventions(text) {
+  const lines = sanitizeDocText(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let upperCount = 0, titleCount = 0, dashCount = 0, dotCount = 0;
+  for (const l of lines) {
+    if (/^[A-Z][A-Z\s&\/-]{3,35}$/.test(l)) upperCount++;
+    else if (/^(?:Summary|Profile|Experience|Work Experience|Education|Skills|Training|Qualifications)$/i.test(l)) titleCount++;
+    if (l.startsWith('- ')) dashCount++; if (l.startsWith('• ')) dotCount++;
+  }
+  return { headingCase: upperCount >= titleCount ? 'upper' : 'title', bulletChar: dashCount > dotCount ? '-' : '•' };
+}
+
+function extractDocxTheme(entries, fileName, text) {
+  const stylesXml = entries['word/styles.xml'] || '', themeXml = entries['word/theme/theme1.xml'] || '', docXml = entries['word/document.xml'] || '';
+  const conv = detectTextConventions(text);
+  const fontMatch = stylesXml.match(/w:ascii="([^"]+)"/i) || docXml.match(/w:ascii="([^"]+)"/i) || themeXml.match(/<a:latin[^>]*typeface="([^"]+)"/i);
+  const mappedFont = mapFontStack(fontMatch ? fontMatch[1].replace(/^\+/, '') : '');
+  let accentColor = DEFAULT_CV_THEME.accentColor;
+  const colorMatches = [...(stylesXml.match(/w:color[^>]*w:val="([0-9A-Fa-f]{6})"/gi) || []), ...(docXml.match(/w:color[^>]*w:val="([0-9A-Fa-f]{6})"/gi) || []), ...(themeXml.match(/<a:accent1>[\s\S]*?val="([0-9A-Fa-f]{6})"/gi) || [])];
+  for (const m of colorMatches) {
+    const hexM = m.match(/([0-9A-Fa-f]{6})/);
+    if (hexM && !['000000', 'FFFFFF', '111111', '222222', '333333', '444444', '555555', '666666'].includes(hexM[1].toUpperCase())) { accentColor = '#' + hexM[1].toLowerCase(); break; }
+  }
+  const szM = stylesXml.match(/<w:rPrDefault>[\s\S]*?<w:sz\s+w:val="(\d+)"/i) || stylesXml.match(/<w:sz\s+w:val="(\d+)"/i);
+  const pt = szM ? Math.round(parseInt(szM[1], 10) / 2) : 11;
+  return { sourceName: fileName, fontStack: mappedFont.fontStack, fontLabel: mappedFont.fontLabel, accentColor, bodySizePt: (pt >= 9 && pt <= 13) ? pt : 11, headingCase: conv.headingCase, bulletChar: conv.bulletChar, mirrored: true };
+}
+
+async function extractDocxWithTheme(arrayBuffer, fileName) {
+  const entries = await readZipEntries(arrayBuffer, ['word/document.xml', 'word/styles.xml', 'word/theme/theme1.xml']);
+  const xml = entries['word/document.xml'];
+  if (!xml) throw new Error('Could not find document text inside .docx');
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  const text = sanitizeDocText(Array.from(doc.getElementsByTagNameNS('*', 'p')).map(p => Array.from(p.getElementsByTagNameNS('*', 't')).map(t => t.textContent || '').join('').trim()).filter(Boolean).join('\n'));
+  return { text, theme: extractDocxTheme(entries, fileName, text) };
+}
+
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => { if (!window.pdfjsLib) return reject(new Error('pdf.js failed')); window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; resolve(window.pdfjsLib); };
+    s.onerror = () => reject(new Error('Could not load PDF reader')); document.head.appendChild(s);
+  });
+}
+
+async function extractPdfWithTheme(arrayBuffer, fileName) {
+  const pdfjs = await loadPdfJs();
+  const doc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+  const pages = [], fontCounts = {}, sizeCounts = {};
+  for (let p = 1; p <= doc.numPages; p++) {
+    const content = await (await doc.getPage(p)).getTextContent();
+    if (p <= 2 && content.styles) for (const st of Object.values(content.styles)) if ((st?.fontFamily || '').trim()) fontCounts[st.fontFamily.trim()] = (fontCounts[st.fontFamily.trim()] || 0) + 1;
+    const lines = []; let cur = '', lastY = null;
+    for (const it of content.items) {
+      const str = it.str || '';
+      if (p === 1 && str.trim() && Array.isArray(it.transform)) { const sz = Math.round(Math.abs(it.transform[3] || it.transform[0] || 0)); if (sz >= 8 && sz <= 14) sizeCounts[sz] = (sizeCounts[sz] || 0) + str.length; }
+      const y = Array.isArray(it.transform) ? it.transform[5] : null;
+      if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) { if (cur.trim()) lines.push(cur.trim()); cur = str; }
+      else cur += (cur && str && !cur.endsWith(' ') && !str.startsWith(' ') ? ' ' : '') + str;
+      if (it.hasEOL) { if (cur.trim()) lines.push(cur.trim()); cur = ''; lastY = null; } else if (y !== null) lastY = y;
+    }
+    if (cur.trim()) lines.push(cur.trim()); pages.push(lines.join('\n'));
+  }
+  const text = sanitizeDocText(pages.filter(Boolean).join('\n\n'));
+  const conv = detectTextConventions(text);
+  const topFam = Object.entries(fontCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'sans-serif';
+  const isSerif = /serif/i.test(topFam) && !/sans/i.test(topFam);
+  const topSize = parseInt(Object.entries(sizeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '11', 10);
+  return { text, theme: { sourceName: fileName, fontStack: isSerif ? "Georgia, 'Times New Roman', serif" : "Calibri, 'Segoe UI', Arial, sans-serif", fontLabel: isSerif ? 'Georgia / Serif' : 'Calibri / Sans-serif', accentColor: '#1d4ed8', bodySizePt: (topSize >= 9 && topSize <= 13) ? topSize : 11, headingCase: conv.headingCase, bulletChar: conv.bulletChar, mirrored: true } };
+}
+
+function extractHtmlAdvert(htmlString) {
+  const doc = new DOMParser().parseFromString(htmlString, 'text/html');
+  const pageTitle = (doc.title || '').replace(/\s*\|\s*(Reed\.co\.uk|Indeed|NHS Jobs|Find a job).*$/i, '').trim();
+  const canonical = doc.querySelector('link[rel="canonical"]')?.getAttribute('href') || '';
+  doc.querySelectorAll('script, style, noscript, svg, nav, footer, aside').forEach(el => el.remove());
+  return { text: cleanPastedAdvert(doc.body ? (doc.body.innerText || doc.body.textContent || '') : ''), pageTitle, url: /^https?:\/\//i.test(canonical) ? canonical : '' };
+}
+
+async function readGenericDocWithTheme(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.docx')) return await extractDocxWithTheme(await file.arrayBuffer(), file.name);
+  if (name.endsWith('.pdf')) return await extractPdfWithTheme(await file.arrayBuffer(), file.name);
+  if (name.endsWith('.txt') || name.endsWith('.md')) {
+    const text = sanitizeDocText(await file.text());
+    const conv = detectTextConventions(text);
+    return { text, theme: { ...DEFAULT_CV_THEME, sourceName: file.name, headingCase: conv.headingCase, bulletChar: conv.bulletChar, mirrored: true } };
+  }
+  throw new Error('Unsupported file type');
+}
+
+function getActiveExportTheme() {
+  const mode = document.getElementById('exportThemeMode')?.value || 'mirrored';
+  return (mode === 'classic' || !CV_THEME || !CV_THEME.mirrored) ? DEFAULT_CV_THEME : CV_THEME;
+}
+
+function updateThemeUi() {
+  const t = getActiveExportTheme();
+  const el = document.getElementById('themeSummaryText');
+  if (el) el.innerHTML = `<span class="emoji-bright">🎨</span> <span class="theme-swatch" style="background:${esc(t.accentColor)}"></span> ${t.mirrored ? `Mirrored from <strong>${esc(t.sourceName)}</strong> (${esc(t.fontLabel)} · ${t.bodySizePt}pt)` : `Classic CheckFirst (${esc(t.fontLabel)} · ${t.bodySizePt}pt)`}`;
+  applyMirroredPrintTheme();
+}
+function onExportThemeModeChange() { saveState({ exportThemeMode: document.getElementById('exportThemeMode').value }); updateThemeUi(); }
+
+function applyMirroredPrintTheme() {
+  const t = getActiveExportTheme();
+  const styleEl = document.getElementById('mirroredPrintStyle');
+  if (styleEl) {
+    styleEl.textContent = `
+      #printMirrorSheet { font-family: ${t.fontStack}; font-size: ${t.bodySizePt}pt; line-height: 1.5; color: #111827; text-align: left !important; width: 100%; margin: 0; padding: 0; }
+      #printMirrorSheet * { text-align: left !important; text-indent: 0 !important; }
+      #printMirrorSheet .doc-header { width: 100%; border-bottom: 2px solid ${t.accentColor}; padding-bottom: 8pt; margin: 0 0 14pt 0; }
+      #printMirrorSheet .doc-sub { color: #4b5563; font-size: ${Math.max(9, t.bodySizePt - 1)}pt; margin: 0 0 2pt 0; }
+      #printMirrorSheet h1.doc-title { font-size: ${t.bodySizePt + 5}pt; color: ${t.accentColor}; border: 0 !important; margin: 0 0 4pt 0; padding: 0; }
+      #printMirrorSheet h2.sec-head { width: 100%; font-size: ${t.bodySizePt + 1.5}pt; color: ${t.accentColor}; margin: 16pt 0 6pt 0; border-bottom: 1px solid #d1d5db; padding-bottom: 3pt; text-transform: ${t.headingCase === 'upper' ? 'uppercase' : 'none'}; }
+      #printMirrorSheet p { margin: 0 0 9pt 0; padding: 0; }
+      #printMirrorSheet p.role-head { margin: 11pt 0 4pt 0; font-weight: 700; }
+      #printMirrorSheet p.re-line { margin: 10pt 0; font-weight: 700; }
+      #printMirrorSheet p.dear-line { margin: 12pt 0 8pt 0; }
+      #printMirrorSheet p.sig-gap { margin: 16pt 0 3pt 0; }
+      #printMirrorSheet ul { margin: 3pt 0 10pt 16pt !important; padding: 0; }
+      #printMirrorSheet li { margin-bottom: 3.5pt; }
+    `;
+  }
+}
+
+function renderCvDocChips() {
+  const host = document.getElementById('cvDocList'), statusEl = document.getElementById('cvFileStatus');
+  if (!CV_DOCS.length) { host.style.display = 'none'; host.innerHTML = ''; return; }
+  host.style.display = 'flex';
+  host.innerHTML = CV_DOCS.map(d => `<span class="doc-chip"><span>📄 ${esc(d.name)}</span><button type="button" title="Remove document" onclick="removeCvDoc('${esc(d.id)}')">×</button></span>`).join('');
+  statusEl.textContent = `✅ ${CV_DOCS.length} document${CV_DOCS.length === 1 ? '' : 's'} loaded (${CV_DOCS.map(d => d.name).join(', ')})`;
+}
+
+function syncCvTextFromDocs() {
+  document.getElementById('cvText').value = CV_DOCS.map(d => d.text.trim()).filter(Boolean).join('\n\n---\n\n');
+  const themedDoc = CV_DOCS.find(d => d.theme && d.theme.mirrored);
+  CV_THEME = themedDoc ? { ...themedDoc.theme } : { ...DEFAULT_CV_THEME };
+  saveState({ cvDocs: CV_DOCS, cvTheme: CV_THEME, cvFileNames: CV_DOCS.map(d => d.name).join(', ') });
+  persistInputs(); refreshSuggestedRoles(); updateThemeUi();
+}
+
+function removeCvDoc(id) {
+  CV_DOCS = CV_DOCS.filter(d => d.id !== id);
+  renderCvDocChips(); syncCvTextFromDocs();
+  if (!CV_DOCS.length) document.getElementById('cvFileStatus').textContent = '';
+  reEvaluateUploadedJobs();
+  if (document.getElementById('advertText').value.trim() && CV_DOCS.length) runCheck(true);
+}
+
+async function handleCvFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  showInlineAlert('cvFileError', '');
+  const failed = []; let addedCount = 0;
+  try {
+    if (files.some(f => f.name.toLowerCase().endsWith('.pdf'))) toast('Reading PDF locally...');
+    for (const f of files) {
+      try {
+        const res = await readGenericDocWithTheme(f);
+        const txt = (res.text || '').trim();
+        if (!txt) { failed.push(`${f.name} (no selectable text — try saving as .docx/.txt or pasting below)`); continue; }
+        const idx = CV_DOCS.findIndex(d => d.name.toLowerCase() === f.name.toLowerCase());
+        const docObj = { id: `cv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: f.name, text: txt, theme: res.theme };
+        if (idx >= 0) CV_DOCS[idx] = docObj; else CV_DOCS.push(docObj);
+        addedCount++;
+      } catch { failed.push(`${f.name} (could not read file)`); }
+    }
+    if (failed.length) showInlineAlert('cvFileError', `Could not read: ${failed.join('; ')}`);
+    if (addedCount > 0) {
+      renderCvDocChips(); syncCvTextFromDocs();
+      const autoLoc = autoFillLocationFromCv(document.getElementById('cvText').value, true);
+      if (autoLoc) persistInputs();
+      await reEvaluateUploadedJobs();
+      if (document.getElementById('advertText').value.trim()) await runCheck(true);
+      else if (UPLOADED_JOBS.length) await selectUploadedJob(UPLOADED_JOBS[0].id);
+      toast(`Loaded ${addedCount} CV/supporting document${addedCount === 1 ? '' : 's'}${autoLoc ? ` · Location set to ${autoLoc}` : ''}`);
+    }
+  } finally { document.getElementById('cvFile').value = ''; }
+}
+
+async function transcribeImageWithGemini(apiKey, file) {
+  const bytes = new Uint8Array(await file.arrayBuffer()); let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: 'Transcribe all text visible in this job advert image verbatim. Do not summarise or invent anything.' }, { inline_data: { mime_type: file.type || 'image/png', data: btoa(bin) } }] }] })
+  });
+  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+  return sanitizeDocText((await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+}
+
+async function handleAdvertFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  showInlineAlert('adFileError', '');
+  const statusEl = document.getElementById('adFileStatus');
+  const failed = []; let lastAdded = null, addedCount = 0;
+  try {
+    if (files.some(f => f.name.toLowerCase().endsWith('.pdf'))) toast('Reading PDF job advert...');
+    for (const file of files) {
+      const name = file.name.toLowerCase();
+      try {
+        let text = '', pageTitle = '', pageUrl = '', sourceTag = 'Uploaded Advert';
+        if (name.endsWith('.html') || name.endsWith('.htm')) { const res = extractHtmlAdvert(await file.text()); text = res.text; pageTitle = res.pageTitle; pageUrl = res.url || ''; sourceTag = 'Saved HTML'; }
+        else if (/\.(png|jpe?g|webp)$/i.test(name)) { const key = document.getElementById('geminiKey').value.trim(); if (!key) { failed.push(`${file.name} (screenshot OCR needs your Gemini key in section 2)`); continue; } toast('Reading job advert screenshot...'); text = await transcribeImageWithGemini(key, file); sourceTag = 'Screenshot'; }
+        else if (name.endsWith('.pdf')) { text = cleanPastedAdvert((await extractPdfWithTheme(await file.arrayBuffer(), file.name)).text); sourceTag = 'Uploaded PDF'; }
+        else if (name.endsWith('.docx')) { text = cleanPastedAdvert((await extractDocxWithTheme(await file.arrayBuffer(), file.name)).text); sourceTag = 'Uploaded Word'; }
+        else if (name.endsWith('.txt') || name.endsWith('.md')) { text = cleanPastedAdvert(await file.text()); sourceTag = 'Uploaded Text'; }
+        else { failed.push(`${file.name} (unsupported file type)`); continue; }
+        text = (text || '').trim();
+        if (!text) { failed.push(`${file.name} (no selectable text found — try saving a screenshot or pasting text)`); continue; }
+        const added = await addUploadedJob({ source: sourceTag, title: pageTitle, company: '', url: pageUrl, text, fileName: file.name });
+        if (added) { lastAdded = added; addedCount++; }
+      } catch { failed.push(`${file.name} (could not read file)`); }
+    }
+    if (failed.length) showInlineAlert('adFileError', `Could not read: ${failed.join('; ')}`);
+    if (lastAdded) {
+      statusEl.textContent = `✅ Added ${addedCount} advert${addedCount === 1 ? '' : 's'} to Uploaded Job Adverts`;
+      await selectUploadedJob(lastAdded.id);
+      if (addedCount > 1) document.getElementById('uploadedJobsCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      toast(`Added ${addedCount} job advert card${addedCount === 1 ? '' : 's'}`);
+    }
+  } finally { document.getElementById('adFile').value = ''; }
+}
+
+function cleanPastedAdvert(raw) {
+  const topNoiseRe = /^(?:skip to (?:main )?content|accept (?:all )?cookies|reject (?:all )?cookies|manage cookies|cookie policy|privacy policy|sign in|log in|register|upload cv|post a job|save job|report this job|apply now|back to search|find jobs|company reviews|salary guide|menu|search|help centre|terms & conditions|reed\.co\.uk|indeed|nhs jobs)$/i;
+  const footerCutRe = /^(?:similar\s+jobs|recommended\s+jobs|people\s+also\s+(?:viewed|searched)|more\s+jobs\s+(?:from|like\s+this)|suggested\s+jobs|related\s+(?:jobs|searches)|jobs\s+you\s+may\s+like|create\s+(?:a\s+)?job\s+alert|get\s+email\s+updates\s+for\s+this\s+type\s+of\s+job)\b/i;
+  const out = []; let charCount = 0;
+  for (const l of sanitizeDocText(raw || '').split(/\r?\n/).map(x => x.trim())) {
+    if (!l || topNoiseRe.test(l)) continue;
+    if (out.length > 6 && charCount > 250 && footerCutRe.test(l)) break;
+    out.push(l); charCount += l.length;
+  }
+  return out.join('\n');
+}
+
+function guessRoleAndCompany(text) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let title = '', company = '';
+  for (const l of lines.slice(0, 12)) {
+    const cm = l.match(/^(?:employer|company|organisation|posted by)\s*[:\-]\s*(.+)$/i);
+    if (cm && !company) { company = cm[1].trim(); continue; }
+    const tm = l.match(/^(?:job\s*title|role|position)\s*[:\-]\s*(.+)$/i);
+    if (tm && !title) { title = tm[1].trim(); continue; }
+    if (!title && l.length >= 4 && l.length <= 80 && !/^(?:salary|location|hours|posted|closing|about|description|£|https?:)/i.test(l)) {
+      if (l.includes('—') || l.includes(' - ')) { const parts = l.split(/\s+[—-]\s+/); title = parts[0].trim(); if (!company && parts[1] && !/kent|london|surrey|sussex|manchester|birmingham|leeds|uk|£|\d/i.test(parts[1])) company = parts[1].trim(); }
+      else title = l;
+      continue;
+    }
+    if (title && !company && l.length >= 2 && l.length <= 60 && !/^(?:salary|location|hours|posted|closing|about|£|\d|https?:)/i.test(l)) {
+      if (l.includes('—') || l.includes(' - ')) company = l.split(/\s+[—-]\s+/)[0].trim();
+      else if (!/[.:]/.test(l)) company = l;
+    }
+  }
+  return { title, company };
+}
+
+async function geocodeUK(query) {
+  const q = (query || '').trim();
+  if (!q) return null;
+  const key = q.toUpperCase();
+  if (GEO_CACHE[key] !== undefined) return GEO_CACHE[key];
+  try {
+    const ctrl = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined;
+    const pcM = q.match(UK_POSTCODE_RE);
+    if (pcM) {
+      const pc = (pcM[1] + ' ' + pcM[2]).toUpperCase();
+      const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(pc)}`, { signal: ctrl });
+      if (r.ok) { const d = await r.json(); if (d.result?.latitude != null) return (GEO_CACHE[key] = { lat: d.result.latitude, lng: d.result.longitude, label: pc }); }
+    }
+    const ocM = q.match(UK_OUTCODE_RE);
+    if (ocM && q.length <= 5) {
+      const oc = ocM[1].toUpperCase();
+      const r = await fetch(`https://api.postcodes.io/outcodes/${encodeURIComponent(oc)}`, { signal: ctrl });
+      if (r.ok) { const d = await r.json(); if (d.result?.latitude != null) return (GEO_CACHE[key] = { lat: d.result.latitude, lng: d.result.longitude, label: oc }); }
+    }
+    const r = await fetch(`https://api.postcodes.io/places?q=${encodeURIComponent(q)}&limit=1`, { signal: ctrl });
+    if (r.ok) { const d = await r.json(); const hit = d.result?.[0]; if (hit?.latitude != null) return (GEO_CACHE[key] = { lat: hit.latitude, lng: hit.longitude, label: hit.name_1 || q }); }
+  } catch {}
+  return (GEO_CACHE[key] = null);
+}
+
+function haversineMiles(a, b) {
+  const R = 3958.7613, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)) * 10) / 10;
+}
+
+function extractAdvertLocationHint(advert) {
+  const pcM = advert.match(UK_POSTCODE_RE);
+  if (pcM) return (pcM[1] + ' ' + pcM[2]).toUpperCase();
+  for (const raw of advert.split(/\r?\n/).slice(0, 14)) {
+    const locM = raw.trim().match(/^(?:location|where|place of work|town)\s*[:\-]\s*(.+)$/i);
+    if (locM) return locM[1].split(',')[0].trim();
+  }
+  const dashM = advert.split(/\r?\n/).slice(0, 5).join(' ').match(/[—-]\s*([A-Z][A-Za-z\s]{2,25})(?:\s*\(|$)/);
+  return dashM ? dashM[1].trim() : '';
+}
+
+async function computeCommuteInfo(advert, transitPreferred) {
+  const homeRaw = document.getElementById('homeLocation').value.trim(), destRaw = extractAdvertLocationHint(advert);
+  if (!destRaw) return null;
+  let miles = null;
+  if (homeRaw) { const [hGeo, dGeo] = await Promise.all([geocodeUK(homeRaw), geocodeUK(destRaw)]); if (hGeo && dGeo) miles = haversineMiles(hGeo, dGeo); }
+  const mapsUrl = homeRaw ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(homeRaw)}&destination=${encodeURIComponent(destRaw)}&travelmode=${transitPreferred ? 'transit' : 'driving'}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destRaw + ', UK')}`;
+  return { destRaw, miles, mapsUrl, transitPreferred };
+}
+
+async function pasteAndCheck() {
+  showInlineAlert('adFileError', '');
+  try {
+    const clip = await navigator.clipboard.readText();
+    if (!clip || !clip.trim()) { toast('Clipboard is empty — copy a job advert first (Ctrl+C)'); return; }
+    resetAdvertContext();
+    const added = await addUploadedJob({ source: 'Pasted Advert', title: '', company: '', url: '', text: clip });
+    if (added) { await selectUploadedJob(added.id); toast('Added pasted advert card & tailored documents'); }
+  } catch {
+    resetAdvertContext(); document.getElementById('adFileStatus').textContent = '';
+    document.getElementById('adTextDetails').open = true; document.getElementById('advertText').focus();
+    toast('Press Ctrl+V in the box below — it will create a card and check automatically');
+  }
+}
+
+function applyShiftPreset() {
+  const preset = document.getElementById('c-shiftPreset').value, customRow = document.getElementById('customShiftRow'), startEl = document.getElementById('c-shiftStart'), endEl = document.getElementById('c-shiftEnd');
+  if (preset === 'any') { customRow.style.display = 'none'; startEl.value = ''; endEl.value = ''; }
+  else if (preset === 'daytime') { customRow.style.display = 'none'; startEl.value = '08:00'; endEl.value = '18:00'; }
+  else if (preset === 'school') { customRow.style.display = 'none'; startEl.value = '09:00'; endEl.value = '15:00'; }
+  else if (preset === 'early') { customRow.style.display = 'none'; startEl.value = '06:00'; endEl.value = '15:00'; }
+  else customRow.style.display = 'grid';
+  persistInputs();
+}
+
+function readConstraintsFromUI() {
+  return {
+    noDrive: document.getElementById('c-noDrive').checked, noCar: document.getElementById('c-noCar').checked, transit: document.getElementById('c-transit').checked,
+    noCscs: document.getElementById('c-noCscs').checked, noSia: document.getElementById('c-noSia').checked, noDbs: document.getElementById('c-noDbs').checked,
+    noWeekends: document.getElementById('c-noWeekends').checked, minPay: document.getElementById('c-minPay').value.trim(),
+    shiftPreset: document.getElementById('c-shiftPreset').value, shiftStart: document.getElementById('c-shiftStart').value, shiftEnd: document.getElementById('c-shiftEnd').value
+  };
+}
+
+function writeConstraintsToUI(c = {}) {
+  document.getElementById('c-noDrive').checked = !!c.noDrive; document.getElementById('c-noCar').checked = !!c.noCar; document.getElementById('c-transit').checked = !!c.transit;
+  document.getElementById('c-noCscs').checked = !!c.noCscs; document.getElementById('c-noSia').checked = !!c.noSia; document.getElementById('c-noDbs').checked = !!c.noDbs;
+  document.getElementById('c-noWeekends').checked = !!c.noWeekends; document.getElementById('c-minPay').value = c.minPay || '';
+  document.getElementById('c-shiftPreset').value = c.shiftPreset || 'any'; document.getElementById('c-shiftStart').value = c.shiftStart || ''; document.getElementById('c-shiftEnd').value = c.shiftEnd || '';
+  document.getElementById('customShiftRow').style.display = c.shiftPreset === 'custom' ? 'grid' : 'none';
+}
+
+function persistInputs() {
+  saveState({
+    cvText: document.getElementById('cvText').value, extraInfo: document.getElementById('extraInfo').value, constraints: readConstraintsFromUI(),
+    geminiKey: document.getElementById('geminiKey').value.trim(), proxyUrl: document.getElementById('proxyUrl').value.trim(),
+    homeLocation: document.getElementById('homeLocation').value.trim(), searchMode: document.getElementById('searchMode').value,
+    searchKeywords: document.getElementById('searchKeywords').value.trim(), searchRadius: document.getElementById('searchRadius').value, searchHours: document.getElementById('searchHours').value
+  });
+  document.getElementById('saveStatus').textContent = '✅ Saved in browser';
+}
+
+function toggleSection(which, forceState) {
+  const isCv = which === 'cv', body = document.getElementById(isCv ? 'cvBody' : 'constraintsBody'), sum = document.getElementById(isCv ? 'cvSummaryBar' : 'constraintsSummaryBar'), btn = document.getElementById(isCv ? 'cvCollapseBtn' : 'constraintsCollapseBtn');
+  const collapse = forceState !== undefined ? forceState : body.style.display !== 'none';
+  if (collapse) {
+    body.style.display = 'none';
+    if (isCv) {
+      const hasCv = document.getElementById('cvText').value.trim().length > 0, note = document.getElementById('extraInfo').value.trim();
+      sum.textContent = `${hasCv ? `✅ ${CV_DOCS.length > 1 ? CV_DOCS.length + ' CV docs loaded' : 'CV loaded'}` : '⚠️ No CV uploaded yet'}${note ? ' · ' + note : ''}`;
+    } else {
+      const c = readConstraintsFromUI(), a = [];
+      if (c.noDrive) a.push('No driving'); if (c.noCar) a.push('No vehicle'); if (c.transit) a.push('Public transport');
+      if (c.noCscs) a.push('No CSCS'); if (c.noSia) a.push('No SIA'); if (c.noDbs) a.push('No DBS'); if (c.noWeekends) a.push('No weekends');
+      if (c.minPay) a.push(`Min £${c.minPay}/hr`); if (c.shiftStart && c.shiftEnd) a.push(`${c.shiftStart}–${c.shiftEnd}`);
+      sum.textContent = a.length ? a.join(' · ') : 'No constraints toggled';
+    }
+    sum.style.display = 'block'; btn.textContent = 'Edit';
+  } else { body.style.display = 'block'; sum.style.display = 'none'; btn.textContent = 'Collapse'; }
+}
+
+function toggleCalm() {
+  const on = !document.body.classList.contains('calm');
+  document.body.classList.toggle('calm', on);
+  document.getElementById('calmBtn').textContent = `Calm / Large text: ${on ? 'On' : 'Off'}`;
+  saveState({ calm: on });
+}
+
+async function loadSample() {
+  resetAdvertContext();
+  CV_DOCS = [{ id: 'sample_cv', name: 'Sample_CV.txt', text: SAMPLE_DATA.cvText, theme: { ...DEFAULT_CV_THEME, sourceName: 'Sample_CV.txt', headingCase: 'upper', bulletChar: '-', mirrored: true } }];
+  renderCvDocChips(); syncCvTextFromDocs();
+  document.getElementById('homeLocation').value = SAMPLE_DATA.homeLocation; window._autoFilledLocation = SAMPLE_DATA.homeLocation;
+  document.getElementById('extraInfo').value = SAMPLE_DATA.extraInfo; writeConstraintsToUI(SAMPLE_DATA.constraints);
+  toggleSection('cv', true); toggleSection('constraints', true); persistInputs();
+  const added = await addUploadedJob({ source: 'Sample Advert', title: '', company: '', url: '', text: SAMPLE_DATA.advertText });
+  if (added) await selectUploadedJob(added.id);
+  toast('Sample CV & advert loaded');
+}
+
+function clearAdvert() { resetAdvertContext(); document.getElementById('advertText').value = ''; document.getElementById('adFileStatus').textContent = ''; showInlineAlert('adFileError', ''); }
+
+function resetAll() {
+  if (!confirm('Clear your saved CV, constraints, uploaded adverts, recent checks, and optional API key from this browser?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  CV_DOCS = []; CV_THEME = { ...DEFAULT_CV_THEME }; renderCvDocChips(); updateThemeUi();
+  ['cvText', 'extraInfo', 'geminiKey', 'proxyUrl', 'homeLocation', 'searchKeywords'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('cvFileStatus').textContent = ''; document.getElementById('cvFile').value = ''; showInlineAlert('cvFileError', '');
+  document.getElementById('locationAutoHint').style.display = 'none'; window._autoFilledLocation = '';
+  document.getElementById('searchMode').value = 'any'; updateSearchModeUI(); writeConstraintsToUI({}); clearAdvert();
+  LIVE_JOBS = []; UPLOADED_JOBS = []; SELECTED_JOB_ID = null; SELECTED_JOB_ORIGIN = null;
+  document.getElementById('liveJobsCard').style.display = 'none'; document.getElementById('uploadedJobsCard').style.display = 'none';
+  refreshSuggestedRoles(); document.getElementById('resultsPanel').style.display = 'none'; document.getElementById('emptyPanel').style.display = 'block';
+  toggleSection('cv', false); toggleSection('constraints', false); renderRecent(); toast('Local browser data cleared');
+}
+
+function findQuote(text, regex) {
+  const m = text.match(regex);
+  if (!m) return '';
+  const idx = m.index || 0, start = Math.max(0, idx - 35), end = Math.min(text.length, idx + m[0].length + 45);
+  return (start > 0 ? '...' : '') + text.slice(start, end).replace(/\s+/g, ' ').trim() + (end < text.length ? '...' : '');
+}
+
+function parseSalary(advert, minHourlyStr) {
+  const findings = [], lower = advert.toLowerCase(), minHourly = parseFloat(minHourlyStr), hasMin = !isNaN(minHourly) && minHourly > 0;
+  let weeklyHours = 37.5, hoursAssumed = true;
+  const hrsMatch = lower.match(/\b(\d{1,2}(?:\.\d)?)\s*(?:hours?|hrs?)\s*(?:per\s+week|\/\s*week|\/\s*wk|\bpw\b|\ba\s+week)\b/);
+  if (hrsMatch) { const h = parseFloat(hrsMatch[1]); if (h >= 8 && h <= 60) { weeklyHours = h; hoursAssumed = false; } }
+  const isProRata = /\b(?:pro[\s-]?rata|fte)\b/i.test(lower);
+  const umbrellaQuote = findQuote(advert, /\b(?:umbrella|cis\s+pay|cis\s+rate|inside\s+ir35|inclusive\s+of\s+holiday)\b/i);
+  if (umbrellaQuote) findings.push({ level: 'amber', kind: 'caution', label: 'Umbrella / CIS / Inside IR35 rate noted — actual take-home may be lower after fees or holiday roll-up', quote: umbrellaQuote });
+
+  const hourlyMatch = advert.match(/£\s?(\d+(?:\.\d{1,2})?)(?:\s*(?:-|–|to)\s*£?\s?(\d+(?:\.\d{1,2})?))?\s*(?:per\s+hour|an\s+hour|\/\s*hour|\/\s*hr|\bp\/?h\b)/i);
+  if (hourlyMatch) {
+    const low = parseFloat(hourlyMatch[1]), high = hourlyMatch[2] ? parseFloat(hourlyMatch[2]) : null, rateLabel = high ? `£${low.toFixed(2)}–£${high.toFixed(2)}/hr` : `£${low.toFixed(2)}/hr`;
+    if (low < 10) findings.push({ level: 'amber', kind: 'warn', label: `Unusually low hourly rate (${rateLabel}) — verify against UK Minimum Wage`, quote: hourlyMatch[0] });
+    if (hasMin && low < minHourly) findings.push({ level: 'red', kind: 'blocker', label: `Pay below your £${minHourly.toFixed(2)}/hr minimum (${rateLabel})`, quote: hourlyMatch[0] });
+    else if (hasMin) findings.push({ level: 'green', kind: 'ok', label: `Pay meets your £${minHourly.toFixed(2)}/hr minimum (${rateLabel})`, quote: hourlyMatch[0] });
+    else findings.push({ level: 'green', kind: 'ok', label: `Hourly pay stated: ${rateLabel}`, quote: hourlyMatch[0] });
+    return { findings, hourlyEstimate: low, payLabel: rateLabel };
+  }
+  const weeklyMatch = advert.match(/£\s?(\d{3,4}(?:\.\d{1,2})?)(?:\s*(?:-|–|to)\s*£?\s?(\d{3,4}(?:\.\d{1,2})?))?\s*(?:per\s+week|a\s+week|\/\s*week|\/\s*wk|\bp\/?w\b)/i);
+  if (weeklyMatch) {
+    const wkLow = parseFloat(weeklyMatch[1]), estHourly = wkLow / weeklyHours, basis = hoursAssumed ? 'est. on 37.5 hrs/wk' : `based on ${weeklyHours} hrs/wk`;
+    if (hasMin && estHourly < minHourly) findings.push({ level: 'red', kind: 'blocker', label: `Pay below your £${minHourly.toFixed(2)}/hr minimum (≈ £${estHourly.toFixed(2)}/hr from £${wkLow}/wk, ${basis})`, quote: weeklyMatch[0] });
+    else findings.push({ level: 'green', kind: 'ok', label: `Weekly pay stated: £${wkLow}/wk (≈ £${estHourly.toFixed(2)}/hr, ${basis})`, quote: weeklyMatch[0] });
+    return { findings, hourlyEstimate: estHourly, payLabel: `≈ £${estHourly.toFixed(2)}/hr` };
+  }
+  const dayMatch = advert.match(/£\s?(\d+(?:\.\d{1,2})?)\s*(?:per\s+day|a\s+day|\/\s*day|\bp\/?d\b)/i);
+  if (dayMatch) {
+    const dayRate = parseFloat(dayMatch[1]);
+    findings.push({ level: 'amber', kind: 'warn', label: `Day rate stated (£${dayRate.toFixed(0)}/day) — confirm actual hours per shift before calculating £/hr`, quote: dayMatch[0] });
+    return { findings, hourlyEstimate: null, payLabel: `£${dayRate}/day` };
+  }
+  const annualMatch = advert.match(/£\s?(\d{2}),?(\d{3})(?:\s*(?:-|–|to)\s*£?\s?(\d{2}),?(\d{3}))?(?:\s*(?:per\s+annum|pa|p\.a\.|per\s+year|\/\s*year|\/\s*yr))?/i) || advert.match(/£\s?(\d{2}(?:\.\d+)?)\s*k(?:\s*(?:-|–|to)\s*£?\s?(\d{2}(?:\.\d+)?)\s*k)?/i);
+  if (annualMatch) {
+    const annualLow = annualMatch[0].toLowerCase().includes('k') ? parseFloat(annualMatch[1]) * 1000 : parseFloat(annualMatch[1] + annualMatch[2]);
+    if (annualLow >= 10000) {
+      const estHourly = annualLow / (weeklyHours * 52), basis = hoursAssumed ? 'est. on 37.5 hrs/wk' : `based on ${weeklyHours} hrs/wk`, proNote = isProRata ? ' · pro-rata/FTE noted' : '';
+      if (isProRata) findings.push({ level: 'amber', kind: 'caution', label: `Pro-rata / FTE salary (£${annualLow.toLocaleString('en-GB')}/yr) — actual pay depends on contracted hours`, quote: annualMatch[0] });
+      if (hasMin && estHourly < minHourly) findings.push({ level: 'red', kind: 'blocker', label: `Pay below your £${minHourly.toFixed(2)}/hr minimum (≈ £${estHourly.toFixed(2)}/hr from £${annualLow.toLocaleString('en-GB')}/yr, ${basis}${proNote})`, quote: annualMatch[0] });
+      else if (hasMin) findings.push({ level: 'green', kind: 'ok', label: `Pay meets your £${minHourly.toFixed(2)}/hr minimum (≈ £${estHourly.toFixed(2)}/hr from £${annualLow.toLocaleString('en-GB')}/yr, ${basis}${proNote})`, quote: annualMatch[0] });
+      else findings.push({ level: 'green', kind: 'ok', label: `Salary stated: £${annualLow.toLocaleString('en-GB')}/yr (≈ £${estHourly.toFixed(2)}/hr, ${basis}${proNote})`, quote: annualMatch[0] });
+      return { findings, hourlyEstimate: estHourly, payLabel: `≈ £${estHourly.toFixed(2)}/hr` };
+    }
+  }
+  const vaguePay = findQuote(advert, /\b(?:competitive|negotiable|doe|depending\s+on\s+experience|market\s+rate|salary\s+tbc)\b/i);
+  findings.push({ level: 'amber', kind: 'warn', label: 'Pay not stated ("Competitive" or omitted) — confirm rate before investing time', quote: vaguePay || 'No clear £/hr or annual salary found in advert' });
+  return { findings, hourlyEstimate: null, payLabel: 'Pay not stated' };
+}
+
+function toMins(timeStr) {
+  const m = timeStr.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+  if (!m) return null;
+  let hh = parseInt(m[1], 10); const mm = parseInt(m[2] || '0', 10), ap = (m[3] || '').toLowerCase();
+  if (mm > 59 || hh > 23) return null;
+  if (ap === 'pm' && hh < 12) hh += 12; if (ap === 'am' && hh === 12) hh = 0;
+  return hh * 60 + mm;
+}
+
+function checkShifts(advert, c) {
+  const findings = [], winStart = c.shiftStart ? toMins(c.shiftStart) : null, winEnd = c.shiftEnd ? toMins(c.shiftEnd) : null, hasWindow = winStart !== null && winEnd !== null;
+  const rangeRe = /\b(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\s*(?:-|–|to)\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\b/gi;
+  const ranges = []; let m;
+  while ((m = rangeRe.exec(advert)) !== null) {
+    const raw = m[0]; if (!/[:]|am|pm/i.test(raw)) continue;
+    let sStr = m[1].trim(); const eStr = m[2].trim();
+    if (!/(am|pm)/i.test(sStr) && /pm/i.test(eStr) && parseInt(sStr, 10) <= 11 && parseInt(sStr, 10) > parseInt(eStr, 10)) sStr += 'am';
+    const sm = toMins(sStr), em = toMins(eStr);
+    if (sm !== null && em !== null && sm !== em) ranges.push({ raw, sm, em });
+  }
+  const nightMatch = findQuote(advert, /\b(?:night\s+shifts?|overnight|sleep[\s-]?in|nights?\s+only)\b/i);
+  if (nightMatch) {
+    const isDayWindow = hasWindow && winStart >= 300 && winEnd <= 1320;
+    findings.push({ level: isDayWindow ? 'red' : 'amber', kind: isDayWindow ? 'blocker' : 'caution', label: isDayWindow ? 'Overnight / night shift outside your preferred hours' : 'Night / sleep-in shift pattern noted', quote: nightMatch });
+  }
+  if (ranges.length && hasWindow) {
+    let allFit = true;
+    for (const r of ranges) if (r.em < r.sm || r.sm < winStart || r.em > winEnd) { allFit = false; findings.push({ level: 'red', kind: 'blocker', label: `Shift clash: advert states ${r.raw} (outside your ${c.shiftStart}–${c.shiftEnd} window)`, quote: r.raw }); }
+    if (allFit) findings.push({ level: 'green', kind: 'ok', label: `Shift hours fit your ${c.shiftStart}–${c.shiftEnd} window (${ranges.map(r => r.raw).join(', ')})`, quote: ranges[0].raw });
+  } else if (!ranges.length && !nightMatch) {
+    const vagueShift = findQuote(advert, /\b(?:shifts?\s+(?:vary|may\s+vary|pattern)|rotational\s+shifts?|flexible\s+hours|shift\s+work)\b/i);
+    if (vagueShift && hasWindow) findings.push({ level: 'amber', kind: 'warn', label: 'Shift times unspecified — confirm exact start and finish times before applying', quote: vagueShift });
+  }
+  return findings;
+}
+
+function extractDynamicRequirements(advert, cvLower, provenSet, missingSet) {
+  const reqTerms = []; let inReq = false;
+  for (const raw of advert.split(/\r?\n/)) {
+    const l = raw.trim();
+    if (!l) { inReq = false; continue; }
+    if (/^(?:requirements|essential|desirable|skills|qualifications|what you(?:'ll| will) need|about you|experience required)/i.test(l)) { inReq = true; continue; }
+    if (/^(?:benefits|what we offer|salary|about us|apply)/i.test(l)) { inReq = false; continue; }
+    if (inReq || /^[•\-\*]/.test(l)) {
+      for (const tok of (l.match(/\b(?:[A-Z]{2,6}|[A-Z][a-z]+[A-Z][A-Za-z]*)\b/g) || [])) {
+        if (!['UK', 'NHS', 'CV', 'AM', 'PM', 'MON', 'FRI', 'SAT', 'SUN', 'FTE', 'OTE', 'TBC', 'DOE'].includes(tok) && !reqTerms.includes(tok)) reqTerms.push(tok);
+      }
+    }
+  }
+  for (const term of reqTerms.slice(0, 8)) {
+    if ([...provenSet, ...missingSet].some(x => x.toLowerCase().includes(term.toLowerCase()))) continue;
+    if (new RegExp('\\b' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(cvLower)) provenSet.add(term);
+    else missingSet.add(term);
+  }
+}
+
+function analyzeDeterministic(advert, cv, extra, c) {
+  const findings = [];
+  const cleanedForDrive = advert.replace(/\b(?:no|not|without|don'?t\s+need(?:\s+a)?|do\s+not\s+need(?:\s+a)?)\s+(?:a\s+)?(?:full\s+|valid\s+|clean\s+|uk\s+)?driving\s+licen[cs]e(?:\s+(?:is\s+)?(?:required|needed|essential|necessary))?\b|\bdriving(?:\s+licen[cs]e)?\s+(?:is\s+)?not\s+(?:required|needed|essential|necessary)\b/gi, ' ');
+  const upfrontFee = findQuote(advert, /\b(?:training\s+fee|pay\s+for\s+(?:your\s+)?(?:own\s+)?dbs|dbs\s+fee|admin(?:istration)?\s+fee|registration\s+fee|deposit\s+for\s+(?:uniform|equipment|kit))\b/i);
+  if (upfrontFee) findings.push({ level: 'red', kind: 'scam', label: 'Scam / fee warning: Upfront fee or worker-paid check mentioned', quote: upfrontFee });
+  const earlyId = findQuote(advert, /\b(?:send|email)\s+(?:a\s+)?(?:photo\s+of\s+)?(?:your\s+)?passport|\bbank\s+details\s+(?:required|to\s+apply)\b/i);
+  if (earlyId) findings.push({ level: 'red', kind: 'scam', label: 'Scam warning: Asks for passport or bank details up front', quote: earlyId });
+  const whatsappOnly = findQuote(advert, /\b(?:whatsapp\s+only|message\s+(?:us\s+)?on\s+whatsapp|contact\s+(?:via|on)\s+telegram)\b/i);
+  if (whatsappOnly) findings.push({ level: 'amber', kind: 'warn', label: 'Caution: Off-platform WhatsApp / Telegram interview contact', quote: whatsappOnly });
+
+  const driveReq = findQuote(cleanedForDrive, /\b(?:(?:full|valid|clean|uk)\s+){0,3}driving\s+licen[cs]e\s+(?:is\s+)?(?:essential|required|mandatory|a\s+must|needed)\b|\b(?:essential|required|must\s+(?:have|hold)|need)\s+(?:a\s+)?(?:(?:full|valid|clean|uk)\s+){0,3}driving\s+licen[cs]e\b|\bdriving\s+(?:is\s+)?essential\b/i);
+  const driveDes = findQuote(cleanedForDrive, /\b(?:(?:full|valid|clean|uk)\s+){0,3}driving\s+licen[cs]e\s+(?:is\s+)?(?:desirable|preferred|preferable|beneficial|advantageous|an\s+advantage|ideal)\b|\b(?:desirable|preferred)\s*[:\-]?\s*(?:(?:full|valid|clean|uk)\s+){0,3}driving\s+licen[cs]e\b/i);
+  const ownCar = findQuote(advert, /\b(?:access\s+to\s+|use\s+of\s+|must\s+have\s+|require[sd]?\s+)?(?:your\s+)?own\s+(?:car|vehicle|transport)\s+(?:is\s+)?(?:essential|required|needed|mandatory|necessary)\b|\bown\s+(?:car|vehicle|transport)\b(?!\s+(?:is\s+)?(?:desirable|preferred|an?\s+advantage|beneficial|not\s+required))/i);
+  const rural = findQuote(advert, /\b(?:due\s+to\s+(?:our\s+|the\s+)?)?rural\s+location\b|\b(?:no|limited|poor|without|lack\s+of)\s+public\s+transport\b|\bnot\s+accessible\s+(?:by|via)\s+public\s+transport\b/i);
+  const multiSite = findQuote(advert, /\btravel(?:ling)?\s+(?:between|across)\s+(?:multiple\s+|different\s+|various\s+)?sites\b|\bmulti[\s-]site\s+travel\b/i);
+
+  if (driveReq) findings.push({ level: c.noDrive ? 'red' : 'amber', kind: c.noDrive ? 'blocker' : 'warn', label: c.noDrive ? 'Dealbreaker: Driving licence required' : 'Requirement noted: Driving licence required', quote: driveReq });
+  else if (driveDes && c.noDrive) findings.push({ level: 'amber', kind: 'caution', label: 'Driving licence preferred / desirable (not mandatory)', quote: driveDes });
+  if (ownCar) findings.push({ level: c.noCar ? 'red' : 'amber', kind: c.noCar ? 'blocker' : 'warn', label: c.noCar ? 'Dealbreaker: Own car / vehicle required' : 'Requirement noted: Own vehicle required', quote: ownCar });
+  if (rural) findings.push({ level: c.transit ? 'red' : 'amber', kind: c.transit ? 'blocker' : 'warn', label: c.transit ? 'Dealbreaker: Rural location / poor public transport' : 'Location note: Rural / limited public transport', quote: rural });
+  if (multiSite && (c.noDrive || c.noCar || c.transit)) findings.push({ level: 'amber', kind: 'warn', label: 'Travel between sites mentioned — check bus/rail links', quote: multiSite });
+
+  const cscs = findQuote(advert, /\bcscs(?:\s+card)?\s+(?:is\s+)?(?:essential|required|mandatory|needed)\b|\b(?:valid|hold\s+a|must\s+have\s+a?)\s+cscs(?:\s+card)?\b|\bcscs\s+card\b(?!\s+(?:is\s+)?(?:desirable|preferred|not\s+required))/i);
+  if (cscs) findings.push({ level: c.noCscs ? 'red' : 'amber', kind: c.noCscs ? 'blocker' : 'warn', label: c.noCscs ? 'Dealbreaker: CSCS card required' : 'Requirement noted: CSCS card required', quote: cscs });
+  const sia = findQuote(advert, /\bsia(?:\s+(?:licence|badge|card))?\s+(?:is\s+)?(?:essential|required|mandatory|needed)\b|\b(?:valid|hold\s+a|must\s+have\s+a?)\s+sia(?:\s+(?:licence|badge|card))?\b/i);
+  if (sia) findings.push({ level: c.noSia ? 'red' : 'amber', kind: c.noSia ? 'blocker' : 'warn', label: c.noSia ? 'Dealbreaker: SIA licence required' : 'Requirement noted: SIA licence required', quote: sia });
+  const dbsHeld = findQuote(advert, /\b(?:must\s+(?:already\s+)?hold|current|existing|update\s+service)\s+(?:an?\s+)?(?:enhanced\s+)?dbs\b/i);
+  const dbsSubj = findQuote(advert, /\b(?:enhanced\s+)?dbs\s+(?:check|certificate|clearance)\b/i);
+  if (dbsHeld && c.noDbs) findings.push({ level: 'red', kind: 'blocker', label: 'Dealbreaker: Must already hold an enhanced DBS', quote: dbsHeld });
+  else if (dbsSubj && c.noDbs) findings.push({ level: 'amber', kind: 'caution', label: 'Enhanced DBS check mentioned (usually employer-arranged — confirm before applying)', quote: dbsSubj });
+
+  const zeroHours = findQuote(advert, /\bzero[\s-]?hours?\b|\bcasual\s+(?:contract|hours|basis)\b|\bno\s+guaranteed\s+hours\b/i);
+  if (zeroHours) findings.push({ level: 'amber', kind: 'caution', label: 'Zero-hours / no guaranteed hours', quote: zeroHours });
+  const commOnly = findQuote(advert, /\bcommission[\s-]?only\b|\bself[\s-]?employed\b|\bote\s+only\b/i);
+  if (commOnly) findings.push({ level: 'amber', kind: 'warn', label: 'Commission-only or self-employed arrangement', quote: commOnly });
+  const unpaidTrial = findQuote(advert, /\bunpaid\s+(?:trial|shift|training|induction)\b|\btrial\s+shift\b(?!.{0,30}\bpaid\b)/i);
+  if (unpaidTrial) findings.push({ level: 'amber', kind: 'warn', label: 'Unpaid trial or training mentioned', quote: unpaidTrial });
+  const splitShift = findQuote(advert, /\bsplit\s+shifts?\b/i);
+  if (splitShift) findings.push({ level: 'amber', kind: 'caution', label: 'Split shifts mentioned', quote: splitShift });
+  const wknd = findQuote(advert, /\b(?:weekends?\s+(?:essential|required|mandatory)|must\s+work\s+weekends?|including\s+(?:every\s+)?weekends?|rotational\s+weekends?|sat(?:urday)?\s*(?:&|and)\s*sun(?:day)?)\b/i);
+  if (wknd) findings.push({ level: c.noWeekends ? 'red' : 'amber', kind: c.noWeekends ? 'blocker' : 'caution', label: c.noWeekends ? 'Dealbreaker: Weekend working required' : 'Weekend working included', quote: wknd });
+
+  const payResult = parseSalary(advert, c.minPay);
+  findings.push(...payResult.findings, ...checkShifts(advert, c));
+  const evergreen = findQuote(advert, /\b(?:always\s+recruiting|ongoing\s+(?:recruitment|applications?|vacancies)|talent\s+pool|speculative\s+applications?)\b/i);
+  if (evergreen) findings.push({ level: 'amber', kind: 'warn', label: 'Possible ghost / evergreen advert ("ongoing recruitment")', quote: evergreen });
+  else if (payResult.hourlyEstimate === null && /not stated/i.test(payResult.payLabel) && zeroHours && (driveReq || ownCar)) findings.push({ level: 'amber', kind: 'warn', label: 'Agency-filler pattern: hidden pay + zero-hours + vehicle requirement in same advert', quote: 'Check whether this is a live specific vacancy before applying' });
+
+  const cvLower = (cv + ' ' + extra).toLowerCase(), advLower = advert.toLowerCase(), provenSet = new Set(), missingSet = new Set();
+  for (const s of SKILL_BANK) {
+    if (!s.terms.some(t => new RegExp('\\b' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(advLower))) continue;
+    if (s.terms.some(t => new RegExp('\\b' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(cvLower))) provenSet.add(s.label);
+    else missingSet.add(s.label);
+  }
+  extractDynamicRequirements(advert, cvLower, provenSet, missingSet);
+  return { findings, proven: Array.from(provenSet), missing: Array.from(missingSet), payLabel: payResult.payLabel, hourlyEstimate: payResult.hourlyEstimate };
+}
+
+function parseFullCvStructure(cv) {
+  const lines = sanitizeDocText(cv).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const sectionRe = /^(summary|profile|personal\s+profile|profile\s+summary|about\s+me|career\s+summary|objective|skills|core\s+skills|key\s+skills|core\s+competencies|competencies|experience|work\s+experience|employment(?:\s+history)?|career\s+history|work\s+history|education(?:\s*(?:&|and)\s*training)?|training\s*(?:&|and)\s*qualifications|qualifications|training|certifications?|licences?|achievements|additional\s+information|personal\s+details|interests|references)\s*:?$/i;
+  const headerLines = [], sections = { summary: [], skills: [], experience: [], education: [], other: [] };
+  let currentKey = null;
+  for (const l of lines) {
+    const cleanHead = l.replace(/[:\-—]+$/, '').trim();
+    if (sectionRe.test(cleanHead)) {
+      const lower = cleanHead.toLowerCase();
+      currentKey = /summary|profile|about|objective/.test(lower) ? 'summary' : /skill|competenc/.test(lower) ? 'skills' : /experience|employment|career|work/.test(lower) ? 'experience' : /education|qualif|training|certif|licen/.test(lower) ? 'education' : 'other';
+      continue;
+    }
+    if (!currentKey && headerLines.length < 4 && !/^[•\-\*]/.test(l)) headerLines.push(l);
+    else (sections[currentKey || 'other']).push(l);
+  }
+  return { headerLines, sections, allLines: lines };
+}
+
+function extractCvAndAdvertContext(cv, advert, proven) {
+  const parsed = parseFullCvStructure(cv), cvLines = parsed.allLines, firstLine = cvLines[0] || '';
+  let candidateName = '';
+  if (firstLine && firstLine.length < 70 && !/summary|curriculum|resume|experience|profile|address|@|\d{5}/i.test(firstLine)) {
+    const namePart = firstLine.split(/\s*[—\-|·]\s*/)[0].trim();
+    if (namePart.split(/\s+/).length >= 2 && namePart.split(/\s+/).length <= 4) candidateName = namePart;
+  }
+  const yearsMatch = sanitizeDocText(cv).match(/\b(\d{1,2}\+?\s+years?(?:\s+of)?\s+experience)\b/i);
+  const roleHeaders = [], eduLines = [...parsed.sections.education], rawBullets = [];
+  for (const l of cvLines) {
+    if (/^[•\-\*]\s+/.test(l)) rawBullets.push(l.replace(/^[•\-\*]\s+/, '').trim());
+    else if (/(?:19|20)\d{2}/.test(l) && l.length < 95 && !/gcse|level\s*\d|nvq|btec|degree|diploma/i.test(l)) roleHeaders.push(l);
+    else if (!eduLines.includes(l) && /\b(?:gcse|level\s*[1-5]|nvq|btec|city\s*&\s*guilds|first\s+aid|health\s*(?:&|and)\s*safety|food\s+hygiene|diploma|certificate|degree)\b/i.test(l) && l.length < 130) eduLines.push(l);
+  }
+  const advWords = new Set(((advert || '').toLowerCase().match(/\b[a-z]{4,}\b/g) || []).filter(w => !['with', 'that', 'this', 'from', 'have', 'your', 'will', 'work', 'role', 'team', 'they', 'their', 'about', 'hours', 'week', 'must'].includes(w)));
+  const scoreLine = (txt) => {
+    const lower = txt.toLowerCase(); let score = 0;
+    for (const w of advWords) if (lower.includes(w)) score += 2;
+    for (const s of proven) if (s.toLowerCase().split(/\W+/).filter(x => x.length > 3).some(w => lower.includes(w))) score += 3;
+    return score;
+  };
+  const relevantBullets = [...rawBullets].sort((a, b) => scoreLine(b) - scoreLine(a)).slice(0, 5);
+  const advertDuties = sanitizeDocText(advert).split(/\r?\n/).map(l => l.trim()).filter(l => /^[•\-\*]\s+/.test(l) && !/driving|cscs|sia|dbs|zero[\s-]?hours|overtime/i.test(l)).map(l => l.replace(/^[•\-\*]\s+/, '').trim()).slice(0, 3);
+  return { candidateName, headerLines: parsed.headerLines, sections: parsed.sections, yearsText: yearsMatch ? yearsMatch[1] : '', roleHeaders: roleHeaders.slice(0, 4), eduLines: eduLines.slice(0, 6), relevantBullets, advertDuties, scoreLine };
+}
+
+function buildTailoredExperienceBlock(ctx, bulletChar) {
+  const expLines = ctx.sections.experience.length ? ctx.sections.experience : ctx.sections.other;
+  if (!expLines.length) return '';
+  const groups = []; let cur = { heading: '', bullets: [], notes: [] };
+  for (const l of expLines) {
+    if (/^[•\-\*]\s+/.test(l)) cur.bullets.push(l.replace(/^[•\-\*]\s+/, '').trim());
+    else if (/(?:19|20)\d{2}|·|—|\s-\s/.test(l) && l.length < 105) { if (cur.heading || cur.bullets.length || cur.notes.length) groups.push(cur); cur = { heading: l, bullets: [], notes: [] }; }
+    else cur.notes.push(l);
+  }
+  if (cur.heading || cur.bullets.length || cur.notes.length) groups.push(cur);
+  return groups.map(g => {
+    const lines = [];
+    if (g.heading) lines.push(g.heading);
+    for (const n of g.notes) lines.push(n);
+    for (const b of [...g.bullets].sort((a, b) => ctx.scoreLine(b) - ctx.scoreLine(a))) lines.push(`${bulletChar} ${b}`);
+    return lines.join('\n');
+  }).filter(Boolean).join('\n\n');
+}
+
+function trimToWordBudget(text, maxWords) {
+  const words = normalizeProse(text).split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return words.join(' ');
+  const clipped = words.slice(0, maxWords).join(' '), lastStop = clipped.lastIndexOf('.');
+  return lastStop > clipped.length * 0.55 ? clipped.slice(0, lastStop + 1) : clipped + '.';
+}
+
+function assembleDraftsFromStructured(structured, cv, extra, advert, proven) {
+  const ctx = extractCvAndAdvertContext(cv, advert, proven), t = getActiveExportTheme(), bulletChar = t.bulletChar || '•', fmtHead = (s) => t.headingCase === 'upper' ? s.toUpperCase() : s;
+  const meta = sanitizeJobMeta(structured.job_metadata?.clean_job_title, structured.job_metadata?.clean_employer_name);
+  const orgName = meta.isEmployerKnown ? meta.cleanCompany : 'your organisation', roleName = meta.cleanTitle;
+  const headerBlock = ctx.headerLines.length ? ctx.headerLines.map(l => sanitizeDocText(l)).join('\n') : (ctx.candidateName || '');
+  const profileProse = trimToWordBudget(structured.cv?.personal_profile || '', 60);
+  const skillLines = (Array.isArray(structured.cv?.key_skills) ? structured.cv.key_skills : []).slice(0, 8).map(item => {
+    const cat = normalizeProse(item.category || ''), desc = normalizeProse(item.description || '').replace(/\n+/g, ' ');
+    return (!cat && !desc) ? '' : (cat && desc ? `${bulletChar} ${cat}: ${desc}` : `${bulletChar} ${cat || desc}`);
+  }).filter(Boolean);
+  const expBlock = buildTailoredExperienceBlock(ctx, bulletChar);
+  const eduBlock = ctx.eduLines.length ? ctx.eduLines.map(l => `${bulletChar} ${normalizeProse(l.replace(/^[•\-\*]\s+/, ''))}`).join('\n') : '';
+  const extraProse = normalizeProse(extra);
+  const extraBlock = [extraProse ? `${extraProse.replace(/\.$/, '')}.` : '', 'References available on request.'].filter(Boolean).join('\n');
+
+  const cvSummary = sanitizeDocText([headerBlock, `${fmtHead('Personal Profile')}\n${profileProse}`, skillLines.length ? `${fmtHead('Key Skills & Competencies')}\n${skillLines.join('\n')}` : '', expBlock ? `${fmtHead('Work Experience')}\n${expBlock}` : '', eduBlock ? `${fmtHead('Education & Training')}\n${eduBlock}` : '', `${fmtHead('Additional Information')}\n${extraBlock}`].filter(Boolean).join('\n\n'));
+  const whyGoodFit = sanitizeDocText((structured.supporting_statement?.paragraphs || []).map(p => normalizeProse(p)).filter(Boolean).join('\n\n'));
+  const todayStr = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const cl = structured.cover_letter || {};
+  const coverLetter = sanitizeDocText([todayStr, 'Dear Hiring Manager,', `RE: Application for ${roleName} — ${orgName}`, normalizeProse(cl.opening_paragraph || ''), ...(Array.isArray(cl.body_paragraphs) ? cl.body_paragraphs.map(p => normalizeProse(p)) : []), normalizeProse(cl.closing_paragraph || ''), `Yours sincerely,\n${ctx.candidateName || '[Your Name]'}`].filter(Boolean).join('\n\n'));
+  return { cvSummary, whyGoodFit, coverLetter };
+}
+
+function buildDeterministicDrafts(title, company, advert, cv, extra, proven, commute) {
+  const meta = sanitizeJobMeta(title, company), roleName = meta.cleanTitle, orgName = meta.isEmployerKnown ? meta.cleanCompany : 'your organisation';
+  const ctx = extractCvAndAdvertContext(cv, advert, proven), topSkills = proven.slice(0, 6);
+  const skillsList = topSkills.length ? topSkills.join(', ') : 'the practical workplace skills detailed in my CV', extraProse = normalizeProse(extra).replace(/\.$/, '');
+  const profileParts = [
+    `${ctx.yearsText ? `Dependable candidate with ${ctx.yearsText}` : 'Dependable, well-organised candidate'} applying for the ${roleName} role${meta.isEmployerKnown ? ` at ${orgName}` : ''}.`,
+    topSkills.length ? `Brings hands-on experience in ${topSkills.slice(0, 4).join(', ')} aligned with your requirements.` : `Brings proven day-to-day workplace reliability and strong attention to detail.`,
+    extraProse ? `${extraProse}.` : `Committed to punctual attendance and clear communication.`
+  ].join(' ');
+
+  const keySkills = topSkills.slice(0, 7).map(skill => {
+    const matchBullet = ctx.relevantBullets.find(b => b.toLowerCase().includes(skill.toLowerCase().split(/\W+/)[0]));
+    return { category: skill, description: matchBullet ? `${normalizeProse(matchBullet).replace(/\.$/, '')}.` : `Demonstrated practical experience in ${skill.toLowerCase()} in previous workplace roles.` };
+  });
+  for (const line of ctx.sections.skills) {
+    if (keySkills.length >= 8) break;
+    const cleanSkill = normalizeProse(line.replace(/^[•\-\*]\s+/, ''));
+    if (cleanSkill && !keySkills.some(k => k.category.toLowerCase().includes(cleanSkill.toLowerCase()))) keySkills.push({ category: cleanSkill, description: `Applied ${cleanSkill.toLowerCase()} reliably in day-to-day work.` });
+  }
+  const dutyPhrase = ctx.advertDuties.length ? normalizeProse(ctx.advertDuties.slice(0, 2).join(' and ')).toLowerCase() : 'daily operational responsibilities';
+  const evidenceSentences = ctx.relevantBullets.length
+    ? `Looking closely at your advert, particularly around ${dutyPhrase}, my background provides direct evidence. In previous roles I have ${ctx.relevantBullets.slice(0, 2).map(b => normalizeProse(b).replace(/\.$/, '')).map(b => b.charAt(0).toLowerCase() + b.slice(1)).join(', and ')}.`
+    : `In my previous roles I have consistently handled day-to-day operational tasks responsibly, supported colleagues and customers calmly, and followed established workplace procedures.`;
+  const commuteSentence = commute && commute.miles !== null && commute.miles <= 15 ? `Living approximately ${Math.round(commute.miles)} miles from ${normalizeProse(commute.destRaw)}, I have a straightforward and reliable commute.` : '';
+  const eduSentence = ctx.eduLines.length ? `My practical experience is supported by ${normalizeProse(ctx.eduLines.slice(0, 2).join(' and '))}.` : '';
+
+  const structured = {
+    job_metadata: { clean_job_title: roleName, clean_employer_name: orgName, is_employer_known: meta.isEmployerKnown },
+    cv: { personal_profile: trimToWordBudget(profileParts, 58), key_skills: keySkills.slice(0, 8) },
+    supporting_statement: { paragraphs: [
+      `I am applying for the ${roleName} position${meta.isEmployerKnown ? ` at ${orgName}` : ''} because my background aligns closely with the core requirements of the role, particularly ${skillsList}. ${ctx.yearsText ? `With ${ctx.yearsText} in practical environments, ` : ''}I step into daily routines quickly and maintain high standards from day one.`,
+      `${evidenceSentences} ${eduSentence}`.trim(),
+      `${commuteSentence} ${extraProse ? `${extraProse}. ` : ''}I am dependable, punctual, and ready to contribute positively to ${orgName}.`.trim()
+    ] },
+    cover_letter: {
+      opening_paragraph: `I am writing to express my strong interest in the ${roleName} vacancy${meta.isEmployerKnown ? ` at ${orgName}` : ''}. Having read the advert carefully, I believe my practical background in ${skillsList} makes me a reliable and well-suited candidate for your team.`,
+      body_paragraphs: [evidenceSentences, `${eduSentence ? eduSentence + ' ' : ''}I take pride in being well-organised, calm under pressure, and clear in my communication with both colleagues and customers.`],
+      closing_paragraph: `${commuteSentence} ${extraProse ? `${extraProse}. ` : ''}I would welcome the opportunity to discuss how my skills and work ethic can support ${orgName}, and I thank you for your time in considering my application.`.trim()
+    }
+  };
+  return { ...assembleDraftsFromStructured(structured, cv, extra, advert, proven), modeLabel: 'Grounded offline (full documents)' };
+}
+
+function auditZeroFabrication(drafts, cv, extra) {
+  const source = (cv + '\n' + extra).toLowerCase(), combined = [drafts.cvSummary, drafts.whyGoodFit, drafts.coverLetter].join('\n');
+  return CREDENTIAL_GUARD.filter(rule => rule.pattern.test(combined) && !rule.cvPattern.test(source)).map(r => r.label);
+}
+
+const GEMINI_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    job_metadata: { type: 'OBJECT', properties: { clean_job_title: { type: 'STRING' }, clean_employer_name: { type: 'STRING' }, is_employer_known: { type: 'BOOLEAN' } }, required: ['clean_job_title', 'clean_employer_name', 'is_employer_known'] },
+    cover_letter: { type: 'OBJECT', properties: { opening_paragraph: { type: 'STRING' }, body_paragraphs: { type: 'ARRAY', items: { type: 'STRING' } }, closing_paragraph: { type: 'STRING' } }, required: ['opening_paragraph', 'body_paragraphs', 'closing_paragraph'] },
+    supporting_statement: { type: 'OBJECT', properties: { paragraphs: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['paragraphs'] },
+    cv: { type: 'OBJECT', properties: { personal_profile: { type: 'STRING' }, key_skills: { type: 'ARRAY', items: { type: 'OBJECT', properties: { category: { type: 'STRING' }, description: { type: 'STRING' } }, required: ['category', 'description'] } } }, required: ['personal_profile', 'key_skills'] },
+    additionalRisks: { type: 'ARRAY', items: { type: 'OBJECT', properties: { level: { type: 'STRING' }, label: { type: 'STRING' }, quote: { type: 'STRING' } } } },
+    evidenceNote: { type: 'STRING' }
+  },
+  required: ['job_metadata', 'cover_letter', 'supporting_statement', 'cv']
+};
+
+async function enhanceWithGemini(apiKey, advert, cv, extra, title, company, det) {
+  const prompt = [
+    'You are CheckFirst, a strict zero-fabrication UK job application assistant.',
+    'ZERO FABRICATION RULE: NEVER invent, imply, or exaggerate any skill, licence (driving, CSCS, SIA, DBS, forklift), qualification, employer, or date not literally present in CANDIDATE_CV or EXTRA_NOTES.',
+    'PIPELINE RULES (MANDATORY):',
+    '1. Sanitize scraped variables: Extract the real employer name from ADVERT_TEXT. If the scraped company field is generic (e.g., "Jobs and careers", "Employer not named") or matches the job title, set is_employer_known to false and clean_employer_name to "your organisation".',
+    '2. Normalize raw profile data: Never copy pipes (|), semicolons (;), mathematical symbols (≈), icon characters, or broken sentences from the raw profile. Rewrite dates, qualifications, and experience into smooth, grammatical UK English.',
+    '3. Prevent newline splitting in arrays: Each item in cv.key_skills must be a single self-contained object with NO newline (\\n) characters inside description. Limit to 6–8 role-relevant skills.',
+    '4. Enforce length budgets: Keep cv.personal_profile under 60 words (3–4 natural prose lines) and limit cv.key_skills to 6–8 items so Work Experience starts on Page 1.',
+    '',
+    `RAW_ROLE: ${title || 'Not specified'}`, `RAW_COMPANY: ${company || 'Not specified'}`,
+    `VERIFIED_PROVEN_SKILLS: ${det.proven.join(', ') || 'None'}`, `VERIFIED_MISSING: ${det.missing.join(', ') || 'None'}`,
+    `CANDIDATE_CV:\n${sanitizeDocText(cv).slice(0, 6000)}`, `EXTRA_NOTES: ${sanitizeDocText(extra)}`, `ADVERT_TEXT:\n${sanitizeDocText(advert).slice(0, 7000)}`
+  ].join('\n');
+
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: GEMINI_RESPONSE_SCHEMA, temperature: 0.25 } })
+  });
+  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+  const rawText = (await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!rawText) throw new Error('Empty Gemini response');
+  const structured = JSON.parse(rawText);
+  return { ...assembleDraftsFromStructured(structured, cv, extra, advert, det.proven), additionalRisks: Array.isArray(structured.additionalRisks) ? structured.additionalRisks : [], evidenceNote: normalizeProse(structured.evidenceNote || '') };
+}
+
+async function runCheck(skipCreateUploadedCard = false) {
+  const cv = document.getElementById('cvText').value.trim(), extra = document.getElementById('extraInfo').value.trim(), rawAdvert = document.getElementById('advertText').value.trim();
+  if (!rawAdvert) { toast('Upload a job advert file, click a job card, or paste text first'); return; }
+  if (!cv) { document.getElementById('cvTextDetails').open = true; toast('Upload your CV first so CheckFirst can match honestly'); return; }
+
+  const advert = cleanPastedAdvert(rawAdvert), guessed = guessRoleAndCompany(advert);
+  const title = document.getElementById('jobTitle').value.trim() || guessed.title, company = document.getElementById('companyName').value.trim() || guessed.company;
+  const manualUrl = document.getElementById('advertUrlInput').value.trim(), advertUrl = manualUrl || window._currentAdvertUrl || extractUrlFromText(rawAdvert);
+  window._currentAdvertUrl = advertUrl; if (advertUrl && !manualUrl) document.getElementById('advertUrlInput').value = advertUrl;
+  const c = readConstraintsFromUI(), apiKey = document.getElementById('geminiKey').value.trim();
+
+  if (!skipCreateUploadedCard) {
+    if (SELECTED_JOB_ORIGIN === 'uploaded' && SELECTED_JOB_ID) {
+      const idx = UPLOADED_JOBS.findIndex(j => j.id === SELECTED_JOB_ID);
+      if (idx >= 0) {
+        const homeLoc = document.getElementById('homeLocation').value.trim();
+        UPLOADED_JOBS[idx] = await evaluateListingForCard({ ...UPLOADED_JOBS[idx], title: title || UPLOADED_JOBS[idx].title, company: company || UPLOADED_JOBS[idx].company, url: advertUrl || UPLOADED_JOBS[idx].url || '', description: advert }, homeLoc ? await geocodeUK(homeLoc) : null);
+        persistUploadedJobs(); renderUploadedResults();
+      }
+    } else if (!SELECTED_JOB_ID) {
+      const added = await addUploadedJob({ source: 'Manual Entry', title, company, url: advertUrl, text: advert });
+      if (added) { SELECTED_JOB_ID = added.id; SELECTED_JOB_ORIGIN = 'uploaded'; renderUploadedResults(); }
+    }
+  }
+
+  persistInputs();
+  const btn = document.getElementById('runBtn'); btn.disabled = true; btn.textContent = 'Checking...';
+  try {
+    const [det, commute] = await Promise.all([Promise.resolve(analyzeDeterministic(advert, cv, extra, c)), computeCommuteInfo(advert, c.transit || c.noDrive)]);
+    const radLimit = parseFloat(document.getElementById('searchRadius').value || '10');
+    if (commute && commute.miles !== null) {
+      det.findings[commute.miles > radLimit ? 'unshift' : 'push']({ level: commute.miles > radLimit ? 'red' : 'green', kind: commute.miles > radLimit ? 'blocker' : 'ok', label: `${commute.miles > radLimit ? 'Outside' : 'Within'} your ${radLimit}-mile radius (≈ ${commute.miles} miles from home)`, quote: `Location: ${commute.destRaw}` });
+    }
+    if (det.proven.length) det.findings.push({ level: 'green', kind: 'ok', label: `${det.proven.length} CV skill${det.proven.length === 1 ? '' : 's'} verified against advert`, quote: det.proven.slice(0, 5).join(', ') });
+
+    let drafts = buildDeterministicDrafts(title, company, advert, cv, extra, det.proven, commute), evidenceNote = '', guardrailHits = [];
+    if (apiKey) {
+      try {
+        const ai = await enhanceWithGemini(apiKey, advert, cv, extra, title, company, det);
+        const aiDrafts = { cvSummary: ai.cvSummary || drafts.cvSummary, whyGoodFit: ai.whyGoodFit || drafts.whyGoodFit, coverLetter: ai.coverLetter || drafts.coverLetter, modeLabel: 'Gemini-polished + verified' };
+        guardrailHits = auditZeroFabrication(aiDrafts, cv, extra);
+        if (guardrailHits.length === 0) drafts = aiDrafts; else drafts.modeLabel = 'Safe offline fallback (AI claim blocked)';
+        if (Array.isArray(ai.additionalRisks)) for (const r of ai.additionalRisks) if (r?.label && !det.findings.some(f => f.label.toLowerCase() === r.label.toLowerCase())) det.findings.push({ level: r.level === 'red' ? 'red' : 'amber', kind: r.level === 'red' ? 'blocker' : 'warn', label: r.label, quote: r.quote || '' });
+        if (ai.evidenceNote) evidenceNote = ai.evidenceNote;
+      } catch { toast('Gemini polish unavailable — using instant offline detailed drafts'); }
+    }
+
+    const blockers = det.findings.filter(f => f.level === 'red'), checks = det.findings.filter(f => f.level !== 'red'), warnings = checks.filter(f => f.level === 'amber');
+    let vLevel = 'green', vEmoji = '✅', vTitle = 'Good fit — no blockers spotted', vSub = 'No personal dealbreakers or major advert traps found. Worth an application.';
+    if (blockers.length) { vLevel = 'red'; vEmoji = '🚫'; vTitle = `Skip this one — ${blockers.length} blocker${blockers.length === 1 ? '' : 's'} spotted`; vSub = `Conflicts with your stated requirements: ${blockers.map(r => r.label.replace(/^(?:Dealbreaker|Scam warning|Scam \/ fee warning):\s*/i, '')).join('; ')}.`; }
+    else if (warnings.length) { vLevel = 'amber'; vEmoji = '⚠️'; vTitle = `Proceed with caution — ${warnings.length} thing${warnings.length === 1 ? '' : 's'} to verify`; vSub = 'No hard dealbreakers found, but check the amber warnings below before applying.'; }
+
+    const payload = { id: Date.now(), checkedAt: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), title: title || 'Untitled role', company: company || 'Employer not named', advertUrl, advertText: advert, commute, vLevel, vEmoji, vTitle, vSub, payLabel: det.payLabel, findings: det.findings, proven: det.proven, missing: det.missing, evidenceNote, drafts, guardrailHits };
+    window._lastCheckedTitle = payload.title; renderResults(payload); saveRecent(payload);
+  } finally { btn.disabled = false; btn.textContent = 'Re-check / Update'; }
+}
+
+function getStatusEmoji(f) { return f.level === 'red' ? (f.kind === 'scam' ? '⛔' : '🚫') : f.level === 'amber' ? (f.kind === 'caution' ? '🔸' : '⚠️') : '✅'; }
+
+function getFindingExplanationParts(f) {
+  if (f.detail) return { title: 'Note', desc: f.detail };
+  const lbl = (f.label || '').toLowerCase();
+  if (/cscs/.test(lbl)) return getTermMeaningParts('cscs card');
+  if (/\bsia\b/.test(lbl)) return getTermMeaningParts('sia licence');
+  if (/\bdbs\b/.test(lbl)) return getTermMeaningParts('enhanced dbs');
+  if (/umbrella|cis|ir35/.test(lbl)) return { title: 'Umbrella / CIS / Inside IR35', desc: 'agency payroll often deducts employer costs or rolls holiday pay into the headline figure, so check your actual net hourly rate.' };
+  if (/pro-rata|fte/.test(lbl)) return { title: 'Pro-rata / FTE', desc: 'the advertised salary is for full-time hours; part-time pay is scaled down to match your actual hours.' };
+  if (/zero-hours/.test(lbl)) return { title: 'Zero-hours contract', desc: 'the employer does not guarantee fixed weekly hours—ask what minimum or average shifts are available.' };
+  if (/ghost|evergreen|agency-filler/.test(lbl)) return { title: 'Ongoing / filler advert', desc: 'some recruiters leave generic adverts open year-round to collect CVs rather than hiring for one immediate vacancy.' };
+  if (/driving licence/.test(lbl)) return { title: 'Driving licence requirement', desc: 'the advert states driving is needed (for deliveries, travel between sites, or call-outs), which conflicts with your "No driving licence" setting.' };
+  if (/own car|vehicle/.test(lbl)) return { title: 'Own vehicle requirement', desc: 'the employer expects you to use your own car for work travel or getting to a site without public transport.' };
+  if (/rural|public transport/.test(lbl)) return { title: 'Public transport access', desc: 'the workplace may not have reliable bus or train links for your shift start or finish times.' };
+  return null;
+}
+
+function renderResults(p) {
+  window._lastCheckedTitle = p.title || '';
+  document.getElementById('emptyPanel').style.display = 'none'; document.getElementById('resultsPanel').style.display = 'block';
+  const vb = document.getElementById('verdictBanner'); vb.className = `verdict ${p.vLevel}`;
+  vb.innerHTML = `<div class="verdict-title"><span class="emoji-bright">${p.vEmoji || (p.vLevel === 'red' ? '🚫' : p.vLevel === 'amber' ? '⚠️' : '✅')}</span><span>${esc(p.vTitle)}</span><span class="muted" style="font-weight:600">· ${esc(p.title)} (${esc(p.company)})</span></div><p class="verdict-sub">${esc(p.vSub)}</p>`;
+
+  const fallbackSearchUrl = `https://www.google.com/search?q=${encodeURIComponent([p.title !== 'Untitled role' ? p.title : '', p.company !== 'Employer not named' ? p.company : '', 'UK job apply'].filter(Boolean).join(' '))}`;
+  document.getElementById('originalLinkWrap').innerHTML = p.advertUrl ? `<a class="btn-link" href="${esc(p.advertUrl)}" target="_blank" rel="noopener">Open original job page →</a>` : `<a class="btn-link" href="${esc(fallbackSearchUrl)}" target="_blank" rel="noopener">Find job page to apply →</a>`;
+  document.getElementById('submitBox').innerHTML = p.advertUrl
+    ? `<div><strong>Ready to submit your documents?</strong><div class="muted">Jump straight back to the original job listing to upload your tailored CV and cover letter.</div></div><a class="btn-link accent" href="${esc(p.advertUrl)}" target="_blank" rel="noopener">🚀 Go to Job Page &amp; Submit →</a>`
+    : `<div><strong>Ready to submit?</strong><div class="muted">This advert was uploaded without a web link. Paste the job URL in Section 3 or search for the listing directly:</div></div><a class="btn-link accent" href="${esc(fallbackSearchUrl)}" target="_blank" rel="noopener">🔎 Find Job Page to Submit →</a>`;
+
+  document.getElementById('commuteStrip').innerHTML = p.commute
+    ? `<div class="finding"><span class="emoji-bright">📍</span><div class="finding-body">${p.commute.miles !== null ? `<strong>≈ ${p.commute.miles} miles</strong> from home · ` : ''}Location: <strong>${esc(p.commute.destRaw)}</strong> · <a href="${esc(p.commute.mapsUrl)}" target="_blank" rel="noopener">${p.commute.transitPreferred ? 'Check bus / train route →' : 'Check route →'}</a></div></div>` : '';
+
+  const blockers = p.findings.filter(f => f.level === 'red'), checks = p.findings.filter(f => f.level !== 'red');
+  const renderFinding = (f) => { const part = getFindingExplanationParts(f); return `<li class="finding ${esc(f.level)}"><span class="emoji-bright">${getStatusEmoji(f)}</span><div class="finding-body"><strong>${esc(f.label)}</strong>${f.quote ? `<span class="quote">"${esc(f.quote)}"</span>` : ''}${part ? `<div class="finding-explain">💡 <strong>${esc(part.title)}:</strong> ${esc(part.desc)}</div>` : ''}</div></li>`; };
+  const bg = document.getElementById('blockersGroup'), bl = document.getElementById('blockersList');
+  if (blockers.length) { bg.style.display = 'block'; bl.innerHTML = blockers.map(renderFinding).join(''); } else { bg.style.display = 'none'; bl.innerHTML = ''; }
+  const sortedChecks = [...checks].sort((a, b) => (a.level === 'green' ? -1 : 1) - (b.level === 'green' ? -1 : 1));
+  document.getElementById('checksList').innerHTML = sortedChecks.length ? sortedChecks.map(renderFinding).join('') : `<li class="finding green"><span class="emoji-bright">✅</span><div class="finding-body"><strong>No warnings or blockers spotted.</strong></div></li>`;
+
+  document.getElementById('provenChips').innerHTML = p.proven.length ? p.proven.map(s => `<span class="chip proven" title="${esc(getTermMeaningPlain(s))}"><span class="emoji-bright">✅</span> ${esc(s)}</span>`).join('') : '<span class="muted">No dictionary keywords matched automatically — review advert manually.</span>';
+  document.getElementById('missingChips').innerHTML = p.missing.length ? p.missing.map(s => `<span class="chip missing" title="${esc(getTermMeaningPlain(s))}"><span class="emoji-bright">⚠️</span> ${esc(s)}</span>`).join('') : '<span class="muted"><span class="emoji-bright">✅</span> Nothing obvious missing from your CV.</span>';
+  document.getElementById('evidenceNotes').textContent = p.evidenceNote || '';
+
+  const allFlagged = [...(p.missing || []), ...(p.proven || [])];
+  document.getElementById('matchGlossary').innerHTML = allFlagged.length
+    ? `<div class="glossary-box"><strong>💡 What these flagged skills &amp; terms mean:</strong><ul>${allFlagged.slice(0, 8).map(t => { const part = getTermMeaningParts(t); return `<li><strong>${esc(part.title)}:</strong> ${esc(part.desc)}</li>`; }).join('')}</ul></div>` : '';
+
+  const ga = document.getElementById('guardrailAlert');
+  if (p.guardrailHits?.length) { ga.style.display = 'flex'; ga.innerHTML = `<span class="emoji-bright">⚠️</span><div class="finding-body"><strong>Zero-fabrication guardrail:</strong> AI draft mentioned unproven credential(s) (${esc(p.guardrailHits.join(', '))}), so CheckFirst reverted to the verified offline draft.</div>`; }
+  else ga.style.display = 'none';
+
+  document.getElementById('draftModePill').innerHTML = `<span class="emoji-bright">✅</span> ${esc(p.drafts.modeLabel || 'Grounded')}`;
+  document.getElementById('outSummary').value = p.drafts.cvSummary || '';
+  document.getElementById('outWhy').value = p.drafts.whyGoodFit || '';
+  document.getElementById('outLetter').value = p.drafts.coverLetter || '';
+  updateThemeUi();
+}
+
+function formatSingleDocumentHtml(kind, rawText) {
+  const t = getActiveExportTheme(), clean = sanitizeDocText(rawText);
+  const rawTitle = document.getElementById('jobTitle').value.trim() || window._lastCheckedTitle || 'Application', rawCompany = document.getElementById('companyName').value.trim() || '';
+  const meta = sanitizeJobMeta(rawTitle, rawCompany), ctx = extractCvAndAdvertContext(document.getElementById('cvText').value.trim(), '', []);
+  const lines = clean.split(/\r?\n/);
+  const isSectionHeading = (line) => /^(personal profile|summary|profile|profile summary|key skills & competencies|core skills|skills|work experience|experience|employment history|education & training|education|qualifications|additional information|references)$/i.test(line.replace(/[:]+$/, '').trim());
+
+  const renderLinesToHtml = (lineArr) => {
+    let html = '', inList = false, inSkills = false;
+    const closeList = () => { if (inList) { html += '</ul>'; inList = false; } };
+    for (let i = 0; i < lineArr.length; i++) {
+      const l = lineArr[i].trim();
+      if (!l) { closeList(); continue; }
+      if (/^[•\-\*]\s+/.test(l)) {
+        if (!inList) { html += '<ul align="left">'; inList = true; }
+        const itemTxt = l.replace(/^[•\-\*]\s+/, '').replace(/\n+/g, ' ').trim();
+        const colonIdx = inSkills ? itemTxt.indexOf(':') : -1;
+        html += (colonIdx > 1 && colonIdx < 45)
+          ? `<li align="left"><strong>${esc(itemTxt.slice(0, colonIdx).trim())}:</strong> ${esc(itemTxt.slice(colonIdx + 1).trim())}</li>`
+          : `<li align="left">${esc(itemTxt)}</li>`;
+      } else if (kind === 'cv' && isSectionHeading(l)) {
+        closeList(); inSkills = /skill|competenc/i.test(l);
+        html += `<h2 class="sec-head" align="left">${esc(t.headingCase === 'upper' ? l.toUpperCase() : l)}</h2>`;
+      } else if (kind === 'cv' && /(?:19|20)\d{2}|·|—/.test(l) && l.length < 105 && lineArr[i + 1] && /^[•\-\*]\s+/.test(lineArr[i + 1].trim())) {
+        closeList(); html += `<p class="role-head" align="left"><strong>${esc(l)}</strong></p>`;
+      } else if (kind === 'letter' && /^yours\s+(?:sincerely|faithfully),?$/i.test(l)) {
+        closeList(); html += `<p class="sig-gap" align="left">${esc(l)}</p>`;
+      } else if (kind === 'letter' && /^re:/i.test(l)) {
+        closeList(); html += `<p class="re-line" align="left"><strong>${esc(l)}</strong></p>`;
+      } else if (kind === 'letter' && /^dear\s/i.test(l)) {
+        closeList(); html += `<p class="dear-line" align="left">${esc(l)}</p>`;
+      } else {
+        closeList(); inSkills = false; html += `<p align="left">${esc(l)}</p>`;
+      }
+    }
+    closeList(); return html;
+  };
+
+  const makeHeader = (arr) => arr.length
+    ? `<div class="doc-header" align="left"><h1 class="doc-title" align="left">${esc(arr[0])}</h1>${arr.slice(1).map(l => `<div class="doc-sub" align="left">${esc(l)}</div>`).join('')}</div>` : '';
+
+  if (kind === 'cv') {
+    const firstSecIdx = lines.findIndex(l => isSectionHeading(l.trim()));
+    return makeHeader(firstSecIdx > 0 ? lines.slice(0, firstSecIdx).filter(Boolean) : ctx.headerLines) + renderLinesToHtml(firstSecIdx > 0 ? lines.slice(firstSecIdx) : lines);
+  }
+  const docLabel = kind === 'why' ? `Supporting Statement — ${meta.cleanTitle}${meta.isEmployerKnown ? ` (${meta.cleanCompany})` : ''}` : '';
+  return `${makeHeader(ctx.headerLines)}${docLabel ? `<h2 class="sec-head" align="left">${esc(docLabel)}</h2>` : ''}${renderLinesToHtml(lines)}`;
+}
+
+function getActiveKitKind() { const a = document.querySelector('.kit-tab.active')?.dataset?.pane; return a === 'paneWhy' ? 'why' : a === 'paneLetter' ? 'letter' : 'cv'; }
+
+function getDocMeta(kind) {
+  const role = (document.getElementById('jobTitle').value.trim() || window._lastCheckedTitle || 'Application').replace(/[^A-Za-z0-9 _-]/g, '').trim() || 'Role';
+  const ctx = extractCvAndAdvertContext(document.getElementById('cvText').value.trim(), '', []);
+  const namePart = ctx.candidateName ? `${ctx.candidateName.replace(/[^A-Za-z0-9 _-]/g, '').trim()} - ` : '';
+  return kind === 'why' ? { id: 'outWhy', label: 'Supporting Statement', fileBase: `${namePart}Supporting Statement - ${role}` }
+    : kind === 'letter' ? { id: 'outLetter', label: 'Cover Letter', fileBase: `${namePart}Cover Letter - ${role}` }
+    : { id: 'outSummary', label: 'CV', fileBase: `${namePart}CV - ${role}` };
+}
+
+function downloadSingleDoc(kind) {
+  const t = getActiveExportTheme(), meta = getDocMeta(kind), rawText = document.getElementById(meta.id).value;
+  if (!rawText.trim()) { toast('Generate a check first before downloading'); return; }
+  const docHtml = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(meta.fileBase)}</title><style>@page{margin:2cm;}body{font-family:${t.fontStack};font-size:${t.bodySizePt}pt;line-height:1.5;color:#111827;text-align:left;margin:0;padding:0;}h1,h2,p,div,ul,li{text-align:left;text-indent:0;margin-left:0;}.doc-header{width:100%;border-bottom:1.5pt solid ${t.accentColor};padding-bottom:8pt;margin:0 0 14pt 0;}.doc-sub{color:#4b5563;font-size:${Math.max(9, t.bodySizePt - 1)}pt;margin:0 0 2pt 0;}h1.doc-title{font-size:${t.bodySizePt + 5}pt;color:${t.accentColor};border:0;margin:0 0 4pt 0;padding:0;}h2.sec-head{width:100%;font-size:${t.bodySizePt + 1.5}pt;color:${t.accentColor};border-bottom:1pt solid #d1d5db;padding-bottom:3pt;margin:16pt 0 6pt 0;}p{margin:0 0 9pt 0;}p.role-head{margin:11pt 0 4pt 0;font-weight:bold;}p.re-line{margin:10pt 0;font-weight:bold;}p.dear-line{margin:12pt 0 8pt 0;}p.sig-gap{margin:16pt 0 3pt 0;}ul{margin:3pt 0 10pt 16pt;padding:0;}li{margin-bottom:3.5pt;}</style></head><body style="text-align:left;margin:0;padding:0;">${formatSingleDocumentHtml(kind, rawText)}</body></html>`;
+  const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${meta.fileBase}.doc`; a.click(); URL.revokeObjectURL(a.href);
+  toast(`Downloaded ${meta.label} (.doc)`);
+}
+
+function printSinglePdf() {
+  const kind = getActiveKitKind(), meta = getDocMeta(kind), rawText = document.getElementById(meta.id).value;
+  if (!rawText.trim()) { toast('Generate a check first before printing'); return; }
+  applyMirroredPrintTheme(); document.getElementById('printMirrorSheet').innerHTML = formatSingleDocumentHtml(kind, rawText); window.print();
+}
+
+function downloadActiveTxt() {
+  const kind = getActiveKitKind(), meta = getDocMeta(kind), rawText = sanitizeDocText(document.getElementById(meta.id).value);
+  if (!rawText) { toast('Generate a check first before downloading'); return; }
+  const blob = new Blob([rawText], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${meta.fileBase}.txt`; a.click(); URL.revokeObjectURL(a.href);
+  toast(`Downloaded ${meta.label} (.txt)`);
+}
+
+function saveRecent(item) { const st = getState(), list = Array.isArray(st.recent) ? st.recent : []; saveState({ recent: [item, ...list.filter(x => x.advertText !== item.advertText)].slice(0, 5) }); renderRecent(); }
+
+function renderRecent() {
+  const list = getState().recent || [], card = document.getElementById('recentCard');
+  if (!list.length) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  document.getElementById('recentList').innerHTML = list.map((item, idx) => `<div class="recent-item" onclick="reopenRecent(${idx})"><div><span class="mini-badge ${esc(item.vLevel)}"><span class="emoji-bright">${item.vLevel === 'red' ? '🚫' : item.vLevel === 'amber' ? '⚠️' : '✅'}</span> ${item.vLevel === 'red' ? 'Blocked' : item.vLevel === 'amber' ? 'Caution' : 'Good fit'}</span><strong style="margin-left:6px">${esc(item.title)}</strong><span class="muted"> · ${esc(item.company)} · ${esc(item.payLabel)} · ${esc(item.checkedAt)}</span></div><span class="muted">Reopen →</span></div>`).join('');
+}
+
+function reopenRecent(idx) {
+  const item = (getState().recent || [])[idx];
+  if (!item) return;
+  resetAdvertContext();
+  document.getElementById('jobTitle').value = item.title === 'Untitled role' ? '' : item.title;
+  document.getElementById('companyName').value = item.company === 'Employer not named' ? '' : item.company;
+  document.getElementById('advertText').value = item.advertText;
+  document.getElementById('advertUrlInput').value = item.advertUrl || '';
+  window._currentAdvertUrl = item.advertUrl || '';
+  renderResults(item); document.getElementById('resultsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function clearRecent() { saveState({ recent: [] }); renderRecent(); }
+async function copyField(id, label) { try { await navigator.clipboard.writeText(document.getElementById(id).value); toast(`${label} copied`); } catch { toast('Select the text and press Ctrl+C to copy'); } }
+
+function wireDropzone(id, onFiles) {
+  const dz = document.getElementById(id);
+  dz.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+  dz.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); dz.classList.remove('drag'); if (e.dataTransfer.files?.length) onFiles(e.dataTransfer.files); });
+}
+
+async function checkIncomingHashJob() {
+  const h = window.location.hash || '';
+  if (!h.startsWith('#job=')) return;
+  try {
+    const bin = atob(decodeURIComponent(h.slice(5))), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const data = JSON.parse(new TextDecoder().decode(bytes));
+    resetAdvertContext();
+    if (data.text) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      const added = await addUploadedJob({ source: 'Browser Extension', title: data.title || '', company: data.company || '', url: data.url || '', text: data.text });
+      if (added) await selectUploadedJob(added.id);
+    }
+  } catch { toast('Could not read imported job payload'); }
+}
+
+(async function init() {
+  const st = getState();
+  if (st.cvText) st.cvText = sanitizeDocText(st.cvText);
+  if (st.extraInfo) st.extraInfo = sanitizeDocText(st.extraInfo);
+  if (Array.isArray(st.cvDocs)) st.cvDocs = st.cvDocs.map(d => ({ ...d, text: sanitizeDocText(d.text || '') }));
+  if (Array.isArray(st.uploadedJobs)) st.uploadedJobs = st.uploadedJobs.map(j => ({ ...j, title: sanitizeDocText(j.title || ''), company: sanitizeDocText(j.company || ''), description: sanitizeDocText(j.description || '') }));
+  if (Array.isArray(st.recent)) st.recent = st.recent.map(r => ({ ...r, advertText: sanitizeDocText(r.advertText || ''), drafts: r.drafts ? { ...r.drafts, cvSummary: sanitizeDocText(r.drafts.cvSummary || ''), whyGoodFit: sanitizeDocText(r.drafts.whyGoodFit || ''), coverLetter: sanitizeDocText(r.drafts.coverLetter || '') } : r.drafts }));
+  saveState(st);
+
+  if (Array.isArray(st.cvDocs) && st.cvDocs.length) CV_DOCS = st.cvDocs;
+  else if (st.cvText) CV_DOCS = [{ id: 'cv_saved', name: st.cvFileNames || 'Saved CV', text: st.cvText, theme: st.cvTheme || DEFAULT_CV_THEME }];
+  if (st.cvTheme) CV_THEME = st.cvTheme;
+  if (st.exportThemeMode && document.getElementById('exportThemeMode')) document.getElementById('exportThemeMode').value = st.exportThemeMode;
+  if (st.cvText) document.getElementById('cvText').value = st.cvText;
+  else if (CV_DOCS.length) document.getElementById('cvText').value = CV_DOCS.map(d => d.text).join('\n\n---\n\n');
+  renderCvDocChips(); updateThemeUi();
+
+  if (st.extraInfo) document.getElementById('extraInfo').value = st.extraInfo;
+  if (st.homeLocation) document.getElementById('homeLocation').value = st.homeLocation;
+  if (st.autoFilledLocation) window._autoFilledLocation = st.autoFilledLocation;
+  if (st.searchMode) document.getElementById('searchMode').value = st.searchMode;
+  if (st.searchKeywords) document.getElementById('searchKeywords').value = st.searchKeywords;
+  if (st.searchRadius) document.getElementById('searchRadius').value = st.searchRadius;
+  if (st.searchHours) document.getElementById('searchHours').value = st.searchHours;
+  if (st.constraints) writeConstraintsToUI(st.constraints);
+  if (st.geminiKey) document.getElementById('geminiKey').value = st.geminiKey;
+  if (st.proxyUrl) document.getElementById('proxyUrl').value = st.proxyUrl;
+  if (st.calm) { document.body.classList.add('calm'); document.getElementById('calmBtn').textContent = 'Calm / Large text: On'; }
+  document.getElementById('searchKeywords').style.display = document.getElementById('searchMode').value === 'custom' ? 'block' : 'none';
+
+  if (document.getElementById('cvText').value.trim() && !document.getElementById('homeLocation').value.trim()) autoFillLocationFromCv(document.getElementById('cvText').value, false);
+  if (Array.isArray(st.uploadedJobs) && st.uploadedJobs.length) {
+    const loc = document.getElementById('homeLocation').value.trim();
+    UPLOADED_JOBS = await Promise.all(st.uploadedJobs.map(async item => evaluateListingForCard(item, loc ? await geocodeUK(loc) : null)));
+    renderUploadedResults();
+  }
+
+  ['cvText', 'extraInfo', 'geminiKey', 'proxyUrl', 'homeLocation', 'searchKeywords', 'searchRadius', 'searchHours', 'c-noDrive', 'c-noCar', 'c-transit', 'c-noCscs', 'c-noSia', 'c-noDbs', 'c-noWeekends', 'c-minPay', 'c-shiftPreset', 'c-shiftStart', 'c-shiftEnd'].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
+      persistInputs();
+      if (id === 'cvText') {
+        refreshSuggestedRoles(); autoFillLocationFromCv(el.value, false);
+        const conv = detectTextConventions(el.value);
+        if (!CV_THEME.mirrored) { CV_THEME = { ...DEFAULT_CV_THEME, headingCase: conv.headingCase, bulletChar: conv.bulletChar }; updateThemeUi(); }
+      }
+      if (id === 'homeLocation') document.getElementById('locationAutoHint').style.display = 'none';
+    });
+  });
+
+  const adv = document.getElementById('advertText');
+  adv.addEventListener('paste', () => {
+    setTimeout(async () => {
+      const val = adv.value.trim(); if (!val) return;
+      showInlineAlert('adFileError', ''); resetAdvertContext();
+      const added = await addUploadedJob({ source: 'Pasted Advert', title: '', company: '', url: '', text: val });
+      if (added) await selectUploadedJob(added.id);
+    }, 80);
+  });
+  document.getElementById('advertUrlInput').addEventListener('input', e => { window._currentAdvertUrl = e.target.value.trim(); });
+
+  wireDropzone('cvDropzone', handleCvFiles); wireDropzone('adDropzone', handleAdvertFiles);
+  refreshSuggestedRoles();
+  if (document.getElementById('cvText').value.trim()) toggleSection('cv', true);
+  renderRecent(); checkIncomingHashJob();
+  window.addEventListener('hashchange', checkIncomingHashJob);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font-family: system-ui, sans-serif; width: 290px; padding: 12px; margin: 0; color: #1e293b; }
+  h1 { font-size: 15px; margin: 0 0 8px; color: #1b365d; }
+  label { display: block; font-size: 12px; color: #5b6778; margin-bottom: 4px; }
+  input { width: 100%; box-sizing: border-box; padding: 7px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12.5px; margin-bottom: 8px; }
+  button { width: 100%; border: 0; border-radius: 8px; padding: 9px; font-weight: 600; font-size: 13px; cursor: pointer; background: #25578d; color: #fff; margin-bottom: 6px; }
+  button.secondary { background: #eaf1f8; color: #1b365d; }
+  #msg { font-size: 12px; color: #196935; min-height: 16px; }
+</style>
+</head>
+<body>
+  <h1>CheckFirst</h1>
+  <label for="url">Your CheckFirst URL (saved once):</label>
+  <input id="url" placeholder="https://your-site/ or file:///.../index.html">
+  <button class="secondary" id="saveBtn">Save URL</button>
+  <button id="grabBtn">Check current page now →</button>
+  <div id="msg"></div>
+  <script src="popup.js"></script>
+</body>
+</html>
