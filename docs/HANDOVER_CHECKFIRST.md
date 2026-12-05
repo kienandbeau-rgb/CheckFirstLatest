@@ -13,7 +13,7 @@ GitHub is used as a straight backup of the most updated project: work is pushed 
 4. Zero-friction privacy: all CV text, constraints, and recent checks stay in browser `localStorage` (no server DB). Never hardcode a Gemini key in public client-side HTML.
 
 ## Files Built
-- `index.html` (standalone single-file web app, ~3,200 lines):
+- `index.html` (standalone single-file web app, ~4,700 lines; the whole product lives in one inline `<script>`):
   - **Find UK Jobs First**: CV-derived role suggestion chips + UK postcode/town + radius + hours + direct launchers to Reed, NHS Jobs, Indeed UK (with optional `-driver` / `-CSCS` exclusions), and Gov Find a Job.
   - **CV & Doc Upload**: drag/drop `.pdf` (pdf.js lazy-loaded), `.docx` (client-side ZIP + DecompressionStream), `.txt`/`.md` via fixed `<label>` dropzones. Collapsible "📖 Read your CV" readout.
   - **Advert Input**: upload `.pdf`, `.docx`, saved `.html` (DOM-cleaned), `.txt`, screenshot images (optional Gemini OCR), `Paste & Check →`, `Ctrl+V` auto-run, `#job=` hash import from the Chrome extension. Missing-title hint nudges the user when the role wasn't detected. Collapsible "📖 Read the full job advert" panel with auto-scroll to results on Check.
@@ -58,10 +58,10 @@ GitHub is used as a straight backup of the most updated project: work is pushed 
 ## Polish needed for a 100% finish
 
 ### Must-do before calling it finished
-1. **Deploy the free Cloudflare Worker (biggest blocker).** Code + 3-step guide is built into the app's Settings section. Paste the worker URL into `DEFAULT_PROXY_URL` near the top of the script. Until this is done, live listings depend on throttled public CORS relays and will keep showing "0 listings" days; one worker setup makes listings reliable for every user of the hosted file.
-2. **Turn on GitHub Pages (£0, repo is already public).** Gives everyone a clean `https://` link and stops the biggest support headache: users running stale downloaded copies. (Until then: Beau must re-download `index.html` after each session and extension users must reload in `chrome://extensions`.)
-3. **Real-board end-to-end test pass.** After the worker is live, run live searches against Reed, NHS Jobs, DWP Find a Job and CV-Library and verify against fresh real adverts: cards, snippets, closing-date badges, seniority gap warnings, duties digest, and the career-path panel. Reed changes its page markup often — re-test paste + glued-input cleaning with a current Reed advert.
-4. **Final regression run of the smoke suite** (extract script, `node --check`, /tmp/smoke_new.js, 58 checks) after any further edits — no change ships without it.
+1. ✅ **DONE (Dec 2026): Cloudflare Worker deployed + baked into `DEFAULT_PROXY_URL`** (`checkfirst-proxy.kienandbeau.workers.dev`, live-verified). Remaining bit: keep an eye on the Worker's usage in the Cloudflare dashboard (free tier: 100k requests/day — far more than this app needs).
+2. **Turn on GitHub Pages or a small host (£0).** Now optional-but-nice: listings are reliable either way thanks to the Worker + built-in `/api/proxy`. If using the server (`npm start`) on Render/Railway/Fly, the app gets the built-in proxy too. Until then: Beau must re-download `index.html` after each session and extension users must reload in `chrome://extensions`.
+3. **Real-board end-to-end test pass.** Run live searches against Reed, NHS Jobs, DWP Find a Job and CV-Library and verify against fresh real adverts: cards, snippets, closing-date badges, seniority gap warnings, duties digest, and the career-path panel. Reed changes its page markup often — re-test paste + glued-input cleaning with a current Reed advert. (The generic raw-HTML fallbacks added in PR #1 make stale Reed/CV-Library selectors non-fatal, but metadata like pay still depends on the primary selectors.)
+4. ✅ **DONE (Dec 2026): smoke suite is committed and automated** — `npm test` (36 checks, `scripts/smoke.mjs`) plus `npm run lint`, enforced by GitHub Actions on every push/PR. No change ships without it going green.
 
 ### Quality polish (recommended for "amazing product" bar)
 5. **Extension parity.** `content.js` / `popup.js` still use the older advert cleaning: sync the newest `GENERIC_JOB_META_RE` chrome tokens, apply link/URL stripping (`cleanAdvertForDisplay`-equivalent) and the title/company repair logic so `#job=` imports from the extension are as clean as paste/upload.
@@ -78,7 +78,15 @@ GitHub is used as a straight backup of the most updated project: work is pushed 
 14. Optional accounts + cross-device sync (needs a backend; keep the local-only default).
 15. Port CheckFirst's pay/shift/scam/trap rules back into Beau's local `~/jobhunt/` dashboard.
 
-## Maintenance notes
-- No build system. Verify changes with `node --check` on the extracted `<script>` plus ad-hoc Node smoke tests with DOM stubs.
+## Done in the December 2026 session (PR #1, merged to `main`)
+16. **Job-board search reliability pass (the big one).** (a) Added `normalizeSearchKeywords()` — raw role strings ("Any — match from CV", pasted titles, CV experience lines) are stripped of brackets, punctuation, seniority/schedule fluff, postcodes and `in/near <location>` tails down to core 1–3 word keywords before hitting any board; fixes the "role is written weird → zero results" bug, worst on Reed. (b) Reed external links now use Reed's canonical `/jobs/{keywords}-jobs-in-{location}` slug format (query-string fallback for postcodes/empty keywords); filters ride along as query params. (c) `fetchWithFallback` now races the app's own server-side `/api/proxy` relay first (same-origin, no CORS wall; skipped on `file://`) before the public relays. (d) `fetchViaRelay` no longer misreports short valid XML (NHS zero-result feeds) as "Empty response" failures. (e) `isBotBlockHtml` catches more Cloudflare/Incapsula/rate-limit walls. (f) Reed and CV-Library parsers gained a generic raw-HTML anchor fallback (`/jobs/{slug}/{id}`, `/job/{id}`) used when the `article`/`data-qa` selectors go stale — titles/links still render. (g) "Any" mode no longer wastes a pass fetching with empty keywords.
+17. **Repo hygiene.** Removed the never-mounted React/Vite/AI Studio scaffold (`src/`, react/tailwind/motion/lucide/`@google/genai`/esbuild/autoprefixer/dotenv deps, `metadata.json`, `.env.example`), the two stale full app snapshots in `public/assets/aistudio/`, and dead proxy-allowlist hosts (talent/totaljobs/cwjobs). Fixed broken `npm start` (was `node server.ts` → now `tsx server.ts`). Package renamed `checkfirst-uk-job-finder`. Business/handover docs moved from `public/assets/aistudio/` to `docs/`. Added root `README.md`.
+18. **Tests + CI.** `scripts/smoke.mjs` (36 checks): extracts the inline app script, `node --check`s it, and unit-tests query normalization, all board URL builders, bot-wall detection, markdown listing parsing, and the Reed/CV-Library raw-HTML fallbacks. GitHub Actions (`.github/workflows/ci.yml`) runs `npm run lint` + `npm test` on every push/PR. `package-lock.json` committed.
+19. **Cloudflare Worker proxy is live and baked in.** `checkfirst-proxy.kienandbeau.workers.dev` deployed by Beau (verified: proxied NHS `search_xml` returned 384 real Leeds care-assistant results) and set as `DEFAULT_PROXY_URL`, so live listings work out of the box for every user. Workers dashboard shows deploys; the per-user Settings box can still override it.
+
+## Maintenance notes (updated)
+- Verify changes with `npm run lint` (tsc) and `npm test` (36-check smoke suite) — CI runs both on every push/PR; no change ships without them.
+- `server.ts` serves the app and provides the allowlisted `/api/proxy` relay; `vite build` produces `dist/` (server serves it in production). `npm start` = tsx server.ts.
 - Shared regex `GENERIC_JOB_META_RE` must be kept in sync across `index.html`, `content.js`, `popup.js`.
 - Findings structure: `{ level: 'red'|'amber'|'green', kind, label, quote }`; `findQuote(advert, regex)` supplies quotes; `getStatusEmoji` maps `kind: 'scam'` → ⛔.
+- PR workflow now exists (first PRs: #1 fixes+hygiene, #2 worker-URL bake); direct pushes to `main` are still fine for small fixes.
