@@ -83,6 +83,9 @@
         /\/viewjob|vjk=/.test(location.href)
       );
     }
+    if (host.includes('jobs.service.gov.uk')) {
+      return /^\/jobs\/[0-9a-f]{12,}$/i.test(location.pathname);
+    }
     return true;
   }
 
@@ -118,6 +121,10 @@
       title = cleanJobTitle(pickText('h1, #heading, .nhsuk-heading-xl'));
       company = cleanCompany(pickText('#employer_name, [data-test="employer-name"], .nhsuk-caption-l'));
       text = pickDescription(['#job_description', '.job-description', '#vacancy-details', 'main']);
+    } else if (host.includes('jobs.service.gov.uk')) {
+      title = cleanJobTitle(pickText('h1'));
+      company = cleanCompany(pickText('[class*="company"], [class*="employer"]') || pickGovSummaryEmployer());
+      text = pickDescription(['[class*="description"]', 'article', 'main']);
     } else if (host.includes('findajob.dwp.gov.uk')) {
       title = cleanJobTitle(pickText('h1'));
       company = cleanCompany(pickText('.company-name, [data-qa="employer"], [itemprop="hiringOrganization"]') || pickGovSummaryEmployer());

@@ -10,7 +10,6 @@ const ALLOWED_PROXY_HOSTS = new Set<string>([
   'www.jobs.nhs.uk',
   'beta.jobs.nhs.uk',
   'www.reed.co.uk',
-  'findajob.dwp.gov.uk',
   'www.jobs.service.gov.uk',
   'www.gov.uk',
   'www.cv-library.co.uk',

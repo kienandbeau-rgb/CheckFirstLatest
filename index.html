@@ -376,7 +376,7 @@
       <span class="finder-secondary-label">Single board:</span>
       <button type="button" class="board-btn" id="btnNhs" onclick="searchBoard('nhs')">NHS Jobs</button>
       <button type="button" class="board-btn" id="btnReed" onclick="searchBoard('reed')">Reed</button>
-      <button type="button" class="board-btn" id="btnDwp" onclick="searchBoard('dwp')">GOV.UK Find a Job</button>
+      <button type="button" class="board-btn" id="btnDwp" onclick="searchBoard('dwp')">DWP Work Hub (GOV.UK)</button>
       <button type="button" class="board-btn" id="btnCvlib" onclick="searchBoard('cvlib')">CV-Library</button>
       <button type="button" class="board-btn" id="btnIndeed" onclick="searchBoard('indeed')">Indeed UK</button>
     </div>
@@ -1285,8 +1285,9 @@ function buildExternalUrl(board, kw, loc, rad, hrs) {
   if (board === 'dwp') {
     const nkw = normalizeSearchKeywords(kw);
     const p = new URLSearchParams();
-    if (nkw) p.set('q', nkw); p.set('w', loc); p.set('d', rad);
-    return 'https://findajob.dwp.gov.uk/search?' + p.toString();
+    if (nkw) p.set('keywords', nkw);
+    if (loc) p.set('location', loc);
+    return 'https://www.jobs.service.gov.uk/jobs/search?' + p.toString();
   }
   if (board === 'cvlib') {
     const nkw = normalizeSearchKeywords(kw);
@@ -1338,7 +1339,7 @@ async function fetchViaRelay(relayUrl, unwrapJson = false, timeoutMs = 15000, ou
     let txt = '';
     try { txt = unwrapJson ? ((await res.json())?.contents || '') : await res.text(); } catch {}
     if (!res.ok) {
-      if (isServiceDownHtml(txt) || (res.status === 503 && /findajob\.dwp\.gov\.uk/i.test(relayUrl))) {
+      if (isServiceDownHtml(txt) || (res.status === 503 && /(?:findajob\.dwp\.gov\.uk|jobs\.service\.gov\.uk)/i.test(relayUrl))) {
         throw new Error('Site temporarily unavailable (HTTP 503)');
       }
       throw new Error(`HTTP ${res.status}`);
@@ -1426,6 +1427,7 @@ function isMarkdownRelayText(txt) {
 
 function parseMarkdownJobListings(rawText, opts) {
   const { source, origin, urlRe, fallbackLoc = '', defaultCompany = 'Employer' } = opts;
+  const CARD_META_RE = /\b(?:full[- ]?time|part[- ]?time|permanent|temporary|contract|apprenticeship|volunteer|remote|on-?site|hybrid|field-?based|added on|save to favou?rites|read more|disability confident|easy apply)\b/i;
   const lines = String(rawText || '').split(/\r?\n/);
   const out = [];
   const seen = new Set();
@@ -1457,9 +1459,9 @@ function parseMarkdownJobListings(rawText, opts) {
       const payLine = ctxLines.find(l => /\u00a3[\d,.]+|competitive/i.test(l)) || '';
       const closeLine = ctxLines.find(l => /closing\s+date/i.test(l)) || '';
       const empLine = ctxLines.find(l => /^(?:employer|company|posted by)\s*:/i.test(l))?.replace(/^(?:employer|company|posted by)\s*:\s*/i, '').trim()
-        || ctxLines.find(l => !/\u00a3|posted|closing|\b(?:full[- ]time|part[- ]time|permanent|contract)\b/i.test(l) && l.length >= 2 && l.length <= 55) || '';
+        || ctxLines.find(l => !/\u00a3|posted|closing/i.test(l) && !CARD_META_RE.test(l) && l.length >= 2 && l.length <= 55) || '';
       const locLine = ctxLines.find(l => /^location\s*:/i.test(l))?.replace(/^location\s*:\s*/i, '').trim()
-        || ctxLines.find(l => l !== empLine && !/\u00a3|posted|closing/i.test(l) && (/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b|,\s*(?:UK|England|Scotland|Wales|Kent|London)/i.test(l) || (l.length >= 3 && l.length <= 42))) || fallbackLoc;
+        || ctxLines.find(l => l !== empLine && !/\u00a3|posted|closing/i.test(l) && !CARD_META_RE.test(l) && (/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b|,\s*(?:UK|England|Scotland|Wales|Kent|London)/i.test(l) || (l.length >= 3 && l.length <= 42))) || fallbackLoc;
 
       out.push({
         id: `${source.toLowerCase().replace(/[^a-z]/g, '')}_md_${out.length}_${Date.now()}`,
@@ -1574,8 +1576,7 @@ async function fetchReedJobs(kw, loc, rad, hrs, signal = null) {
   return out;
 }
 
-async function fetchCvLibraryJobs(kw, loc, rad, signal = null) {
-  const html = await fetchWithFallback(buildExternalUrl('cvlib', kw, loc, rad, 'any'), signal);
+function parseCvLibraryListings(html, loc) {
   if (isMarkdownRelayText(html)) {
     return parseMarkdownJobListings(html, { source: 'CV-Library', origin: 'https://www.cv-library.co.uk', urlRe: /(?:cv-library\.co\.uk)?\/job\/\d+/i, fallbackLoc: loc, defaultCompany: 'Employer on CV-Library' });
   }
@@ -1599,12 +1600,12 @@ async function fetchCvLibraryJobs(kw, loc, rad, signal = null) {
     out.push({ id: `cvlib_${i}_${Date.now()}`, source: 'CV-Library', title, company, location: locationText, payText, closingDate: '', url: href, description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', snippet].filter(Boolean).join('\n') });
   }
   if (!out.length) {
-    const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.cv-library\.co\.uk)?(\/job\/\d+)(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
+    const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.cv-library\.co\.uk)?(\/job\/\d+(?:\/[a-z0-9-]+)?)(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
     const seenIds = new Set();
     let am;
     while ((am = anchorRe.exec(html)) !== null && out.length < 20) {
       const href = am[1];
-      const jobId = href.split('/').pop();
+      const jobId = (href.match(/\d+/) || [])[0] || href;
       if (seenIds.has(jobId)) continue;
       seenIds.add(jobId);
       const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
@@ -1615,61 +1616,87 @@ async function fetchCvLibraryJobs(kw, loc, rad, signal = null) {
   return out;
 }
 
+async function fetchCvLibraryJobs(kw, loc, rad, signal = null) {
+  const attempts = [buildExternalUrl('cvlib', kw, loc, rad, 'any')];
+  const nkw = normalizeSearchKeywords(kw);
+  const kwSlug = slugifyForBoard(nkw);
+  const locTrim = String(loc || '').trim();
+  const locSlug = locTrim && !/\d/.test(locTrim) ? slugifyForBoard(locTrim) : '';
+  if (kwSlug) {
+    attempts.push(`https://www.cv-library.co.uk/${kwSlug}-jobs${locSlug ? `-in-${locSlug}` : ''}`);
+    if (locTrim) attempts.push('https://www.cv-library.co.uk/jobs?' + new URLSearchParams({ location: locTrim }).toString());
+  }
+  let lastErr = null;
+  for (const url of attempts) {
+    try {
+      const html = await fetchWithFallback(url, signal);
+      const out = parseCvLibraryListings(html, loc);
+      if (out.length) return out;
+    } catch (err) {
+      if (err?.message === 'Cancelled') throw err;
+      lastErr = err;
+    }
+  }
+  if (lastErr) throw lastErr;
+  return [];
+}
+
+function parseDwpWorkHubCard(a, loc) {
+  const title = (a.textContent || '').replace(/\s+/g, ' ').trim();
+  if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title) || /^(?:read more|show more|view job|apply now|save to favou?rites|share this search)$/i.test(title)) return null;
+  const jobId = (a.getAttribute('href') || '').split('?')[0].split('/').pop();
+  if (!/^[0-9a-f]{12,}$/i.test(jobId || '')) return null;
+  const card = a.closest ? (a.closest('li, article') || a.closest('div')) : null;
+  const textLines = ((card?.textContent || a.textContent) || '').split(/\n+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const comboLine = textLines.find(l => l !== title && /\s-\s/.test(l) && l.length <= 90) || '';
+  const dashIdx = comboLine.indexOf(' - ');
+  const company = (dashIdx > 0 ? comboLine.slice(0, dashIdx).trim() : '') || 'Employer on DWP Work Hub';
+  const locationText = (dashIdx > 0 ? comboLine.slice(dashIdx + 3).trim() : '') || loc;
+  const payText = textLines.find(l => /\u00a3[\d,.]+/.test(l) && l.length < 60 && l !== comboLine) || '';
+  const addedLine = textLines.find(l => /^added on\b/i.test(l)) || '';
+  const snippet = textLines.filter(l => l !== title && l !== comboLine && !/^added on\b/i.test(l) && !/save to favou?rites|read more/i.test(l) && l !== payText).slice(0, 2).join(' ').slice(0, 420);
+  return {
+    id: `dwp_${jobId}_${Date.now()}`,
+    source: 'DWP Work Hub',
+    title,
+    company,
+    location: locationText,
+    payText,
+    closingDate: '',
+    url: 'https://www.jobs.service.gov.uk/jobs/' + jobId,
+    description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', addedLine, snippet].filter(Boolean).join('\n')
+  };
+}
+
 async function fetchDwpJobs(kw, loc, rad, signal = null) {
   const html = await fetchWithFallback(buildExternalUrl('dwp', kw, loc, rad, 'any'), signal);
   if (isMarkdownRelayText(html)) {
-    return parseMarkdownJobListings(html, { source: 'Find a Job', origin: 'https://findajob.dwp.gov.uk', urlRe: /(?:findajob\.dwp\.gov\.uk)?\/details\/\d+/i, fallbackLoc: loc, defaultCompany: 'Employer on Find a Job' });
+    return parseMarkdownJobListings(html, { source: 'DWP Work Hub', origin: 'https://www.jobs.service.gov.uk', urlRe: /(?:jobs\.service\.gov\.uk)?\/jobs\/[0-9a-f]{12,}/i, fallbackLoc: loc, defaultCompany: 'Employer on DWP Work Hub' });
   }
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  const cards = Array.from(doc.querySelectorAll('.search-result, article[data-job-id], article, li.search-result'));
+  const anchors = Array.from(doc.querySelectorAll('a[href]')).filter(a => /^\/jobs\/[0-9a-f]{12,}$/i.test((a.getAttribute('href') || '').split('?')[0]));
   const out = [];
-  for (let i = 0; i < cards.length && out.length < 20; i++) {
-    const c = cards[i].cloneNode(true);
-    c.querySelectorAll('button, script, style').forEach(el => el.remove());
-    const a = c.querySelector('h3 a, h2 a, a[href*="/details/"]');
-    const title = (a?.textContent || '').replace(/\s+/g, ' ').trim();
-    if (!title || GENERIC_JOB_META_RE.test(title)) continue;
-    let href = a?.getAttribute('href') || '';
-    if (href && href.startsWith('/')) href = 'https://findajob.dwp.gov.uk' + href;
-
-    const detailItems = Array.from(c.querySelectorAll('.search-result-details li, dl div, dd, li')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    const labeledVal = (re) => {
-      const match = detailItems.find(item => re.test(item));
-      return match ? match.replace(re, '').replace(/^[:\s-]+/, '').trim() : '';
-    };
-    const isDateLike = (s) => /^(?:\d{1,2}\s+[A-Za-z]+\s+20\d{2}|posted\b|today|yesterday)/i.test(s);
-    const textLines = (c.textContent || '').split(/\n+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
-
-    const company = (c.querySelector('.company-name, [data-qa="employer"], strong.employer')?.textContent || '').replace(/\s+/g, ' ').trim()
-      || labeledVal(/^(?:employer|company)\b/i)
-      || detailItems.find(l => !isDateLike(l) && !/\u00a3|salary|location|closing|full[- ]time|part[- ]time|permanent|contract/i.test(l) && l !== title && l.length >= 2 && l.length <= 65)
-      || textLines.find(l => l !== title && !isDateLike(l) && !/\u00a3/.test(l) && l.length <= 65)
-      || 'Employer on Find a Job';
-
-    const locationText = (c.querySelector('[data-qa="location"], .location')?.textContent || '').replace(/\s+/g, ' ').trim()
-      || labeledVal(/^location\b/i)
-      || detailItems.find(l => l !== company && !isDateLike(l) && !/\u00a3|full[- ]time|part[- ]time|permanent|contract/i.test(l) && (/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b|,\s*[A-Z]{2}|,\s*(?:UK|England|Scotland|Wales)/i.test(l) || l.length <= 45))
-      || textLines.find(l => l !== title && l !== company && /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b|,\s*(?:UK|England|Scotland|Wales|[A-Z]{2})\b/i.test(l))
-      || loc;
-
-    const payText = labeledVal(/^salary\b/i)
-      || detailItems.find(l => /\u00a3/.test(l))
-      || textLines.find(l => /\u00a3/.test(l))
-      || '';
-
-    const closingDate = labeledVal(/^closing\s+date\b/i) || '';
-    const snippet = (c.querySelector('.search-result-description, p')?.textContent || textLines.join('\n')).replace(/\s+/g, ' ').trim();
-    out.push({
-      id: `dwp_${i}_${Date.now()}`,
-      source: 'Find a Job',
-      title,
-      company,
-      location: locationText,
-      payText,
-      closingDate,
-      url: href,
-      description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', snippet].filter(Boolean).join('\n')
-    });
+  const seen = new Set();
+  for (const a of anchors) {
+    if (out.length >= 20) break;
+    const item = parseDwpWorkHubCard(a, loc);
+    if (!item || seen.has(item.id)) continue;
+    seen.add(item.id);
+    out.push(item);
+  }
+  if (!out.length) {
+    const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.jobs\.service\.gov\.uk)?(\/jobs\/[0-9a-f]{12,})(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
+    const seenIds = new Set();
+    let am;
+    while ((am = anchorRe.exec(html)) !== null && out.length < 20) {
+      const href = am[1];
+      const jobId = href.split('/').pop();
+      if (seenIds.has(jobId)) continue;
+      seenIds.add(jobId);
+      const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
+      if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title) || /^(?:read more|show more|view job|apply now|save to favou?rites)$/i.test(title)) continue;
+      out.push({ id: `dwp_${jobId}_${Date.now()}`, source: 'DWP Work Hub', title, company: 'Employer on DWP Work Hub', location: loc, payText: '', closingDate: '', url: 'https://www.jobs.service.gov.uk' + href, description: [title, 'Employer on DWP Work Hub', `Location: ${loc}`].filter(Boolean).join('\n') });
+    }
   }
   return out;
 }
