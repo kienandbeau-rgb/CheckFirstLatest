@@ -1357,7 +1357,7 @@ async function fetchViaRelay(relayUrl, unwrapJson = false, timeoutMs = 15000, ou
   }
 }
 
-const DEFAULT_PROXY_URL = '';
+const DEFAULT_PROXY_URL = 'https://checkfirst-proxy.kienandbeau.workers.dev';
 
 async function fetchWithFallback(targetUrl, outerSignal = null) {
   const customProxy = (document.getElementById('proxyUrl').value || '').trim().replace(/\/$/, '') || DEFAULT_PROXY_URL;
