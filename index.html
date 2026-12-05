@@ -42,8 +42,17 @@
   .left-col, .right-col { min-width: 0; }
   @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
-  .tier-kicker { font-size: 0.74em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px 2px; }
+  .tier-kicker { display: inline-flex; align-items: center; background: var(--navy); color: #ffffff; font-size: 0.74em; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin: 18px 0 10px; padding: 5px 13px; border-radius: 999px; box-shadow: 0 1px 4px rgba(20, 45, 76, 0.2); }
   .tier-kicker:first-child { margin-top: 0; }
+  .results-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .results-tab { background: var(--surface-soft); border: 1.5px solid var(--border); color: var(--muted); padding: 9px 16px; border-radius: 10px; font-size: 0.92em; font-weight: 800; cursor: pointer; }
+  .results-tab:hover { border-color: var(--blue); color: var(--navy); }
+  .results-tab.active { background: var(--navy); color: #ffffff; border-color: var(--navy); box-shadow: 0 2px 8px rgba(20, 45, 76, 0.25); }
+  .results-subpane { display: none; }
+  .results-subpane.active { display: block; }
+  .upgrade-info-strip { display: none; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; background: var(--teal-soft); border: 1.5px solid var(--teal); border-radius: 10px; padding: 9px 13px; color: var(--navy); font-size: 0.88em; margin-top: 10px; }
+  .upgrade-info-strip strong { color: var(--teal); }
+  .kit-card { border: 1.5px solid #b6cbe2; background: linear-gradient(180deg, var(--blue-soft) 0%, var(--surface) 34%); }
   .step-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: var(--navy); color: #fff; font-size: 0.78em; font-weight: 700; flex-shrink: 0; }
   .readout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; margin: 0 0 12px 0; }
   @media (max-width: 900px) { .readout-grid { grid-template-columns: 1fr; } }
@@ -144,14 +153,10 @@
   .job-card.career-upgrade { border: 2px solid var(--teal); border-left: 5px solid var(--teal); background: var(--upgrade-card-bg); box-shadow: 0 4px 16px rgba(15, 118, 110, 0.12); }
   .job-card.career-upgrade.fit-green, .job-card.career-upgrade.fit-amber { border-left: 5px solid var(--teal); }
   .job-card.career-upgrade.selected { border-color: var(--navy); box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.32); }
-  .upgrade-banner { background: linear-gradient(90deg, #142d4c 0%, #0f766e 100%); color: #ffffff; margin: -13px -15px 4px -15px; padding: 7px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-bottom: 2px solid #0b524c; }
-  .upgrade-banner-title { font-size: 0.78em; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #ffffff; display: inline-flex; align-items: center; gap: 6px; }
-  .upgrade-banner-link { font-size: 0.78em; font-weight: 700; color: #ecfdf5; background: rgba(255,255,255,0.16); padding: 2px 8px; border-radius: 999px; }
   .job-card-top { display: flex; justify-content: space-between; gap: 8px 12px; align-items: flex-start; flex-wrap: wrap; }
   .job-card-title { font-weight: 700; color: var(--navy); font-size: 1em; line-height: 1.3; flex: 1 1 220px; min-width: 0; }
   .job-card-meta { font-size: 0.85em; color: var(--muted); }
   .job-card-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; }
-  .upgrade-note { font-size: 0.81em; color: var(--upgrade-ink); background: var(--teal-soft); border: 1px solid var(--upgrade-border); border-radius: 7px; padding: 5px 9px; line-height: 1.38; }
   .job-card-tags { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
   .source-tag { font-size: 0.75em; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--navy); white-space: nowrap; }
   .source-tag.uploaded { background: var(--surface-soft); color: var(--navy); border: 1px solid var(--border); }
@@ -295,6 +300,8 @@
     .card { border: 0; box-shadow: none; padding: 0; margin: 0; }
     .right-col > #resultsPanel > section.card:not(.kit-card) { display: none !important; }
     .kit-card > h2, .kit-card > p, .theme-bar, .kit-pane { display: none !important; }
+    .results-tabs { display: none !important; }
+    .results-subpane { display: block !important; }
     .print-only-sheet { display: block !important; text-align: left !important; width: 100%; }
   }
 </style>
@@ -573,6 +580,11 @@
       </div>
 
       <div id="resultsPanel" style="display:none">
+        <div class="results-tabs no-print" role="tablist">
+          <button type="button" class="results-tab active" data-pane="paneResults" onclick="switchResultsTab('paneResults')">&#128269; Verdict &amp; Fit</button>
+          <button type="button" class="results-tab" data-pane="paneDocs" onclick="switchResultsTab('paneDocs')">&#128196; Documents &amp; Interview Prep</button>
+        </div>
+        <div id="paneResults" class="results-subpane active">
         <div class="tier-kicker no-print">1 &middot; Verdict &amp; Role Overview</div>
         <div id="verdictBanner" class="verdict"></div>
 
@@ -584,6 +596,8 @@
         <div id="advertDuties" class="duties-digest no-print" style="display:none"></div>
 
         <div id="careerPath" class="career-path no-print" style="display:none"></div>
+
+        <div id="upgradeInfoStrip" class="upgrade-info-strip no-print" style="display:none"></div>
 
         <div class="readout-grid no-print">
           <details id="advertReadout" class="advert-readout">
@@ -640,6 +654,9 @@
           </div>
         </section>
 
+        </div>
+
+        <div id="paneDocs" class="results-subpane">
         <div class="tier-kicker no-print">3 &middot; Tailored Application Studio</div>
         <section class="card kit-card">
           <h2>
@@ -733,6 +750,7 @@
 
           <div class="submit-box no-print" id="submitBox"></div>
         </section>
+        </div>
       </div>
     </div>
   </div>
@@ -1132,6 +1150,10 @@ function resetAdvertContext() {
   if (adFileEl) adFileEl.value = '';
   if (LIVE_JOBS.length) renderLiveResults();
   if (UPLOADED_JOBS.length) renderUploadedResults();
+}
+function switchResultsTab(paneId) {
+  document.querySelectorAll('.results-tab').forEach(b => b.classList.toggle('active', b.dataset.pane === paneId));
+  document.querySelectorAll('.results-subpane').forEach(p => p.classList.toggle('active', p.id === paneId));
 }
 function switchKitTab(paneId) {
   document.querySelectorAll('.kit-tab').forEach(b => b.classList.toggle('active', b.dataset.pane === paneId));
@@ -1756,8 +1778,6 @@ function renderJobCardHtml(j, isSelected, origin) {
   const matchBadge = j.proven.length ? `<span class="mini-badge green"><span class="emoji-bright">✅</span> ${j.proven.length} CV match${j.proven.length === 1 ? '' : 'es'}</span>` : `<span class="mini-badge neutral">0 keyword hits</span>`;
   const statusBadge = j.blockers.length ? `<span class="mini-badge red"><span class="emoji-bright">🚫</span> ${j.blockers.length} blocker${j.blockers.length === 1 ? '' : 's'}</span>` : (j.checks.some(c => c.level === 'amber') ? `<span class="mini-badge amber"><span class="emoji-bright">⚠️</span> Check details</span>` : `<span class="mini-badge green"><span class="emoji-bright">✅</span> Clear fit</span>`);
   const fitBadge = typeof j.fitPct === 'number' && (j.proven.length || j.missing.length) ? `<span class="mini-badge ${j.fitPct >= 70 ? 'green' : j.fitPct >= 40 ? 'amber' : 'neutral'}">🎯 ${j.fitPct}% fit</span>` : '';
-  const upgradeBaseLabel = j.careerUpgrade ? (j.careerUpgrade.baseLabel || j.careerUpgrade.fromStep || 'Current role') : '';
-  const upgradeBannerHtml = j.careerUpgrade ? `<div class="upgrade-banner"><span class="upgrade-banner-title">⬆ Career Upgrade — Next Step Up</span><span class="upgrade-banner-link">Step up from ${esc(upgradeBaseLabel)} → ${esc(j.careerUpgrade.step)}</span></div>` : '';
   const upgradeBadge = j.careerUpgrade ? `<span class="mini-badge upgrade" title="${esc(j.careerUpgrade.pathSummary)}">⬆ Next Step: ${esc(j.careerUpgrade.step)}</span>` : '';
   const appliedAge = (j.appStatus || '') === 'applied' ? (appliedTimestamp(j) ? ` ${Math.floor((Date.now() - appliedTimestamp(j)) / 86400000)}d ago` : '') : '';
   const statusBadgeHtml = origin === 'uploaded' && j.appStatus ? `<span class="mini-badge ${j.appStatus === 'offer' ? 'green' : j.appStatus === 'rejected' ? 'red' : j.appStatus === 'interview' ? 'amber' : 'neutral'}">${j.appStatus === 'applied' ? `📤 Applied${appliedAge}` : j.appStatus === 'interview' ? '🎤 Interview' : j.appStatus === 'offer' ? '🎉 Offer' : '🚫 Rejected'}</span>` : '';
@@ -1765,7 +1785,6 @@ function renderJobCardHtml(j, isSelected, origin) {
   const cvBadge = origin === 'uploaded' && j.cvUsed ? `<span class="mini-badge neutral">📄 ${esc(String(j.cvUsed).slice(0, 28))}</span>` : '';
   const newBadge = j.isNew ? `<span class="mini-badge green">🆕 New</span>` : '';
   const closeBadge = j.closingDate ? `<span class="mini-badge amber">⏳ Closes ${esc(String(j.closingDate).replace(/\s+/g, ' ').trim().slice(0, 20))}</span>` : '';
-  const upgradeNoteHtml = j.careerUpgrade ? `<div class="upgrade-note"><strong>Career progression:</strong> ${esc(j.careerUpgrade.pathSummary)}</div>` : '';
   const snippet = (() => {
     let sn = String(j.description || '').replace(/\s+/g, ' ').trim();
     if (!sn) return '';
@@ -1780,7 +1799,7 @@ function renderJobCardHtml(j, isSelected, origin) {
   const statusSel = origin === 'uploaded' ? `<select class="app-status" title="Track this application" onclick="event.stopPropagation()" onchange="setJobStatus('${esc(j.id)}', this.value, event)"><option value=""${!j.appStatus ? ' selected' : ''}>Track: New</option><option value="applied"${j.appStatus === 'applied' ? ' selected' : ''}>Applied</option><option value="interview"${j.appStatus === 'interview' ? ' selected' : ''}>Interview</option><option value="offer"${j.appStatus === 'offer' ? ' selected' : ''}>Offer</option><option value="rejected"${j.appStatus === 'rejected' ? ' selected' : ''}>Rejected</option></select>` : '';
   const clickFn = origin === 'uploaded' ? `selectUploadedJob('${esc(j.id)}')` : `selectLiveJob('${esc(j.id)}')`;
   const removeBtn = origin === 'uploaded' ? `<button type="button" class="card-remove-btn" title="Remove advert" onclick="removeUploadedJob('${esc(j.id)}', event)">×</button>` : '';
-  return `<div class="job-card ${fitClass} ${upgradeClass} ${selClass}" onclick="${clickFn}">${upgradeBannerHtml}<div class="job-card-top"><div class="job-card-title">${esc(j.title)}</div><div class="job-card-tags"><span class="${origin === 'uploaded' ? 'source-tag uploaded' : 'source-tag'}">${esc(j.source)}</span>${statusSel}${removeBtn}</div></div><div class="job-card-meta">${esc(j.company)} · ${esc(j.location)}</div><div class="job-card-badges">${upgradeBadge}${statusBadge}${fitBadge}${matchBadge}${distBadge}${payBadge}${closeBadge}${statusBadgeHtml}${nudgeBadge}${cvBadge}${newBadge}</div>${upgradeNoteHtml}${snippetHtml}</div>`;
+  return `<div class="job-card ${fitClass} ${upgradeClass} ${selClass}" onclick="${clickFn}"><div class="job-card-top"><div class="job-card-title">${esc(j.title)}</div><div class="job-card-tags"><span class="${origin === 'uploaded' ? 'source-tag uploaded' : 'source-tag'}">${esc(j.source)}</span>${statusSel}${removeBtn}</div></div><div class="job-card-meta">${esc(j.company)} · ${esc(j.location)}</div><div class="job-card-badges">${upgradeBadge}${statusBadge}${fitBadge}${matchBadge}${distBadge}${payBadge}${closeBadge}${statusBadgeHtml}${nudgeBadge}${cvBadge}${newBadge}</div>${snippetHtml}</div>`;
 }
 
 async function searchBoard(board, overrideSearch = null) {
@@ -1928,7 +1947,7 @@ async function searchBoard(board, overrideSearch = null) {
     const upgradeSummaryBar = !expandEnabled
       ? `<div class="muted mt-6" style="font-size:0.84em">Career upgrade search is turned off &mdash; tick <strong>Include next-step career upgrades</strong> above to include achievable progression roles.</div>`
       : (expansionSteps.length || upgradeCount)
-        ? `<div class="muted mt-6" style="font-size:0.84em">${expansionSteps.length ? `Searched achievable next step(s): <strong>${esc(expansionSteps.map(s => s.title).join(', '))}</strong>` : 'Detected next-step career upgrades'}${upgradeCount ? ` &middot; <strong>${upgradeCount}</strong> Career Upgrade${upgradeCount === 1 ? '' : 's'} separated at the top` : ' &middot; <strong>0</strong> live vacancies matched those next-step titles on these boards'}${!upgradePlan.profile.hasCv ? ' &middot; Upload your CV to tailor readiness against your experience' : ' &middot; Common UK progression for similar roles &mdash; a guide, not a promise.'}</div>`
+        ? `<div class="muted mt-6" style="font-size:0.84em">${expansionSteps.length ? `Searched achievable next step(s): <strong>${esc(expansionSteps.map(s => s.title).join(', '))}</strong>` : 'Detected next-step career upgrades'}${upgradeCount ? ` &middot; <strong>${upgradeCount}</strong> Career Upgrade${upgradeCount === 1 ? '' : 's'} grouped below the standard matches` : ' &middot; <strong>0</strong> live vacancies matched those next-step titles on these boards'}${!upgradePlan.profile.hasCv ? ' &middot; Upload your CV to tailor readiness against your experience' : ' &middot; Common UK progression for similar roles &mdash; a guide, not a promise.'}</div>`
         : '';
     statusEl.innerHTML = `<div class="flex-wrap-row">${sourceNotes.join('')}</div>${upgradeSummaryBar}${relayTip}`;
     statsEl.textContent = LIVE_JOBS.length ? `${LIVE_JOBS.length} listings ranked against your CV${upgradeCount ? ` · ${upgradeCount} Career Upgrade${upgradeCount === 1 ? '' : 's'}` : ''}` : '0 live listings returned';
@@ -1971,15 +1990,13 @@ function renderLiveResults() {
   const searchedSteps = (activePlan?.steps || []).slice(0, 2).map(s => s.title);
 
   let html = '';
+  if (stdItems.length) {
+    html += `<div class="live-list" data-count="${Math.min(stdItems.length, 3)}">${stdItems.map(renderCard).join('')}</div>`;
+  }
   if (upItems.length) {
     html += `<div class="upgrade-section-box"><div class="upgrade-section-head"><span class="upgrade-section-title">⬆ Achievable Career Upgrades (${upItems.length})</span><span class="upgrade-section-sub">Next step up based on common UK progression — a guide, not a promise</span></div><div class="live-list" data-count="${Math.min(upItems.length, 3)}">${upItems.map(renderCard).join('')}</div></div>`;
   } else if (LIVE_JOBS.length && !upgradesOnly && searchedSteps.length) {
     html += `<div class="upgrade-empty-note"><strong>No Career Upgrade vacancies matched right now</strong> — also searched for <em>${esc(searchedSteps.join(', '))}</em>, but no open listings returned for those step-up titles on these boards yet.</div>`;
-  }
-
-  if (stdItems.length) {
-    if (upItems.length) html += `<div class="standard-section-head">Standard Matched Listings (${stdItems.length})</div>`;
-    html += `<div class="live-list" data-count="${Math.min(stdItems.length, 3)}">${stdItems.map(renderCard).join('')}</div>`;
   }
   listEl.innerHTML = html;
 }
@@ -2045,6 +2062,7 @@ async function selectUploadedJob(jobId) {
   if (!job) return;
   INSPECT_REQ_ID++; SELECTED_JOB_ID = jobId; SELECTED_JOB_ORIGIN = 'uploaded';
   window._studioUserEdited = false;
+  window._selectedCareerUpgrade = null;
   renderLiveResults(); renderUploadedResults();
   document.getElementById('jobTitle').value = (job.title === 'Uploaded Job Advert' || GENERIC_JOB_META_RE.test(job.title || '')) ? '' : job.title;
   document.getElementById('companyName').value = (job.company === 'Employer not named' || GENERIC_JOB_META_RE.test(job.company || '')) ? '' : job.company;
@@ -2183,6 +2201,7 @@ async function selectLiveJob(jobId) {
   const job = LIVE_JOBS.find(j => j.id === jobId);
   if (!job) return;
   SELECTED_JOB_ID = jobId; SELECTED_JOB_ORIGIN = 'live';
+  window._selectedCareerUpgrade = job.careerUpgrade || null;
   window._studioUserEdited = false;
   renderLiveResults(); renderUploadedResults();
   const reqId = ++INSPECT_REQ_ID;
@@ -3112,7 +3131,7 @@ async function resetAll() {
   document.getElementById('cvFileStatus').textContent = ''; document.getElementById('cvFile').value = ''; showInlineAlert('cvFileError', '');
   document.getElementById('locationAutoHint').style.display = 'none'; window._autoFilledLocation = '';
   document.getElementById('searchMode').value = 'any'; updateSearchModeUI(); writeConstraintsToUI({}); clearAdvert();
-  LIVE_JOBS = []; UPLOADED_JOBS = []; SELECTED_JOB_ID = null; SELECTED_JOB_ORIGIN = null; window._activeSearchUpgradePlan = null;
+  LIVE_JOBS = []; UPLOADED_JOBS = []; SELECTED_JOB_ID = null; SELECTED_JOB_ORIGIN = null; window._activeSearchUpgradePlan = null; window._selectedCareerUpgrade = null;
   window._gapState = { terms: [], answers: {} }; window._studioUserEdited = false; renderGapPanel();
   if (document.getElementById('liveJobsUpgradesOnly')) document.getElementById('liveJobsUpgradesOnly').checked = false;
   document.getElementById('liveJobsCard').style.display = 'none'; document.getElementById('uploadedJobsCard').style.display = 'none';
@@ -3471,45 +3490,6 @@ function classifyBulletForm(core) {
   return 'noun';
 }
 
-function weaveBulletNaturally(bullet, idx = 0) {
-  const core = lowerBodyLead(bullet);
-  if (!core) return '';
-  const kind = classifyBulletForm(core);
-  if (kind === 'responsible') {
-    const rest = core.replace(/^responsible\s+for\s+/i, '');
-    return idx % 2 === 0 ? `In previous roles I was responsible for ${rest}.` : `My duties included taking responsibility for ${rest}.`;
-  }
-  if (kind === 'state') return `I am ${core}.`;
-  if (kind === 'gerund') {
-    const frames = [
-      (c) => `My day-to-day work included ${c}.`,
-      (c) => `I have direct practical experience of ${c}.`,
-      (c) => `A regular part of my shift involved ${c}.`
-    ];
-    return frames[idx % frames.length](core);
-  }
-  if (kind === 'past') {
-    const frames = [
-      (c) => `In recent roles I ${c}.`,
-      (c) => `Previously, I ${c}.`,
-      (c) => `During my recent employment I ${c}.`
-    ];
-    return frames[idx % frames.length](core);
-  }
-  if (kind === 'imperative') {
-    const frames = [
-      (c) => `Part of my routine was to ${c}.`,
-      (c) => `In my day-to-day work I regularly had to ${c}.`,
-      (c) => `My experience includes being relied on to ${c}.`
-    ];
-    return frames[idx % frames.length](core);
-  }
-  const nounFrames = [
-    (c) => `My practical experience covers ${c}.`,
-    (c) => `I bring hands-on familiarity with ${c}.`
-  ];
-  return nounFrames[idx % nounFrames.length](core);
-}
 
 function trimToWordBudget(text, maxWords) {
   const words = normalizeProse(text).split(/\s+/).filter(Boolean);
@@ -3553,36 +3533,18 @@ function assembleDraftsFromStructured(structured, cv, extra, advert, proven) {
   const clOpening = normalizeProse(cl.opening_paragraph || ''), clClosing = normalizeProse(cl.closing_paragraph || '');
   const clBody = (Array.isArray(cl.body_paragraphs) ? cl.body_paragraphs : []).map(p => normalizeProse(p)).filter(Boolean);
   const reLine = `RE: Application for ${roleName}${meta.isEmployerKnown ? ` - ${orgName}` : ''}`;
-  const alreadyUsed = (s) => { const k = normalizeProse(s).replace(/\.+$/, '').toLowerCase(); return k.length < 15 || statementParas.concat(clBody).some(p => p.toLowerCase().includes(k.slice(0, 28))); };
-  const padFollowUps = [
-    'Those habits carry directly into a new team, where consistent follow-through matters just as much as speed.',
-    'That meant keeping standards steady on busy days as well as quiet ones, without needing chasing.',
-    'I would bring that same practical approach with me from day one.'
-  ];
+  const lowerFirstWord = (s) => { const x = normalizeProse(s).replace(/\.+$/, ''); return x ? x.charAt(0).toLowerCase() + x.slice(1) : x; };
+  const alreadyUsed = (s) => { const k = normalizeProse(s).replace(/\.+$/, '').toLowerCase(); return k.length < 15 || statementParas.concat(clBody).some(p => p.toLowerCase().includes(k.slice(0, 30))); };
   const padPool = [];
-  ctx.relevantBullets.forEach((b, i) => {
-    const core = lowerBodyLead(b);
-    if (core && !alreadyUsed(core)) padPool.push(`${weaveBulletNaturally(b, i)} ${padFollowUps[i % padFollowUps.length]}`);
-  });
-  const skillPadFrames = [
-    (s) => `${s} has been a regular part of my working week, so I can step in without needing basic guidance.`,
-    (s) => `I am comfortable applying ${s} on busy shifts and keeping accuracy steady when priorities change.`,
-    (s) => `My background includes hands-on experience with ${s}, carried out as part of normal day-to-day duties.`
-  ];
-  (proven || []).forEach((sk, i) => {
-    const skl = lowerBodyLead(sk);
-    if (skl && !alreadyUsed(skl)) {
-      const displaySk = i % 3 === 0 ? (skl.charAt(0).toUpperCase() + skl.slice(1)) : skl;
-      padPool.push(skillPadFrames[i % skillPadFrames.length](displaySk));
-    }
-  });
+  for (const b of ctx.relevantBullets) { const core = lowerFirstWord(b); if (!alreadyUsed(core)) padPool.push(`In my recent work I have also ${core}, and I would bring the same standards with me.`); }
+  for (const sk of (proven || [])) { const skl = normalizeProse(sk).toLowerCase(); if (!alreadyUsed(skl)) padPool.push(`I am confident with ${skl}, and it is part of my normal working routine.`); }
   padPool.push(
-    'When a shift gets busy, I keep calm, work through the priorities in front of me, and flag issues early before they affect colleagues or customers.',
-    'Getting the basics right matters to me: turning up on time, keeping work areas tidy and safe, following established checks, and handing over clearly to the next person.',
-    'On demanding days I prefer to keep a steady pace and pull my weight alongside the rest of the team rather than cutting corners.',
-    'I listen carefully, take constructive feedback on board straight away, and treat colleagues and customers with courtesy.',
-    'Whenever there are new systems or local routines to learn, I ask the right questions early and pick them up properly first time.',
-    'Above all, I want to contribute reliably from week one and build a steady, long-term working relationship with the team.'
+    'I am also the colleague people turn to when the shift gets busy. I keep calm, work through the list in front of me, and ask early when something is unclear rather than letting a small problem grow.',
+    'Getting the small things right matters to me: turning up on time, keeping my area tidy and safe, following the checks the team already uses, and leaving things ready for whoever comes next.',
+    'I am realistic about hard days. Every workplace has them, and I would rather get stuck in, keep a steady pace and help the team get through it than let the pressure show.',
+    'I take pride in being easy to work with. I listen, I take feedback on board, and I treat customers and colleagues the way I would want to be treated myself.',
+    'If there is training to do, I will get stuck into it. I like learning how a workplace really runs, and I would rather be shown the right way once than guess at it for months.',
+    'Above all I would bring energy and a good attitude from the first day, and I want to build something steady with an employer who values reliability.'
   );
   let poolIdx = 0; const takePad = () => (poolIdx < padPool.length ? padPool[poolIdx++] : '');
   let stWords = statementParas.reduce((a, p) => a + countWords(p), 0);
@@ -3745,7 +3707,8 @@ function buildDeterministicDrafts(title, company, advert, cv, extra, proven, com
     if (cleanSkill && !keySkills.some(k => k.category.toLowerCase().includes(cleanSkill.toLowerCase()))) keySkills.push({ category: cleanSkill, description: nextSkillLine(cleanSkill.toLowerCase()) });
   }
   const dutyPhrase = ctx.advertDuties.length ? normalizeProse(ctx.advertDuties.slice(0, 2).join(' and ')).toLowerCase() : 'daily operational responsibilities';
-  const rawEv = ctx.relevantBullets;
+  const bulletProse = (b) => { const s = normalizeProse(b).replace(/\.+$/, ''); return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; };
+  const ev = ctx.relevantBullets.map(bulletProse).filter(Boolean);
   const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
   const commuteSentence = commute && commute.miles !== null && commute.miles <= 15 ? `Living approximately ${Math.round(commute.miles)} miles from ${normalizeProse(commute.destRaw)}, I have a straightforward and reliable commute.` : '';
   const letterCommuteSentence = commute && commute.miles !== null && commute.miles <= 15 ? `I also live around ${Math.round(commute.miles)} miles from ${normalizeProse(commute.destRaw)}, so getting to work on time will never be an issue.` : '';
@@ -3755,31 +3718,25 @@ function buildDeterministicDrafts(title, company, advert, cv, extra, proven, com
   const letterEduSentence = letterEduList ? `That experience is backed up by ${letterEduList}.` : '';
   const letterSkills = topSkills.length ? topSkills.slice(0, 4).join(', ') : 'the practical workplace skills detailed in my CV';
 
-  const ev0Stmt = rawEv[0] ? `${weaveBulletNaturally(rawEv[0], 0).replace(/\.$/, '')}, and colleagues relied on me for these tasks because they affect how smoothly the whole shift runs.` : 'These are responsibilities I have carried out day to day in recent roles, and I have been trusted with them because they affect how smoothly the shift runs.';
-  const ev1Stmt = rawEv[1] ? `Beyond the main duties, I know what keeps a workplace moving from shift to shift. ${weaveBulletNaturally(rawEv[1], 1)}${rawEv[2] ? ` ${weaveBulletNaturally(rawEv[2], 2)}` : ''} I keep records and checks accurate as I go rather than leaving them to the end of the day, because small errors early on create extra work later.` : 'My experience also covers the wider duties that keep a workplace running: supporting colleagues at busy times, covering other tasks at short notice, and keeping records accurate as I go rather than catching up at the end of the shift.';
-  const ev3Stmt = rawEv[3] ? `${weaveBulletNaturally(rawEv[3], 0)}` : '';
-  const ev0Let = rawEv[0] ? `${weaveBulletNaturally(rawEv[0], 0)}` : 'I have handled duties like these regularly in recent work.';
-  const ev1Let = rawEv[1] ? ` ${weaveBulletNaturally(rawEv[1], 1).replace(/\.$/, '')}, so the day-to-day pace would be familiar straight away.` : '';
-  const ev2Let = rawEv[2] ? `${weaveBulletNaturally(rawEv[2], 2)}` : 'On top of that, I am used to turning my hand to whatever the shift needs.';
 
   const statementParas = [
-    `I am applying for the ${roleName} position${meta.isEmployerKnown ? ` at ${orgName}` : ''}. The advert sets out a role built around ${skillsList}, which closely matches the work I have been doing.${ctx.yearsText ? ` With ${ctx.yearsText} of practical experience behind me, I understand how this kind of workplace runs on the ground.` : ' I understand how this kind of workplace runs on the ground, not just on paper.'}`,
-    `The core tasks you describe, particularly ${dutyPhrase}, sit right at the centre of my working week. ${ev0Stmt} Those duties only look straightforward on a quiet morning; when orders or enquiries build up, steady habits are what keep standards high.`,
-    ev1Stmt,
-    `How someone approaches the job matters just as much as what is written on their CV. I arrive on time, speak up straight away if something looks wrong, and check rather than guess if an instruction is unclear. In busy periods I stay level-headed, keep my focus on what needs finishing first, and avoid passing unfinished work on to the next person.${topSkills.length > 2 ? ` I would also bring practical strengths in ${topSkills.slice(2, 5).join(' and ')}.` : ''}`,
-    [eduSentence, ev3Stmt].filter(Boolean).join(' '),
-    `If appointed, my priority in the first few weeks would be to learn your team's routines properly so I am pulling my weight quickly without getting in anyone's way. I take feedback well and prefer being shown the exact local way of doing things early on, then building up to extra duties where it helps the team.`,
-    (() => { const bits = [commuteSentence.replace(/\.$/, ''), extraSentence].filter(Boolean); return `On the practical side${bits.length ? `: ${cap(bits.join(', and '))}.` : ', I am well-organised and straightforward to plan shifts around.'} You can count on me to be ready to start on time, every shift.`; })(),
-    `Thank you for considering my application for ${orgName}. I would welcome the chance to talk through how my experience fits the role at interview, and I am happy to provide anything else you need.`
+    `I am writing to support my application for the ${roleName} position${meta.isEmployerKnown ? ` at ${orgName}` : ''}. The advert describes a role built around ${skillsList}, and that is a close description of what I already do.${ctx.yearsText ? ` With ${ctx.yearsText} of practical experience behind me, I know how this kind of work runs on the ground, not just in theory.` : ' I know how this kind of work runs on the ground, not just in theory.'}`,
+    `The duties your advert highlights, particularly ${dutyPhrase}, sit at the centre of my working week. ${ev[0] ? `In my recent roles I have ${ev[0]}, and I have been trusted with these tasks because they directly affect how smoothly the workplace runs.` : 'These are responsibilities I have carried out in my recent roles, and I have been trusted with them because they directly affect how smoothly the workplace runs.'} I have learned that these duties only look simple on a quiet day; when the workload builds, steady and practised habits are what keep everything moving.`,
+    ev[1] ? `My experience also covers the wider duties that keep a workplace running: I have ${ev[1]}.${ev[2] ? ` In addition, I have ${ev[2]}.` : ''} I make a point of keeping records and checks accurate as I go rather than catching up at the end of the shift, because small errors early on become bigger problems later.` : `My experience also covers the wider duties that keep a workplace running: supporting colleagues at busy times, covering other tasks at short notice, and keeping records accurate as I go rather than catching up at the end of the shift.`,
+    `How I work matters as much as what I have done. I am punctual, I let the right person know straight away when something goes wrong, and I would rather ask a question than guess and get it wrong. Colleagues have relied on me to hold things together during busy periods, and I take pride in staying calm and keeping the day on track. I would rather get a job done properly at a steady pace than rush it and leave problems for someone else to fix.${topSkills.length > 2 ? ` I would also bring useful strengths in ${topSkills.slice(2, 5).join(' and ')}.` : ''}`,
+    [eduSentence, ev[3] ? `That background shows in practical ways too: I have ${ev[3]}.` : ''].filter(Boolean).join(' '),
+    `If appointed, my first priority would be to learn the team's routines and standards exactly as they run today, so that I am helping rather than hindering from the first week. After that, I would look to take on more responsibility where it is useful, whether that is training on new equipment, covering additional duties or supporting newer members of the team. I would also make a point of asking for feedback early, so that any bad habits are corrected in the first few weeks rather than being left for months.`,
+    (() => { const bits = [commuteSentence.replace(/\.$/, ''), extraSentence].filter(Boolean); return `On the practical side${bits.length ? `: ${cap(bits.join(', and '))}.` : ', I am organised, easy to plan around and happy to be flexible about shifts where I can be.'} You can rely on me to be ready to start on time, every shift.`; })(),
+    `Overall, I would bring reliability, hands-on experience and a genuinely positive approach to ${orgName}. I would welcome the opportunity to discuss my application at interview, and I am happy to provide any further information you need. Thank you for taking the time to consider my application.`
   ].filter(p => p && p.trim());
 
-  const letterOpening = `I am writing to apply for the ${roleName} role${meta.isEmployerKnown ? ` at ${orgName}` : ''}. The vacancy stood out because it calls for practical experience in ${letterSkills}, which aligns closely with the work I already do and enjoy.`;
+  const letterOpening = `I would like to apply for the ${roleName} vacancy${meta.isEmployerKnown ? ` at ${orgName}` : ''}. The role stood out to me because it calls for strengths in ${letterSkills}, and these match my hands-on background. I believe I could settle into your team quickly and start contributing from the first week.`;
   const letterBody = [
-    `Your advert highlights ${dutyPhrase}, and that is very familiar ground for me. ${ev0Let}${ev1Let}`,
-    `${ev2Let}${letterEduSentence ? ` ${letterEduSentence}` : ''} Whether working independently or alongside colleagues, I keep things accurate, tidy and moving cleanly.`,
-    `In any workplace I aim to be reliable and easy to work alongside: punctual, ready to pitch in when the shift gets busy, and careful to follow existing safety and quality checks rather than cutting corners.${letterCommuteSentence ? ` ${letterCommuteSentence}` : ''}`
+    `Your advert places clear emphasis on ${dutyPhrase}, and this is an area I know well from practical experience. ${ev[0] ? `In my recent work I have ${ev[0]}.` : 'I have carried duties like these throughout my recent work.'}${ev[1] ? ` I have also ${ev[1]}, so the rhythm of the role would be familiar from the very first shift.` : ''}`,
+    `${ev[2] ? `On top of that, I have ${ev[2]}.` : 'On top of that, I am used to turning my hand to whatever the day needs.'}${letterEduSentence ? ` ${letterEduSentence}` : ''} I take pride in staying well-organised under pressure and communicating clearly with colleagues and customers alike.`,
+    `I work in a way that fits busy teams: I am always on time, I follow the procedures the team already uses rather than doing my own thing, and I am happy to help out wherever the shift needs me. I am also the sort of person who looks around for what needs doing next rather than waiting to be told, and I never leave a task half-finished at the end of the day.${letterCommuteSentence ? ` ${letterCommuteSentence}` : ''}`
   ];
-  const letterClosing = `${extraSentence ? `For practical details, ${extraSentence}. ` : ''}I would welcome the opportunity to discuss my application at interview at a time that suits you. Thank you for your time and consideration.`;
+  const letterClosing = `${extraSentence ? `On a personal note, ${extraSentence}. ` : ''}I would welcome the chance to discuss my application further, and I am available for interview at a time that suits you. Thank you for taking the time to consider me; I look forward to hearing from you.`;
 
   const structured = {
     job_metadata: { clean_job_title: roleName, clean_employer_name: orgName, is_employer_known: meta.isEmployerKnown },
@@ -3862,6 +3819,7 @@ async function enhanceWithGemini(apiKey, advert, cv, extra, title, company, det)
 }
 
 async function runCheck(skipCreateUploadedCard = false) {
+  if (!skipCreateUploadedCard) window._selectedCareerUpgrade = null;
   const cv = document.getElementById('cvText').value.trim(), extra = document.getElementById('extraInfo').value.trim(), rawAdvert = document.getElementById('advertText').value.trim();
   if (!rawAdvert) { toast('Upload a job advert file, click a job card, or paste text first'); return; }
   const hasCv = cv.length >= 20;
@@ -4388,6 +4346,12 @@ function renderResults(p) {
     careerEl.innerHTML = `<strong>🪜 Typical career path from this kind of role</strong><div class="career-ladder">${ladder.map(r => `<span class="career-step${nextTitles.has(r.toLowerCase()) ? ' next-up' : ''}"${nextTitles.has(r.toLowerCase()) ? ' title="Achievable next step from your CV"' : ''}>${esc(r)}${nextTitles.has(r.toLowerCase()) ? ' ★' : ''}</span>`).join('<span class="career-arrow">→</span>')}</div><div class="muted">Common UK progression for similar roles — a guide, not a promise.${upPlan.steps.length ? ` Highlighted (★): achievable next step${upPlan.steps.length === 1 ? '' : 's'} based on your CV.` : ''}</div>`;
     careerEl.style.display = 'block';
   } else { careerEl.innerHTML = ''; careerEl.style.display = 'none'; }
+  const upStrip = document.getElementById('upgradeInfoStrip');
+  const upInfo = window._selectedCareerUpgrade || null;
+  if (upInfo) {
+    upStrip.innerHTML = `<strong>⬆ Career Upgrade${upInfo.baseLabel ? ` — step up from ${esc(upInfo.baseLabel)}` : ''} → ${esc(upInfo.step)}</strong><span>${esc(upInfo.pathSummary || '')}</span>`;
+    upStrip.style.display = 'flex';
+  } else { upStrip.innerHTML = ''; upStrip.style.display = 'none'; }
   document.getElementById('advertReadoutBody').innerHTML = advertBody
     ? `${p.advertUrl ? `<div style="margin-bottom:8px"><a class="btn-link" href="${esc(p.advertUrl)}" target="_blank" rel="noopener">Open original job page →</a></div>` : ''}<div class="advert-readout-text">${esc(advertBody)}</div>`
     : '<div class="muted">No advert text stored for this check.</div>';
