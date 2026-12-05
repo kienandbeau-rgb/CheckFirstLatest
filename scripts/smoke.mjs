@@ -45,7 +45,7 @@ function segment(startMarker, endMarker) {
 
 const metaLine = lines.find(l => l.startsWith('const GENERIC_JOB_META_RE ='));
 const queryBlock = segment('const QUERY_FLUFF_RE', 'const DEFAULT_PROXY_URL');
-const parserBlock = segment('function isMarkdownRelayText', 'async function fetchDwpJobs');
+const parserBlock = segment('function isMarkdownRelayText', 'async function evaluateListingForCard');
 
 const sandbox = {
   URL,
@@ -73,6 +73,7 @@ const {
   parseMarkdownJobListings,
   fetchReedJobs,
   fetchCvLibraryJobs,
+  fetchDwpJobs,
 } = sandbox;
 
 // 3. normalizeSearchKeywords: raw/weird role strings -> core 1-3 word keywords.
@@ -104,8 +105,10 @@ check('reed: no location -> keyword-only slug', buildExternalUrl('reed', 'Kitche
   'https://www.reed.co.uk/jobs/kitchen-porter-jobs');
 check('nhs: normalized keywords', buildExternalUrl('nhs', 'Senior Care Assistant (Nights)', 'Leeds', '10', 'any'),
   'https://www.jobs.nhs.uk/candidate/search/results?keyword=Care+Assistant&location=Leeds&distance=10');
-check('dwp: normalized keywords', buildExternalUrl('dwp', 'office admin / receptionist', 'Leeds', '10', 'any'),
-  'https://findajob.dwp.gov.uk/search?q=office+admin&w=Leeds&d=10');
+check('dwp: normalized keywords on Work Hub', buildExternalUrl('dwp', 'office admin / receptionist', 'Leeds', '10', 'any'),
+  'https://www.jobs.service.gov.uk/jobs/search?keywords=office+admin&location=Leeds');
+check('dwp: no location omits param', buildExternalUrl('dwp', 'care assistant', '', '10', 'any'),
+  'https://www.jobs.service.gov.uk/jobs/search?keywords=care+assistant');
 check('cvlib: normalized keywords', buildExternalUrl('cvlib', 'Kitchen Porter, Leeds', 'Leeds', '10', 'any'),
   'https://www.cv-library.co.uk/jobs?q=Kitchen+Porter&location=Leeds&distance=10');
 check('indeed: composed OR query preserved', buildExternalUrl('indeed', '(care assistant) OR "Team Leader"', 'Leeds', '10', 'any').startsWith('https://uk.indeed.com/jobs?q='), true);
@@ -162,6 +165,69 @@ const cvJobs = await fetchCvLibraryJobs('care', 'Leeds', '10');
 check('cvlib fallback: 2 listings', cvJobs.length, 2);
 check('cvlib fallback: title', cvJobs[0]?.title, 'Health Care Assistant');
 check('cvlib fallback: absolute URL', cvJobs[1]?.url, 'https://www.cv-library.co.uk/job/87654321');
+
+// 9. CV-Library slug-URL retry when the query-string search yields nothing.
+const cvSlugCalls = [];
+const cvSlugHtml = `<html><body><div class="results">
+<a class="title" href="/job/11112222">Care Assistant</a>
+<a href="https://www.cv-library.co.uk/job/33334444/home-carer">Home Carer</a>
+</div></body></html>`;
+sandbox.fetchWithFallback = async (url) => {
+  cvSlugCalls.push(url);
+  return cvSlugCalls.length === 1 ? '' : cvSlugHtml;
+};
+const cvSlugJobs = await fetchCvLibraryJobs('care assistant', 'Leeds', '10');
+check('cvlib slug retry: 2 listings after empty query search', cvSlugJobs.length, 2);
+check('cvlib slug retry: second attempt uses slug URL', cvSlugCalls[1], 'https://www.cv-library.co.uk/care-assistant-jobs-in-leeds');
+check('cvlib slug retry: slugged detail URL kept', cvSlugJobs[1]?.url, 'https://www.cv-library.co.uk/job/33334444/home-carer');
+
+// 10. DWP Work Hub card parser (new jobs.service.gov.uk markup).
+const fakeDwpAnchor = {
+  textContent: 'Care Assistant',
+  getAttribute: (n) => (n === 'href' ? '/jobs/6b001aef834a07ae16fbf0c6' : null),
+  closest: () => ({ textContent: 'Care Assistant\nMash Care - Bradford\n\u00a313 to \u00a313 an hour\nAdded on 20 Nov 2026\nSave to favourites' }),
+};
+const dwpCard = sandbox.parseDwpWorkHubCard(fakeDwpAnchor, 'Leeds');
+check('dwp card: title', dwpCard?.title, 'Care Assistant');
+check('dwp card: company split from combo line', dwpCard?.company, 'Mash Care');
+check('dwp card: location split from combo line', dwpCard?.location, 'Bradford');
+check('dwp card: pay extracted', dwpCard?.payText, '\u00a313 to \u00a313 an hour');
+check('dwp card: absolute URL', dwpCard?.url, 'https://www.jobs.service.gov.uk/jobs/6b001aef834a07ae16fbf0c6');
+const dwpReject = sandbox.parseDwpWorkHubCard({ ...fakeDwpAnchor, textContent: 'Read more', getAttribute: (n) => (n === 'href' ? '/jobs/6b001aef834a07ae16fbf0c6' : null) }, 'Leeds');
+check('dwp card: "Read more" anchor rejected', dwpReject, null);
+
+const dwpHtml = `<html><body><ul>
+<li><h2><a href="/jobs/6b001aef834a07ae16fbf0c6">Care Assistant</a></h2></li>
+<li><h2><a href="https://www.jobs.service.gov.uk/jobs/6af1af6319ccb0f6eef0e9de">Health Care Assistant / Support Worker</a></h2></li>
+<li><h2><a href="/jobs/6b001aef834a07ae16fbf0c6">Care Assistant</a></h2></li>
+</ul></body></html>`;
+sandbox.fetchWithFallback = async () => dwpHtml;
+const dwpJobs = await fetchDwpJobs('care assistant', 'Leeds', '10');
+check('dwp fallback: 2 unique listings', dwpJobs.length, 2);
+check('dwp fallback: title', dwpJobs[0]?.title, 'Care Assistant');
+check('dwp fallback: absolute URL', dwpJobs[1]?.url, 'https://www.jobs.service.gov.uk/jobs/6af1af6319ccb0f6eef0e9de');
+
+// 11. DWP Work Hub markdown relay output (r.jina.ai style).
+const dwpMd = [
+  'Title: Jobs in Leeds - Job Search',
+  'URL Source: https://www.jobs.service.gov.uk/jobs/search?keywords=care%20assistant&location=Leeds',
+  'Markdown Content:',
+  '',
+  '## [Care Assistant \u2013 Bradford & Surrounding Areas](https://www.jobs.service.gov.uk/jobs/6b001aef834a07ae16fbf0c6)',
+  'Mash Care - Bradford',
+  '\u00a313 to \u00a313 an hour',
+  'Field-based Permanent Full time',
+  'Looking for a care role where you can build relationships, help people live independently and be part of a supportive team?',
+].join('\n');
+const dwpMdJobs = parseMarkdownJobListings(dwpMd, {
+  source: 'DWP Work Hub', origin: 'https://www.jobs.service.gov.uk',
+  urlRe: /(?:jobs\.service\.gov\.uk)?\/jobs\/[0-9a-f]{12,}/i, fallbackLoc: 'Leeds',
+});
+check('dwp markdown: 1 listing parsed', dwpMdJobs.length, 1);
+check('dwp markdown: title extracted', dwpMdJobs[0]?.title, 'Care Assistant \u2013 Bradford & Surrounding Areas');
+check('dwp markdown: company extracted', dwpMdJobs[0]?.company, 'Mash Care - Bradford');
+check('dwp markdown: pay extracted', dwpMdJobs[0]?.payText, '\u00a313 to \u00a313 an hour');
+check('dwp markdown: type-badges line not used as location', dwpMdJobs[0]?.location, 'Leeds');
 
 console.log(failures === 0 ? '\nAll smoke tests passed.' : `\n${failures} smoke test(s) failed.`);
 process.exit(failures === 0 ? 0 : 1);
