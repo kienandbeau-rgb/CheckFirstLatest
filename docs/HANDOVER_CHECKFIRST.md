@@ -107,7 +107,7 @@ GitHub is used as a straight backup of the most updated project: work is pushed 
 7. Smoke suite grew 82 → 101 checks (role-fit filter, CharityJob 2-attempt chain incl. no-match case, CV-Library filtered + no-match fallback, interleaving, snippet strip/sentence-cut/ellipsis).
 
 ## Maintenance notes (updated)
-- Verify changes with `npm run lint` (tsc) and `npm test` (97-check smoke suite) — CI runs both on every push/PR; no change ships without them.
+- Verify changes with `npm run lint` (tsc) and `npm test` (101-check smoke suite) — CI runs both on every push/PR; no change ships without them.
 - `server.ts` serves the app and provides the allowlisted `/api/proxy` relay; `vite build` produces `dist/` (server serves it in production). `npm start` = tsx server.ts.
 - Shared regex `GENERIC_JOB_META_RE` must be kept in sync across `index.html`, `content.js`, `popup.js`.
 - Findings structure: `{ level: 'red'|'amber'|'green', kind, label, quote }`; `findQuote(advert, regex)` supplies quotes; `getStatusEmoji` maps `kind: 'scam'` → ⛔.
