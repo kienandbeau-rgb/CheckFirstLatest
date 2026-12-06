@@ -133,6 +133,22 @@
       title = cleanJobTitle(pickText('h1'));
       company = cleanCompany(pickText('.job__company a, [class*="job-header"] [class*="company"], [itemprop="hiringOrganization"]'));
       text = pickDescription(['[class*="job__description"]', '.job-description', '#job-description', '[itemprop="description"]']);
+    } else if (host.includes('civilservicejobs.service.gov.uk')) {
+      title = cleanJobTitle(pickText('h1'));
+      company = cleanCompany(pickText('[class*="employer"], [class*="company"], [data-qa="employer-name"]') || pickGovSummaryEmployer());
+      text = pickDescription(['[class*="job-description"]', '[class*="description"]', 'article', 'main']);
+    } else if (host.includes('jobsite.co.uk')) {
+      title = cleanJobTitle(pickText('h1, [data-testid="job-title"]'));
+      company = cleanCompany(pickText('[data-testid="company-name"], [class*="company"] [class*="name"], [itemprop="hiringOrganization"]'));
+      text = pickDescription(['[data-testid="job-description"]', '[class*="job-description"]', 'article', 'main']);
+    } else if (host.includes('charityjob.co.uk')) {
+      title = cleanJobTitle(pickText('h1'));
+      company = cleanCompany(pickText('[class*="organisation"], [class*="company"], [class*="employer"]'));
+      text = pickDescription(['[class*="job-description"]', '[class*="description"]', 'article', 'main']);
+    } else if (host.includes('linkedin.com')) {
+      title = cleanJobTitle(pickText('h1, .job-details-jobs-unified-top-card__job-title, .top-card-layout__title'));
+      company = cleanCompany(pickText('.job-details-jobs-unified-top-card__company-name a, .job-details-jobs-unified-top-card__company-name, .topcard__org-name-link'));
+      text = pickDescription(['.jobs-description__content', '.show-more-less-html__markup', '.description__text', 'article', 'main']);
     } else if (host.includes('totaljobs.com') || host.includes('cwjobs.co.uk')) {
       title = cleanJobTitle(pickText('h1, [data-at="header-job-title"]'));
       company = cleanCompany(pickText('[data-at="header-company-name"], [data-genesis-element="COMPANY_NAME"] a, [itemprop="hiringOrganization"]'));

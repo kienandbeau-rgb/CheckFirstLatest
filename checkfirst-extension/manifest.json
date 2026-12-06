@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CheckFirst — UK Job Ad Checker",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Send any UK job advert to CheckFirst in 1 click to check dealbreakers and draft an honest CV match.",
   "permissions": [
     "storage",
@@ -25,7 +25,11 @@
         "https://www.totaljobs.com/job/*",
         "https://www.cwjobs.co.uk/job/*",
         "https://www.monster.co.uk/job-openings/*",
-        "https://www.jobs.service.gov.uk/jobs/*"
+        "https://www.jobs.service.gov.uk/jobs/*",
+        "https://www.civilservicejobs.service.gov.uk/csr/*",
+        "https://www.jobsite.co.uk/job/*",
+        "https://www.charityjob.co.uk/jobs/*",
+        "https://www.linkedin.com/jobs/view/*"
       ],
       "js": [
         "extractor.js",

@@ -385,7 +385,12 @@
       <button type="button" class="board-btn" id="btnReed" onclick="searchBoard('reed')">Reed</button>
       <button type="button" class="board-btn" id="btnDwp" onclick="searchBoard('dwp')">DWP Work Hub (GOV.UK)</button>
       <button type="button" class="board-btn" id="btnCvlib" onclick="searchBoard('cvlib')">CV-Library</button>
+      <button type="button" class="board-btn" id="btnTotaljobs" onclick="searchBoard('totaljobs')">Totaljobs</button>
+      <button type="button" class="board-btn" id="btnCharityjob" onclick="searchBoard('charityjob')">CharityJob</button>
+      <button type="button" class="board-btn" id="btnCsj" onclick="searchBoard('csj')">Civil Service Jobs</button>
+      <button type="button" class="board-btn" id="btnJobsite" onclick="searchBoard('jobsite')">Jobsite</button>
       <button type="button" class="board-btn" id="btnIndeed" onclick="searchBoard('indeed')">Indeed UK</button>
+      <button type="button" class="board-btn" id="btnLinkedin" onclick="searchBoard('linkedin')">LinkedIn Jobs</button>
     </div>
   </section>
 
@@ -1317,6 +1322,55 @@ function buildExternalUrl(board, kw, loc, rad, hrs) {
     if (nkw) p.set('q', nkw); p.set('location', loc); if (rad) p.set('distance', rad);
     return 'https://www.cv-library.co.uk/jobs?' + p.toString();
   }
+  if (board === 'csj') {
+    const nkw = normalizeSearchKeywords(kw);
+    const p = new URLSearchParams();
+    p.set('searchtype', 'jobs'); p.set('searchmode', 'quick');
+    if (nkw) p.set('keyword', nkw);
+    if (loc) p.set('location', loc);
+    return 'https://www.civilservicejobs.service.gov.uk/csr/jobs.cgi?' + p.toString();
+  }
+  if (board === 'totaljobs') {
+    const nkw = normalizeSearchKeywords(kw);
+    const kwSlug = slugifyForBoard(nkw);
+    const locTrim = String(loc || '').trim();
+    const locIsTextual = !!locTrim && !/\d/.test(locTrim);
+    const locSlug = locIsTextual ? slugifyForBoard(locTrim) : '';
+    if (kwSlug && locSlug) return `https://www.totaljobs.com/jobs/${kwSlug}/in-${locSlug}`;
+    if (kwSlug && !locTrim) return `https://www.totaljobs.com/jobs/${kwSlug}`;
+    const p = new URLSearchParams();
+    if (nkw) p.set('Keywords', nkw);
+    if (locTrim) p.set('Location', locTrim);
+    if (rad) p.set('Radius', rad);
+    return 'https://www.totaljobs.com/jobs?' + p.toString();
+  }
+  if (board === 'jobsite') {
+    const nkw = normalizeSearchKeywords(kw);
+    const kwSlug = slugifyForBoard(nkw);
+    const locTrim = String(loc || '').trim();
+    const locIsTextual = !!locTrim && !/\d/.test(locTrim);
+    const locSlug = locIsTextual ? slugifyForBoard(locTrim) : '';
+    if (kwSlug && locSlug) return `https://www.jobsite.co.uk/jobs/${kwSlug}/${locSlug}`;
+    if (kwSlug && !locTrim) return `https://www.jobsite.co.uk/jobs/${kwSlug}`;
+    const p = new URLSearchParams();
+    if (nkw) p.set('searchkeywords', nkw);
+    if (locTrim) p.set('searchlocation', locTrim);
+    return 'https://www.jobsite.co.uk/jobs?' + p.toString();
+  }
+  if (board === 'charityjob') {
+    const nkw = normalizeSearchKeywords(kw);
+    const p = new URLSearchParams();
+    if (nkw) p.set('Keywords', nkw);
+    if (loc) p.set('Locations', loc);
+    return 'https://www.charityjob.co.uk/jobs?' + p.toString();
+  }
+  if (board === 'linkedin') {
+    const nkw = normalizeSearchKeywords(kw);
+    const p = new URLSearchParams();
+    if (nkw) p.set('keywords', nkw);
+    if (loc) p.set('location', loc);
+    return 'https://www.linkedin.com/jobs/search/?' + p.toString();
+  }
   const ex = [];
   if (autoEx) {
     if (c.noDrive) ex.push('-driver -"driving licence"');
@@ -1332,6 +1386,7 @@ function buildExternalUrl(board, kw, loc, rad, hrs) {
 function isBotBlockHtml(txt) {
   const s = String(txt || '');
   return /cf-browser-verification|challenge-platform|Attention Required!|Just a moment\.\.\.|Checking if the site connection is secure|Verify you are human|Enable JavaScript and cookies to continue|Access denied\s*\|\s*reed\.co\.uk|error code:\s*1015|Access to this page has been denied|Request unsuccessful\.\s*Incapsula|unusual traffic from your computer|<title>\s*(?:Access Denied|403 Forbidden|Just a moment|Sorry, there is a problem with the service)/i.test(s)
+    || /Quick check needed|confirm you're a real person|errors\.edgesuite\.net|don't have permission to access/i.test(s)
     || /Sorry, there is a problem with the service\s*-\s*GOV\.UK/i.test(s);
 }
 
@@ -1723,6 +1778,189 @@ async function fetchDwpJobs(kw, loc, rad, signal = null) {
   return out;
 }
 
+function parseTotaljobsListings(html, loc) {
+  if (isMarkdownRelayText(html)) {
+    return parseMarkdownJobListings(html, { source: 'Totaljobs', origin: 'https://www.totaljobs.com', urlRe: /(?:totaljobs\.com)?\/job\/[a-z0-9-]+\/[a-z0-9-]+-job\d+/i, fallbackLoc: loc, defaultCompany: 'Employer on Totaljobs' });
+  }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const cards = Array.from(doc.querySelectorAll('article[data-qa="job"], li[data-qa="search-result-item"], article, div[data-qa^="result"]'));
+  const out = [];
+  for (let i = 0; i < cards.length && out.length < 20; i++) {
+    const c = cards[i].cloneNode(true);
+    c.querySelectorAll('button, script, style').forEach(el => el.remove());
+    const a = c.querySelector('a[data-qa="search-result-title"], h2 a, h3 a, a[href*="-job"]');
+    const title = (a?.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
+    let href = a?.getAttribute('href') || '';
+    if (href && href.startsWith('/')) href = 'https://www.totaljobs.com' + href;
+    const pick = (sel) => (c.querySelector(sel)?.textContent || '').replace(/\s+/g, ' ').trim();
+    const company = pick('[data-qa="search-result-company"], [class*="company"]') || 'Employer on Totaljobs';
+    const locationText = pick('[data-qa="search-result-location"], [class*="location"]') || loc;
+    const metaItems = Array.from(c.querySelectorAll('li, [class*="salary"], [class*="meta"]')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const payText = pick('[class*="salary"]') || metaItems.find(m => /\u00a3/.test(m) && m.length < 60) || '';
+    const snippet = (pick('p') || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 420);
+    out.push({ id: `totaljobs_${i}_${Date.now()}`, source: 'Totaljobs', title, company, location: locationText, payText, closingDate: '', url: href, description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', snippet].filter(Boolean).join('\n') });
+  }
+  if (!out.length) {
+    const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.totaljobs\.com)?(\/job\/[a-z0-9-]+\/[a-z0-9-]+-job\d+)(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
+    const seenIds = new Set();
+    let am;
+    while ((am = anchorRe.exec(html)) !== null && out.length < 20) {
+      const href = am[1];
+      const jobId = (href.match(/job(\d+)/i) || [])[1] || href;
+      if (seenIds.has(jobId)) continue;
+      seenIds.add(jobId);
+      const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
+      if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
+      out.push({ id: `totaljobs_${jobId}_${Date.now()}`, source: 'Totaljobs', title, company: 'Employer on Totaljobs', location: loc, payText: '', closingDate: '', url: 'https://www.totaljobs.com' + href, description: [title, 'Employer on Totaljobs', `Location: ${loc}`].filter(Boolean).join('\n') });
+    }
+  }
+  return out;
+}
+
+async function fetchTotaljobsJobs(kw, loc, rad, signal = null) {
+  const html = await fetchWithFallback(buildExternalUrl('totaljobs', kw, loc, rad, 'any'), signal);
+  return parseTotaljobsListings(html, loc);
+}
+
+function parseJobsiteListings(html, loc) {
+  if (isMarkdownRelayText(html)) {
+    return parseMarkdownJobListings(html, { source: 'Jobsite', origin: 'https://www.jobsite.co.uk', urlRe: /(?:jobsite\.co\.uk)?\/job\/(?:[a-z0-9-]+\/)?\d+/i, fallbackLoc: loc, defaultCompany: 'Employer on Jobsite' });
+  }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const cards = Array.from(doc.querySelectorAll('article[data-testid="search-result"], li[data-testid="search-result"], article, div.job-card'));
+  const out = [];
+  for (let i = 0; i < cards.length && out.length < 20; i++) {
+    const c = cards[i].cloneNode(true);
+    c.querySelectorAll('button, script, style').forEach(el => el.remove());
+    const a = c.querySelector('a[data-testid="job-title-link"], h2 a, h3 a, a[href*="/job/"]');
+    const title = (a?.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
+    let href = a?.getAttribute('href') || '';
+    if (href && href.startsWith('/')) href = 'https://www.jobsite.co.uk' + href;
+    const pick = (sel) => (c.querySelector(sel)?.textContent || '').replace(/\s+/g, ' ').trim();
+    const company = pick('[data-testid="company-name"], [class*="company"]') || 'Employer on Jobsite';
+    const locationText = pick('[data-testid="location"], [class*="location"]') || loc;
+    const metaItems = Array.from(c.querySelectorAll('li, [class*="salary"], [class*="meta"]')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const payText = pick('[class*="salary"]') || metaItems.find(m => /\u00a3/.test(m) && m.length < 60) || '';
+    const snippet = (pick('p') || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 420);
+    out.push({ id: `jobsite_${i}_${Date.now()}`, source: 'Jobsite', title, company, location: locationText, payText, closingDate: '', url: href, description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', snippet].filter(Boolean).join('\n') });
+  }
+  if (!out.length) {
+    const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.jobsite\.co\.uk)?(\/job\/(?:[a-z0-9-]+\/)?\d+)(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
+    const seenIds = new Set();
+    let am;
+    while ((am = anchorRe.exec(html)) !== null && out.length < 20) {
+      const href = am[1];
+      const jobId = (href.match(/(\d+)/) || [])[1] || href;
+      if (seenIds.has(jobId)) continue;
+      seenIds.add(jobId);
+      const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
+      if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
+      out.push({ id: `jobsite_${jobId}_${Date.now()}`, source: 'Jobsite', title, company: 'Employer on Jobsite', location: loc, payText: '', closingDate: '', url: 'https://www.jobsite.co.uk' + href, description: [title, 'Employer on Jobsite', `Location: ${loc}`].filter(Boolean).join('\n') });
+    }
+  }
+  return out;
+}
+
+async function fetchJobsiteJobs(kw, loc, rad, signal = null) {
+  const html = await fetchWithFallback(buildExternalUrl('jobsite', kw, loc, rad, 'any'), signal);
+  return parseJobsiteListings(html, loc);
+}
+
+function parseCharityJobListings(html, loc) {
+  if (isMarkdownRelayText(html)) {
+    return parseMarkdownJobListings(html, { source: 'CharityJob', origin: 'https://www.charityjob.co.uk', urlRe: /(?:charityjob\.co\.uk)?\/jobs\/[a-z0-9-]+\/[a-z0-9-]+\/\d+/i, fallbackLoc: loc, defaultCompany: 'Employer on CharityJob' });
+  }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const cards = Array.from(doc.querySelectorAll('article, li[data-job-id], div.job-card, div[class*="job-list"] article'));
+  const out = [];
+  for (let i = 0; i < cards.length && out.length < 20; i++) {
+    const c = cards[i].cloneNode(true);
+    c.querySelectorAll('button, script, style').forEach(el => el.remove());
+    const a = c.querySelector('a[href*="/jobs/"]');
+    const title = (a?.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
+    let href = a?.getAttribute('href') || '';
+    if (href && href.startsWith('/')) href = 'https://www.charityjob.co.uk' + href;
+    if (!/\/jobs\/[a-z0-9-]+\/[a-z0-9-]+\/\d+/.test(href)) continue;
+    const pick = (sel) => (c.querySelector(sel)?.textContent || '').replace(/\s+/g, ' ').trim();
+    const company = pick('[class*="organisation"], [class*="company"], [class*="employer"]') || 'Employer on CharityJob';
+    const locationText = pick('[class*="location"]') || loc;
+    const metaItems = Array.from(c.querySelectorAll('li, [class*="salary"], [class*="meta"]')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const payText = pick('[class*="salary"]') || metaItems.find(m => /\u00a3/.test(m) && m.length < 60) || '';
+    const snippet = (pick('p') || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 420);
+    out.push({ id: `charity_${i}_${Date.now()}`, source: 'CharityJob', title, company, location: locationText, payText, closingDate: '', url: href, description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', snippet].filter(Boolean).join('\n') });
+  }
+  if (!out.length) {
+    const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.charityjob\.co\.uk)?(\/jobs\/[a-z0-9-]+\/[a-z0-9-]+\/\d+)(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
+    const seenIds = new Set();
+    let am;
+    while ((am = anchorRe.exec(html)) !== null && out.length < 20) {
+      const href = am[1];
+      const jobId = (href.match(/\/(\d+)/) || [])[1] || href;
+      if (seenIds.has(jobId)) continue;
+      seenIds.add(jobId);
+      const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
+      if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
+      out.push({ id: `charity_${jobId}_${Date.now()}`, source: 'CharityJob', title, company: 'Employer on CharityJob', location: loc, payText: '', closingDate: '', url: 'https://www.charityjob.co.uk' + href, description: [title, 'Employer on CharityJob', `Location: ${loc}`].filter(Boolean).join('\n') });
+    }
+  }
+  return out;
+}
+
+async function fetchCharityJobJobs(kw, loc, rad, signal = null) {
+  const html = await fetchWithFallback(buildExternalUrl('charityjob', kw, loc, rad, 'any'), signal);
+  return parseCharityJobListings(html, loc);
+}
+
+function parseCsjListings(html, loc) {
+  const csjMetaLineRe = /\b(?:full[- ]?time|part[- ]?time|permanent|temporary|contract|apprenticeship|added on|posted|closing date|save job|apply now|read more|salary)\b/i;
+  if (isMarkdownRelayText(html)) {
+    return parseMarkdownJobListings(html, { source: 'Civil Service Jobs', origin: 'https://www.civilservicejobs.service.gov.uk', urlRe: /(?:civilservicejobs\.service\.gov\.uk)?\/csr\/jobs\.cgi\?jcode=\d+/i, fallbackLoc: loc, defaultCompany: 'Employer on Civil Service Jobs' });
+  }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const anchors = Array.from(doc.querySelectorAll('a[href*="jcode="]'));
+  const out = [];
+  const seen = new Set();
+  for (const a of anchors) {
+    if (out.length >= 20) break;
+    const href = (a.getAttribute('href') || '').split('&')[0];
+    if (!/jcode=\d+/.test(href)) continue;
+    const title = (a.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title) || /^(?:read more|show more|view job|apply now|save job)$/i.test(title)) continue;
+    const jobId = (href.match(/jcode=(\d+)/) || [])[1];
+    if (!jobId || seen.has(jobId)) continue;
+    seen.add(jobId);
+    const card = a.closest ? (a.closest('li, article, tr, div') || a) : a;
+    const textLines = ((card?.textContent || a.textContent) || '').split(/\n+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const payText = textLines.find(l => /\u00a3[\d,.]+/.test(l) && l.length < 60 && l !== title) || '';
+    const locationText = textLines.find(l => l !== title && l !== payText && l.length >= 3 && l.length <= 55 && !csjMetaLineRe.test(l)) || loc;
+    const snippet = textLines.filter(l => l !== title && l !== payText && l !== locationText).slice(0, 2).join(' ').slice(0, 420);
+    out.push({ id: `csj_${jobId}_${Date.now()}`, source: 'Civil Service Jobs', title, company: 'Employer on Civil Service Jobs', location: locationText, payText, closingDate: '', url: 'https://www.civilservicejobs.service.gov.uk' + href, description: [title, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', snippet].filter(Boolean).join('\n') });
+  }
+  if (!out.length) {
+    const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.civilservicejobs\.service\.gov\.uk)?(\/csr\/jobs\.cgi\?jcode=\d+)(?:&[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
+    const seenIds = new Set();
+    let am;
+    while ((am = anchorRe.exec(html)) !== null && out.length < 20) {
+      const href = am[1];
+      const jobId = (href.match(/jcode=(\d+)/) || [])[1] || href;
+      if (seenIds.has(jobId)) continue;
+      seenIds.add(jobId);
+      const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
+      if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
+      out.push({ id: `csj_${jobId}_${Date.now()}`, source: 'Civil Service Jobs', title, company: 'Employer on Civil Service Jobs', location: loc, payText: '', closingDate: '', url: 'https://www.civilservicejobs.service.gov.uk' + href, description: [title, 'Employer on Civil Service Jobs', `Location: ${loc}`].filter(Boolean).join('\n') });
+    }
+  }
+  return out;
+}
+
+async function fetchCsjJobs(kw, loc, rad, signal = null) {
+  const html = await fetchWithFallback(buildExternalUrl('csj', kw, loc, rad, 'any'), signal);
+  return parseCsjListings(html, loc);
+}
+
 async function evaluateListingForCard(item, homeGeo, searchUpgradeCtx = null) {
   const cv = document.getElementById('cvText').value.trim();
   const extra = document.getElementById('extraInfo').value.trim();
@@ -1839,15 +2077,25 @@ async function searchBoard(board, overrideSearch = null) {
     return;
   }
 
+  if (board === 'linkedin') {
+    const baseQuery = normalizeSearchKeywords(kw) || detectedRoles.slice(0, 2).join(' OR ');
+    const extLinkedinUrl = buildExternalUrl('linkedin', baseQuery, loc, rad, hrs);
+    const upNote = upgradePlan.steps.length ? `<div class="muted mt-6">Includes immediate next-step search terms: <strong>${esc(upgradePlan.steps.map(s => s.title).join(', '))}</strong> (Common UK progression for similar roles &mdash; a guide, not a promise).</div>` : '';
+    statusEl.innerHTML = `<div class="finding amber"><span class="emoji-bright">&#9888;&#65039;</span><div class="finding-body"><strong>LinkedIn Jobs requires a sign-in and blocks automated in-app scraping.</strong><span class="quote">Open your pre-filtered LinkedIn search${mode === 'any' && detectedRoles.length ? ` (matched from your CV: ${esc(detectedRoles.slice(0, 2).join(', '))})` : ''}, then click the CheckFirst browser extension on any advert to pull it straight back here:</span>${upNote}<div class="mt-8"><a class="btn-link" href="${esc(extLinkedinUrl)}" target="_blank" rel="noopener">Open pre-filtered LinkedIn Jobs search &rarr;</a></div></div></div>`;
+    if (controlsEl) controlsEl.style.display = LIVE_JOBS.length ? 'flex' : 'none';
+    if (!LIVE_JOBS.length) listEl.innerHTML = '';
+    return;
+  }
+
   cancelActiveSearch(true);
   const mySearchId = ++SEARCH_REQ_ID;
   const searchCtrl = new AbortController();
   ACTIVE_SEARCH_CONTROLLER = searchCtrl;
 
-  const btns = ['btnAll', 'btnNhs', 'btnReed', 'btnDwp', 'btnIndeed', 'btnCvlib', 'btnSaveSearch'].map(id => document.getElementById(id));
+  const btns = ['btnAll', 'btnNhs', 'btnReed', 'btnDwp', 'btnIndeed', 'btnCvlib', 'btnTotaljobs', 'btnCharityjob', 'btnCsj', 'btnJobsite', 'btnLinkedin', 'btnSaveSearch'].map(id => document.getElementById(id));
   btns.forEach(b => { if (b) b.disabled = true; });
   const expansionSteps = (upgradePlan.steps || []).slice(0, 2);
-  const sourcesToRun = board === 'all' ? ['nhs', 'reed', 'dwp', 'cvlib'] : [board];
+  const sourcesToRun = board === 'all' ? ['nhs', 'reed', 'dwp', 'cvlib', 'totaljobs', 'charityjob', 'csj', 'jobsite'] : [board];
   const boardProgress = Object.fromEntries(sourcesToRun.map(s => [s, `<span class="mini-badge neutral">${s.toUpperCase()}: searching...</span>`]));
   const drawProgress = () => {
     if (mySearchId !== SEARCH_REQ_ID) return;
@@ -1864,6 +2112,10 @@ async function searchBoard(board, overrideSearch = null) {
     if (src === 'reed') return fetchReedJobs(q, loc, rad, hrs, searchCtrl.signal);
     if (src === 'dwp') return fetchDwpJobs(q, loc, rad, searchCtrl.signal);
     if (src === 'cvlib') return fetchCvLibraryJobs(q, loc, rad, searchCtrl.signal);
+    if (src === 'totaljobs') return fetchTotaljobsJobs(q, loc, rad, searchCtrl.signal);
+    if (src === 'charityjob') return fetchCharityJobJobs(q, loc, rad, searchCtrl.signal);
+    if (src === 'csj') return fetchCsjJobs(q, loc, rad, searchCtrl.signal);
+    if (src === 'jobsite') return fetchJobsiteJobs(q, loc, rad, searchCtrl.signal);
     return Promise.resolve([]);
   };
 

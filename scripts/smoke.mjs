@@ -74,6 +74,10 @@ const {
   fetchReedJobs,
   fetchCvLibraryJobs,
   fetchDwpJobs,
+  fetchTotaljobsJobs,
+  fetchJobsiteJobs,
+  fetchCharityJobJobs,
+  fetchCsjJobs,
 } = sandbox;
 
 // 3. normalizeSearchKeywords: raw/weird role strings -> core 1-3 word keywords.
@@ -228,6 +232,94 @@ check('dwp markdown: title extracted', dwpMdJobs[0]?.title, 'Care Assistant \u20
 check('dwp markdown: company extracted', dwpMdJobs[0]?.company, 'Mash Care - Bradford');
 check('dwp markdown: pay extracted', dwpMdJobs[0]?.payText, '\u00a313 to \u00a313 an hour');
 check('dwp markdown: type-badges line not used as location', dwpMdJobs[0]?.location, 'Leeds');
+
+// 12. New boards: URL builders.
+check('csj: quick search URL', buildExternalUrl('csj', 'Senior Care Assistant (Nights)', 'Leeds', '10', 'any'),
+  'https://www.civilservicejobs.service.gov.uk/csr/jobs.cgi?searchtype=jobs&searchmode=quick&keyword=Care+Assistant&location=Leeds');
+check('csj: no location omits param', buildExternalUrl('csj', 'care assistant', '', '10', 'any'),
+  'https://www.civilservicejobs.service.gov.uk/csr/jobs.cgi?searchtype=jobs&searchmode=quick&keyword=care+assistant');
+check('totaljobs: slug with textual town', buildExternalUrl('totaljobs', 'Senior Care Assistant (Nights)', 'Leeds', '10', 'any'),
+  'https://www.totaljobs.com/jobs/care-assistant/in-leeds');
+check('totaljobs: postcode location falls back to query string', buildExternalUrl('totaljobs', 'care assistant', 'LS6 2BG', '10', 'any'),
+  'https://www.totaljobs.com/jobs?Keywords=care+assistant&Location=LS6+2BG&Radius=10');
+check('totaljobs: no location', buildExternalUrl('totaljobs', 'Kitchen Porter', '', '10', 'any'),
+  'https://www.totaljobs.com/jobs/kitchen-porter');
+check('jobsite: slug with textual town', buildExternalUrl('jobsite', 'office admin / receptionist', 'Leeds', '10', 'any'),
+  'https://www.jobsite.co.uk/jobs/office-admin/leeds');
+check('jobsite: no location', buildExternalUrl('jobsite', 'care assistant', '', '10', 'any'),
+  'https://www.jobsite.co.uk/jobs/care-assistant');
+check('charityjob: normalized keywords', buildExternalUrl('charityjob', 'Kitchen Porter, Leeds', 'Leeds', '10', 'any'),
+  'https://www.charityjob.co.uk/jobs?Keywords=Kitchen+Porter&Locations=Leeds');
+check('linkedin: pre-filtered search link', buildExternalUrl('linkedin', 'Senior Care Assistant (Nights)', 'Leeds', '10', 'any'),
+  'https://www.linkedin.com/jobs/search/?keywords=Care+Assistant&location=Leeds');
+
+// 13. New boards: bot-wall / denial detection.
+check('bot: civil service jobs "Quick check needed" wall', isBotBlockHtml('<html><title>Quick Check Needed</title><body>We just need to confirm you are a real person.</body></html>'), true);
+check('bot: akamai edgesuite denial detected', isBotBlockHtml('You don\'t have permission to access this server. https://errors.edgesuite.net/18.x'), true);
+
+// 14. New boards: generic raw-HTML anchor fallbacks.
+const totaljobsHtml = `<html><body><div class="results">
+<a class="new-class" href="/job/care-assistant/routes-healthcare-north-job108401292">Care Assistant</a>
+<a href="https://www.totaljobs.com/job/care-assistant-days/care-uk-job108340336">Care Assistant days</a>
+<a href="/job/care-assistant/routes-healthcare-north-job108401292">Care Assistant</a>
+</div></body></html>`;
+sandbox.fetchWithFallback = async () => totaljobsHtml;
+const totaljobsJobs = await fetchTotaljobsJobs('care assistant', 'Leeds', '10');
+check('totaljobs fallback: 2 unique listings', totaljobsJobs.length, 2);
+check('totaljobs fallback: title', totaljobsJobs[0]?.title, 'Care Assistant');
+check('totaljobs fallback: absolute URL', totaljobsJobs[1]?.url, 'https://www.totaljobs.com/job/care-assistant-days/care-uk-job108340336');
+
+const jobsiteHtml = `<html><body><div class="results">
+<a class="title" href="/job/979902716">Support Worker</a>
+<a href="https://www.jobsite.co.uk/job/care-assistant/12345678">Care Assistant</a>
+<a href="/job/979902716">Support Worker</a>
+</div></body></html>`;
+sandbox.fetchWithFallback = async () => jobsiteHtml;
+const jobsiteJobs = await fetchJobsiteJobs('care', 'Leeds', '10');
+check('jobsite fallback: 2 unique listings', jobsiteJobs.length, 2);
+check('jobsite fallback: title', jobsiteJobs[0]?.title, 'Support Worker');
+check('jobsite fallback: absolute URL', jobsiteJobs[1]?.url, 'https://www.jobsite.co.uk/job/care-assistant/12345678');
+
+const charityHtml = `<html><body><div class="results">
+<a class="title" href="/jobs/muslim-aid/community-fundraising-volunteers-senior-officer-/1092927">Community Fundraising Volunteers Senior Officer</a>
+<a href="https://www.charityjob.co.uk/jobs/oxfam/Trusts-Fundraiser-Manager/1093000">Trusts Fundraiser Manager</a>
+</div></body></html>`;
+sandbox.fetchWithFallback = async () => charityHtml;
+const charityJobs = await fetchCharityJobJobs('fundraising', 'London', '10');
+check('charityjob fallback: 2 listings', charityJobs.length, 2);
+check('charityjob fallback: title', charityJobs[0]?.title, 'Community Fundraising Volunteers Senior Officer');
+check('charityjob fallback: absolute URL', charityJobs[1]?.url, 'https://www.charityjob.co.uk/jobs/oxfam/Trusts-Fundraiser-Manager/1093000');
+
+const csjHtml = `<html><body><div class="results">
+<a class="new-class" href="/csr/jobs.cgi?jcode=1678123">Caseworker</a>
+<a href="https://www.civilservicejobs.service.gov.uk/csr/jobs.cgi?jcode=1679999&foo=1">Administrative Officer</a>
+<a href="/csr/jobs.cgi?jcode=1678123">Caseworker</a>
+</div></body></html>`;
+sandbox.fetchWithFallback = async () => csjHtml;
+const csjJobs = await fetchCsjJobs('caseworker', 'Leeds', '10');
+check('csj fallback: 2 unique listings', csjJobs.length, 2);
+check('csj fallback: title', csjJobs[0]?.title, 'Caseworker');
+check('csj fallback: absolute URL', csjJobs[1]?.url, 'https://www.civilservicejobs.service.gov.uk/csr/jobs.cgi?jcode=1679999');
+
+// 15. New boards: markdown relay output.
+const totaljobsMd = [
+  'Title: Care Assistant Jobs in Leeds - Totaljobs',
+  'URL Source: https://www.totaljobs.com/jobs/care-assistant/in-leeds',
+  'Markdown Content:',
+  '',
+  '## [Care Assistant](https://www.totaljobs.com/job/care-assistant/routes-healthcare-north-job108401292)',
+  'Routes Healthcare (North)',
+  'Carlinghow, Batley (WF17)',
+  '\u00a314.24 - 14.24 per hour + 30p per mile mileage',
+].join('\n');
+const totaljobsMdJobs = parseMarkdownJobListings(totaljobsMd, {
+  source: 'Totaljobs', origin: 'https://www.totaljobs.com',
+  urlRe: /(?:totaljobs\.com)?\/job\/[a-z0-9-]+\/[a-z0-9-]+-job\d+/i, fallbackLoc: 'Leeds',
+});
+check('totaljobs markdown: 1 listing parsed', totaljobsMdJobs.length, 1);
+check('totaljobs markdown: title extracted', totaljobsMdJobs[0]?.title, 'Care Assistant');
+check('totaljobs markdown: company extracted', totaljobsMdJobs[0]?.company, 'Routes Healthcare (North)');
+check('totaljobs markdown: pay extracted', /\u00a314\.24/.test(totaljobsMdJobs[0]?.payText || ''), true);
 
 console.log(failures === 0 ? '\nAll smoke tests passed.' : `\n${failures} smoke test(s) failed.`);
 process.exit(failures === 0 ? 0 : 1);
