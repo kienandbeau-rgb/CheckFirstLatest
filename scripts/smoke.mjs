@@ -78,6 +78,9 @@ const {
   fetchJobsiteJobs,
   fetchCharityJobJobs,
   fetchCsjJobs,
+  filterListingsByRoleFit,
+  interleaveBySource,
+  buildCardSnippet,
 } = sandbox;
 
 // 3. normalizeSearchKeywords: raw/weird role strings -> core 1-3 word keywords.
@@ -320,6 +323,66 @@ check('totaljobs markdown: 1 listing parsed', totaljobsMdJobs.length, 1);
 check('totaljobs markdown: title extracted', totaljobsMdJobs[0]?.title, 'Care Assistant');
 check('totaljobs markdown: company extracted', totaljobsMdJobs[0]?.company, 'Routes Healthcare (North)');
 check('totaljobs markdown: pay extracted', /\u00a314\.24/.test(totaljobsMdJobs[0]?.payText || ''), true);
+
+// 16. Location-only fallback relevance filter.
+const mixedCharityListings = [
+  { title: 'Corporate Partnerships Manager', description: 'Leeds (Hybrid) partnerships fundraising role' },
+  { title: 'Care Assistant', description: 'Care home support in Leeds' },
+  { title: 'Finance Lead', description: 'Charity finance and accounting' },
+  { title: 'Support Worker - care team', description: 'Helping service users with daily living' },
+  { title: 'Marketing Officer', description: 'Social media and campaigns' },
+];
+const fitHits = filterListingsByRoleFit(mixedCharityListings, 'care assistant');
+check('role-fit: 2 title hits kept', fitHits.length, 2);
+check('role-fit: top hit first', fitHits[0]?.title, 'Care Assistant');
+check('role-fit: no keyword hits -> empty', filterListingsByRoleFit(mixedCharityListings, 'quantum physicist').length, 0);
+check('role-fit: empty keywords -> empty', filterListingsByRoleFit(mixedCharityListings, '').length, 0);
+
+// 17. CharityJob location-only fallback chain (role search empty -> Locations search -> filtered).
+const charityFallbackCalls = [];
+sandbox.fetchWithFallback = async (url) => {
+  charityFallbackCalls.push(url);
+  return charityFallbackCalls.length === 1 ? '<html><body>No jobs matched your criteria</body></html>' : `<html><body><div class="results">
+<a class="title" href="/jobs/muslim-aid/care-assistant/1092927">Care Assistant</a>
+<a href="https://www.charityjob.co.uk/jobs/oxfam/Trusts-Fundraiser-Manager/1093000">Trusts Fundraiser Manager</a>
+<a href="/jobs/getaway-girls/Support-Worker-care/1092835">Support Worker - care team</a>
+</div></body></html>`;
+};
+const charityFallbackJobs = await fetchCharityJobJobs('care assistant', 'Leeds', '10');
+check('charity fallback: second attempt uses Locations-only URL', charityFallbackCalls[1], 'https://www.charityjob.co.uk/jobs?Locations=Leeds');
+check('charity fallback: role-relevant listings only', charityFallbackJobs.map(j => j.title).join('|'), 'Care Assistant|Support Worker - care team');
+
+// 18. CV-Library location-only third attempt is role-filtered too.
+const cvLocationCalls = [];
+sandbox.fetchWithFallback = async (url) => {
+  cvLocationCalls.push(url);
+  return cvLocationCalls.length < 3 ? '' : `<html><body><div class="results">
+<a class="title" href="/job/11112222">Kitchen Porter</a>
+<a href="https://www.cv-library.co.uk/job/33334444/sous-chef">Sous Chef</a>
+</div></body></html>`;
+};
+const cvLocationJobs = await fetchCvLibraryJobs('kitchen porter', 'Leeds', '10');
+check('cvlib location fallback: 1 relevant listing', cvLocationJobs.length, 1);
+check('cvlib location fallback: kept title', cvLocationJobs[0]?.title, 'Kitchen Porter');
+
+// 19. Source interleaving preserves per-source order.
+const mixed = [
+  { source: 'Reed', title: 'R1' },
+  { source: 'Reed', title: 'R2' },
+  { source: 'NHS Jobs', title: 'N1' },
+  { source: 'NHS Jobs', title: 'N2' },
+  { source: 'Totaljobs', title: 'T1' },
+];
+const interleaved = interleaveBySource(mixed);
+check('interleave: sources alternate', interleaved.map(j => j.title).join(','), 'R1,N1,T1,R2,N2');
+check('interleave: keeps all items', interleaved.length, 5);
+
+// 20. Card snippet builder: meta stripping + sentence-safe truncation.
+check('snippet: strips title/company/location head', buildCardSnippet('Care Assistant\nHelping Hands\nLocation: Leeds\n\u00a311.50 an hour\nYou will support residents with personal care.', 'Care Assistant', 'Helping Hands').startsWith('You will support residents'), true);
+check('snippet: cuts at sentence boundary', buildCardSnippet('x'.repeat(120) + '. The role involves caring for residents in their own homes with dignity and respect always.', 'J', 'C'), `${'x'.repeat(120)}.`);
+check('snippet: word boundary + ellipsis when no sentence', /\u2026$/.test(buildCardSnippet('a '.repeat(120), 'J', 'C')), true);
+check('snippet: short description untouched', buildCardSnippet('Great care team role.', 'J', 'C'), 'Great care team role.');
+check('snippet: empty description', buildCardSnippet('', 'J', 'C'), '');
 
 console.log(failures === 0 ? '\nAll smoke tests passed.' : `\n${failures} smoke test(s) failed.`);
 process.exit(failures === 0 ? 0 : 1);

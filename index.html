@@ -57,7 +57,7 @@
   .readout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; margin: 0 0 12px 0; }
   @media (max-width: 900px) { .readout-grid { grid-template-columns: 1fr; } }
   .readout-grid .advert-readout { margin: 0; }
-  .job-card-snippet { font-size: 0.83em; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+  .job-card-snippet { font-size: 0.83em; color: var(--muted); margin-top: 2px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   h2 { margin: 0 0 10px; font-size: 1.08em; font-weight: 750; letter-spacing: -0.01em; color: var(--navy); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .h-title { display: inline-flex; align-items: center; gap: 9px; }
   h3 { margin: 0 0 8px; font-size: 0.98em; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 7px; }
@@ -135,7 +135,11 @@
   .tracker-filter-select { padding: 4px 9px !important; font-size: 0.85em; }
   .theme-export-select { padding: 4px 8px !important; font-size: 0.92em; }
   .live-results-wrap { display: flex; flex-direction: column; gap: 12px; }
-  .live-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 12px; }
+  .live-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 12px; position: relative; }
+  .live-list.scroll-3rows { padding-right: 6px; scrollbar-width: thin; scrollbar-color: #9db4c9 transparent; }
+  .live-list.scroll-3rows::-webkit-scrollbar { width: 8px; }
+  .live-list.scroll-3rows::-webkit-scrollbar-thumb { background: #9db4c9; border-radius: 999px; }
+  .live-list.scroll-3rows::-webkit-scrollbar-track { background: transparent; }
   .live-list[data-count="1"] { grid-template-columns: 1fr; }
   .live-list[data-count="2"] { grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); }
   .upgrade-section-box { border: 1.5px solid var(--teal); border-radius: 12px; background: var(--upgrade-bg); padding: 14px; }
@@ -1704,11 +1708,11 @@ async function fetchCvLibraryJobs(kw, loc, rad, signal = null) {
     if (locTrim) attempts.push('https://www.cv-library.co.uk/jobs?' + new URLSearchParams({ location: locTrim }).toString());
   }
   let lastErr = null;
-  for (const url of attempts) {
+  for (let i = 0; i < attempts.length; i++) {
     try {
-      const html = await fetchWithFallback(url, signal);
+      const html = await fetchWithFallback(attempts[i], signal);
       const out = parseCvLibraryListings(html, loc);
-      if (out.length) return out;
+      if (out.length) return i >= 2 ? filterListingsByRoleFit(out, kw) : out;
     } catch (err) {
       if (err?.message === 'Cancelled') throw err;
       lastErr = err;
@@ -1909,9 +1913,75 @@ function parseCharityJobListings(html, loc) {
   return out;
 }
 
+function filterListingsByRoleFit(listings, kw, limit = 12) {
+  const nkw = normalizeSearchKeywords(kw || '');
+  const tokens = (nkw || '').toLowerCase().split(/[^a-z0-9']+/).filter(t => t.length > 2);
+  if (!Array.isArray(listings) || !listings.length || !tokens.length) return [];
+  const scored = listings.map(it => {
+    const title = String(it.title || '').toLowerCase();
+    const desc = String(it.description || '').toLowerCase();
+    let s = 0;
+    for (const t of tokens) { if (title.includes(t)) s += 3; if (desc.includes(t)) s += 1; }
+    return { it, s };
+  });
+  const titleHits = scored.filter(x => x.s >= 3);
+  const chosen = titleHits.length ? titleHits : scored.filter(x => x.s >= 2);
+  return chosen.sort((a, b) => b.s - a.s).slice(0, limit).map(x => x.it);
+}
+
+function interleaveBySource(items) {
+  const queues = new Map();
+  for (const it of (items || [])) {
+    const k = String(it.source || 'Other');
+    if (!queues.has(k)) queues.set(k, []);
+    queues.get(k).push(it);
+  }
+  const out = [];
+  let added = true;
+  while (added) {
+    added = false;
+    for (const q of queues.values()) { if (q.length) { out.push(q.shift()); added = true; } }
+  }
+  return out;
+}
+
+function buildCardSnippet(description, title, company) {
+  let sn = String(description || '').replace(/\s+/g, ' ').trim();
+  if (!sn) return '';
+  const tl = String(title || '').trim().toLowerCase(), cl = String(company || '').trim().toLowerCase();
+  if (tl && sn.toLowerCase().startsWith(tl)) sn = sn.slice(tl.length).replace(/^[\s\u00b7\-|,]+/, '');
+  if (cl && sn.toLowerCase().startsWith(cl)) sn = sn.slice(cl.length).replace(/^[\s\u00b7\-|,]+/, '');
+  const metaHeadRe = /^(?:location|salary|pay)\s*:\s*[^\u00a3|]{0,40}[\u00a3][\d,.]*(?:\s*(?:to|-|\u2013)\s*[\u00a3]?[\d,.]+)?\s*(?:per\s+(?:hour|annum|year|day|week)|an\s+hour|a\s+year)?[^A-Za-z0-9]{0,3}\s*|^[\u00a3][\d,.]*(?:\s*(?:to|-|\u2013)\s*[\u00a3]?[\d,.]+)?\s*(?:per\s+(?:hour|annum|year|day|week)|an\s+hour|a\s+year)?[^A-Za-z0-9]{0,3}\s*|(?:full|part)[- ]?time(?:\s*,?\s*(?:permanent|temporary|contract|bank|apprenticeship))*\s*[|\u00b7,\-]?\s*|^posted\s+[^|\u00b7]{0,25}?\s*ago\s*[|\u00b7,\-]?\s*|^added\s+on\s+[^|\u00b7]{0,30}\s*[|\u00b7,\-]?\s*|^closing\s+in\s+\d+\s+days?\s*[|\u00b7,\-]?\s*|^(?:top\s+job|featured|apply\s+now|save\s+(?:this\s+)?job)\s*[|\u00b7,\-]?\s*/gi;
+  let prev;
+  do { prev = sn; sn = sn.replace(metaHeadRe, '').trim(); } while (sn && sn !== prev && sn.length < 400);
+  if (!sn) return '';
+  if (sn.length <= 150) return sn;
+  const windowText = sn.slice(0, 165);
+  const sentenceEnd = (() => {
+    const m = windowText.slice(40).search(/[.!?](?=\s[A-Z"'])/);
+    return m === -1 ? -1 : m + 40 + 1;
+  })();
+  if (sentenceEnd >= 60 && sentenceEnd <= 160) return sn.slice(0, sentenceEnd).trim();
+  return sn.slice(0, sn.lastIndexOf(' ', 150)).trim() + '\u2026';
+}
+
 async function fetchCharityJobJobs(kw, loc, rad, signal = null) {
-  const html = await fetchWithFallback(buildExternalUrl('charityjob', kw, loc, rad, 'any'), signal);
-  return parseCharityJobListings(html, loc);
+  const attempts = [buildExternalUrl('charityjob', kw, loc, rad, 'any')];
+  const locTrim = String(loc || '').trim();
+  if (locTrim) attempts.push('https://www.charityjob.co.uk/jobs?' + new URLSearchParams({ Locations: locTrim }).toString());
+  let lastErr = null;
+  for (let i = 0; i < attempts.length; i++) {
+    try {
+      const html = await fetchWithFallback(attempts[i], signal);
+      const out = parseCharityJobListings(html, loc);
+      if (out.length) return i === 0 ? out : filterListingsByRoleFit(out, kw);
+    } catch (err) {
+      if (err?.message === 'Cancelled') throw err;
+      lastErr = err;
+    }
+  }
+  if (lastErr) throw lastErr;
+  return [];
 }
 
 function parseCsjListings(html, loc) {
@@ -2023,16 +2093,7 @@ function renderJobCardHtml(j, isSelected, origin) {
   const cvBadge = origin === 'uploaded' && j.cvUsed ? `<span class="mini-badge neutral">📄 ${esc(String(j.cvUsed).slice(0, 28))}</span>` : '';
   const newBadge = j.isNew ? `<span class="mini-badge green">🆕 New</span>` : '';
   const closeBadge = j.closingDate ? `<span class="mini-badge amber">⏳ Closes ${esc(String(j.closingDate).replace(/\s+/g, ' ').trim().slice(0, 20))}</span>` : '';
-  const snippet = (() => {
-    let sn = String(j.description || '').replace(/\s+/g, ' ').trim();
-    if (!sn) return '';
-    const tl = String(j.title || '').trim().toLowerCase(), cl = String(j.company || '').trim().toLowerCase();
-    if (tl && sn.toLowerCase().startsWith(tl)) sn = sn.slice(tl.length).replace(/^[\s\u00b7\-|,]+/, '');
-    if (cl && sn.toLowerCase().startsWith(cl)) sn = sn.slice(cl.length).replace(/^[\s\u00b7\-|,]+/, '');
-    sn = sn.replace(/^Location:\s*/i, '').trim();
-    if (!sn) return '';
-    return sn.length > 150 ? sn.slice(0, sn.lastIndexOf(' ', 150)).trim() + '…' : sn;
-  })();
+  const snippet = buildCardSnippet(j.description, j.title, j.company);
   const snippetHtml = snippet ? `<div class="job-card-snippet">${esc(snippet)}</div>` : '';
   const statusSel = origin === 'uploaded' ? `<select class="app-status" title="Track this application" onclick="event.stopPropagation()" onchange="setJobStatus('${esc(j.id)}', this.value, event)"><option value=""${!j.appStatus ? ' selected' : ''}>Track: New</option><option value="applied"${j.appStatus === 'applied' ? ' selected' : ''}>Applied</option><option value="interview"${j.appStatus === 'interview' ? ' selected' : ''}>Interview</option><option value="offer"${j.appStatus === 'offer' ? ' selected' : ''}>Offer</option><option value="rejected"${j.appStatus === 'rejected' ? ' selected' : ''}>Rejected</option></select>` : '';
   const clickFn = origin === 'uploaded' ? `selectUploadedJob('${esc(j.id)}')` : `selectLiveJob('${esc(j.id)}')`;
@@ -2077,11 +2138,16 @@ async function searchBoard(board, overrideSearch = null) {
     return;
   }
 
-  if (board === 'linkedin') {
+  if (board === 'linkedin' || board === 'csj' || board === 'jobsite') {
     const baseQuery = normalizeSearchKeywords(kw) || detectedRoles.slice(0, 2).join(' OR ');
-    const extLinkedinUrl = buildExternalUrl('linkedin', baseQuery, loc, rad, hrs);
+    const extBoardUrl = buildExternalUrl(board, baseQuery, loc, rad, hrs);
+    const boardCopy = {
+      linkedin: { title: 'LinkedIn Jobs requires a sign-in and blocks automated in-app scraping.', link: 'Open pre-filtered LinkedIn Jobs search &rarr;' },
+      csj: { title: 'Civil Service Jobs shows a &quot;Quick check needed&quot; security wall to every automated tool and proxy, so in-app search cannot fetch its listings.', link: 'Open pre-filtered Civil Service Jobs search &rarr;' },
+      jobsite: { title: 'Jobsite\u2019s firewall blocks automated in-app fetching.', link: 'Open pre-filtered Jobsite search &rarr;' },
+    }[board];
     const upNote = upgradePlan.steps.length ? `<div class="muted mt-6">Includes immediate next-step search terms: <strong>${esc(upgradePlan.steps.map(s => s.title).join(', '))}</strong> (Common UK progression for similar roles &mdash; a guide, not a promise).</div>` : '';
-    statusEl.innerHTML = `<div class="finding amber"><span class="emoji-bright">&#9888;&#65039;</span><div class="finding-body"><strong>LinkedIn Jobs requires a sign-in and blocks automated in-app scraping.</strong><span class="quote">Open your pre-filtered LinkedIn search${mode === 'any' && detectedRoles.length ? ` (matched from your CV: ${esc(detectedRoles.slice(0, 2).join(', '))})` : ''}, then click the CheckFirst browser extension on any advert to pull it straight back here:</span>${upNote}<div class="mt-8"><a class="btn-link" href="${esc(extLinkedinUrl)}" target="_blank" rel="noopener">Open pre-filtered LinkedIn Jobs search &rarr;</a></div></div></div>`;
+    statusEl.innerHTML = `<div class="finding amber"><span class="emoji-bright">&#9888;&#65039;</span><div class="finding-body"><strong>${boardCopy.title}</strong><span class="quote">Open your pre-filtered search${mode === 'any' && detectedRoles.length ? ` (matched from your CV: ${esc(detectedRoles.slice(0, 2).join(', '))})` : ''}, then click the CheckFirst browser extension on any advert to pull it straight back here:</span>${upNote}<div class="mt-8"><a class="btn-link" href="${esc(extBoardUrl)}" target="_blank" rel="noopener">${boardCopy.link}</a></div></div></div>`;
     if (controlsEl) controlsEl.style.display = LIVE_JOBS.length ? 'flex' : 'none';
     if (!LIVE_JOBS.length) listEl.innerHTML = '';
     return;
@@ -2095,7 +2161,7 @@ async function searchBoard(board, overrideSearch = null) {
   const btns = ['btnAll', 'btnNhs', 'btnReed', 'btnDwp', 'btnIndeed', 'btnCvlib', 'btnTotaljobs', 'btnCharityjob', 'btnCsj', 'btnJobsite', 'btnLinkedin', 'btnSaveSearch'].map(id => document.getElementById(id));
   btns.forEach(b => { if (b) b.disabled = true; });
   const expansionSteps = (upgradePlan.steps || []).slice(0, 2);
-  const sourcesToRun = board === 'all' ? ['nhs', 'reed', 'dwp', 'cvlib', 'totaljobs', 'charityjob', 'csj', 'jobsite'] : [board];
+  const sourcesToRun = board === 'all' ? ['nhs', 'reed', 'dwp', 'cvlib', 'totaljobs', 'charityjob'] : [board];
   const boardProgress = Object.fromEntries(sourcesToRun.map(s => [s, `<span class="mini-badge neutral">${s.toUpperCase()}: searching...</span>`]));
   const drawProgress = () => {
     if (mySearchId !== SEARCH_REQ_ID) return;
@@ -2243,14 +2309,33 @@ function renderLiveResults() {
 
   let html = '';
   if (stdItems.length) {
-    html += `<div class="live-list" data-count="${Math.min(stdItems.length, 3)}">${stdItems.map(renderCard).join('')}</div>`;
+    html += `<div class="live-list scroll-3rows" data-count="${Math.min(stdItems.length, 3)}">${interleaveBySource(stdItems).map(renderCard).join('')}</div>`;
   }
   if (upItems.length) {
-    html += `<div class="upgrade-section-box"><div class="upgrade-section-head"><span class="upgrade-section-title">⬆ Achievable Career Upgrades (${upItems.length})</span><span class="upgrade-section-sub">Next step up based on common UK progression — a guide, not a promise</span></div><div class="live-list" data-count="${Math.min(upItems.length, 3)}">${upItems.map(renderCard).join('')}</div></div>`;
+    html += `<div class="upgrade-section-box"><div class="upgrade-section-head"><span class="upgrade-section-title">⬆ Achievable Career Upgrades (${upItems.length})</span><span class="upgrade-section-sub">Next step up based on common UK progression — a guide, not a promise</span></div><div class="live-list scroll-3rows" data-count="${Math.min(upItems.length, 3)}">${interleaveBySource(upItems).map(renderCard).join('')}</div></div>`;
   } else if (LIVE_JOBS.length && !upgradesOnly && searchedSteps.length) {
     html += `<div class="upgrade-empty-note"><strong>No Career Upgrade vacancies matched right now</strong> — also searched for <em>${esc(searchedSteps.join(', '))}</em>, but no open listings returned for those step-up titles on these boards yet.</div>`;
   }
   listEl.innerHTML = html;
+  applyThreeRowScroll(listEl);
+}
+
+function applyThreeRowScroll(scope) {
+  (scope || document).querySelectorAll('.live-list.scroll-3rows').forEach(listEl => {
+    listEl.style.maxHeight = '';
+    listEl.style.overflowY = '';
+    const cards = listEl.querySelectorAll(':scope > .job-card');
+    if (cards.length < 4) return;
+    const tops = new Set();
+    let row4Top = null;
+    for (const c of cards) {
+      if (!tops.has(c.offsetTop)) tops.add(c.offsetTop);
+      if (tops.size === 4) { row4Top = c.offsetTop; break; }
+    }
+    if (!row4Top) return;
+    listEl.style.maxHeight = `${Math.round(row4Top)}px`;
+    listEl.style.overflowY = 'auto';
+  });
 }
 
 function renderUploadedResults() {
