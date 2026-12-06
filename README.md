@@ -9,7 +9,7 @@ A £0-budget UK job finder, advert dealbreaker/scam checker, and zero-fabricatio
 | `index.html` | The entire app — one standalone file with a single inline `<script>` (~4,700 lines) |
 | `server.ts` | Express server: serves the app (Vite dev middleware or `dist/`) and provides the allowlisted `/api/proxy` relay for job-board fetches |
 | `checkfirst-extension/` | Unpacked Chrome MV3 extension — grabs an advert from Reed/Indeed/NHS/DWP and pulls it back into CheckFirst via a `#job=` hash |
-| `scripts/smoke.mjs` | 36-check smoke suite: syntax-checks the inline script and unit-tests query normalization, board URL builders, bot-wall detection, and the Reed/CV-Library parser fallbacks |
+| `scripts/smoke.mjs` | 101-check smoke suite: syntax-checks the inline script and unit-tests query normalization, board URL builders, bot-wall detection, parser fallbacks for all boards, role-fit filtering, source interleaving, and the card snippet builder |
 | `.github/workflows/ci.yml` | CI: `npm run lint` + `npm test` on every push/PR |
 | `docs/` | `HANDOVER_CHECKFIRST.md` (engineering session log) and `BUSINESS_CHECKFIRST.md` (business notes) |
 
