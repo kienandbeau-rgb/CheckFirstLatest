@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CheckFirst — Accessibility statement</title>
+<meta name="description" content="How accessible CheckFirst is, what has been done, and what is still being fixed.">
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 28px 20px 64px; color: #0f172a; background: #f8fafc; }
+  main { max-width: 72ch; margin: 0 auto; background: #fff; padding: 28px 26px; border-radius: 14px; border: 1px solid #e2e8f0; }
+  h1 { font-size: 1.7em; margin: 0 0 6px; }
+  h2 { font-size: 1.15em; margin: 28px 0 8px; }
+  p, li { margin: 8px 0; }
+  ul { padding-left: 22px; }
+  .lede { color: #475569; margin-top: 0; }
+  .box { border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 10px; padding: 12px 14px; margin: 16px 0; }
+  a { color: #1d4ed8; }
+  table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+  th, td { text-align: left; border-bottom: 1px solid #e2e8f0; padding: 8px 6px; vertical-align: top; }
+  footer { max-width: 72ch; margin: 18px auto 0; color: #475569; font-size: 0.9em; }
+  :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Accessibility statement</h1>
+  <p class="lede">CheckFirst · last updated 6 December 2026</p>
+
+  <div class="box">
+    <strong>Where we stand.</strong> CheckFirst aims to meet WCAG 2.2 level AA, and this statement says plainly what is done and what is not yet done. It has not been through an external audit. If something blocks you, please tell us so it can be fixed.
+  </div>
+
+  <h2>How this statement was prepared</h2>
+  <p>By self-assessment: reading the interface, checking it with a keyboard and a screen reader, and testing at phone and desktop widths. No third-party accessibility audit has been carried out yet.</p>
+
+  <h2>What is in place</h2>
+  <ul>
+    <li>A page language is declared, and headings, lists, form labels and buttons use native HTML elements rather than clickable divs.</li>
+    <li>Every form control that drives a search, the CV, the advert or an export has a visible label bound to it.</li>
+    <li>A visible focus ring follows keyboard navigation throughout, and controls can be reached and used without a mouse.</li>
+    <li>Search progress, save status and storage warnings are announced politely to screen readers as they change.</li>
+    <li>Dialogs trap focus while open, close on Escape, and return focus to where you were.</li>
+    <li>Colour is not the only signal: checks carry words and icons as well as red, amber or green.</li>
+    <li>Text can be zoomed to 200 percent without the layout breaking, and the main grids collapse to a single column on narrow screens.</li>
+    <li>Documents can be downloaded as plain text, which works with any reader, as well as Word-compatible files and print or PDF.</li>
+  </ul>
+
+  <h2>Known limitations</h2>
+  <table>
+    <tr><th>Area</th><th>What happens now</th><th>Plan</th></tr>
+    <tr><td>Some secondary controls</td><td>A few icon or short-text buttons (for example deleting a saved search) rely on their visible text or a tooltip rather than a full accessible name.</td><td>Add explicit labels in the next accessibility pass.</td></tr>
+    <tr><td>Long results lists</td><td>Job cards and findings are a long scroll with no "skip to documents" shortcut.</td><td>Add a skip link and landmarks.</td></tr>
+    <tr><td>Dense readouts</td><td>The match panel shows many short chips close together; at very high zoom this becomes cramped.</td><td>Improve spacing and wrapping.</td></tr>
+    <tr><td>Generated documents</td><td>Plain-text export is fully accessible; the Word-compatible download is a document you open in another app, where that app's own accessibility applies.</td><td>No change planned; the plain-text route stays first-class.</td></tr>
+    <tr><td>Third-party job board pages</td><td>Accessibility of listings, once opened, is controlled by the job board, not by CheckFirst.</td><td>Out of our control.</td></tr>
+  </table>
+
+  <h2>Using CheckFirst without a mouse</h2>
+  <p>Tab moves through the search filters, CV area, advert area and results. Enter or Space activates buttons and disclosures. Escape closes the filter popover and any dialog. The document download buttons are ordinary buttons, so they work with keyboard and switch access.</p>
+
+  <h2>If something does not work for you</h2>
+  <!-- Replace this address with your real contact address before publishing. -->
+  <p>Email <a href="mailto:hello@example.com">hello@example.com</a> with the page, the device or assistive technology you use, and what happened. Accessibility reports are treated as bugs, not feature requests, and are prioritised accordingly.</p>
+
+  <h2>Enforcement</h2>
+  <p>If you are not satisfied with the response you can contact the Equality Advisory and Support Service (EASS) in the UK, or the relevant body where you live.</p>
+</main>
+<footer>
+  <p><a href="index.html">Back to CheckFirst</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+</footer>
+</body>
+</html>

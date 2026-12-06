@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.env.*
+.wrangler/
+.cloud-attachments/
+*.log
+.DS_Store

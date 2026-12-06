@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; width: 310px; padding: 14px; margin: 0; color: #0f172a; background: #ffffff; }
+  h1 { font-size: 16px; margin: 0 0 10px; color: #142d4c; font-weight: 800; }
+  label { display: block; font-size: 12px; color: #475569; margin-bottom: 5px; font-weight: 600; }
+  input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12.5px; margin-bottom: 8px; }
+  input:focus { outline: 2px solid rgba(27, 77, 137, 0.25); border-color: #1b4d89; }
+  .row { display: flex; gap: 6px; margin-bottom: 8px; }
+  button { width: 100%; border: 0; border-radius: 8px; padding: 9px 10px; font-weight: 600; font-size: 12.5px; cursor: pointer; background: #142d4c; color: #fff; }
+  button:hover { background: #1c3d66; }
+  button.secondary { background: #edf3fa; color: #142d4c; border: 1px solid #dbe3ec; }
+  button.secondary:hover { background: #dce8f6; }
+  #msg { font-size: 12px; color: #166534; min-height: 16px; line-height: 1.4; margin-top: 8px; }
+  #msg.err { color: #991b1b; }
+</style>
+</head>
+<body>
+  <h1>CheckFirst</h1>
+  <label for="url">Your CheckFirst URL (saved once):</label>
+  <input id="url" placeholder="https://your-site/ or file:///.../index.html">
+  <div class="row">
+    <button class="secondary" id="saveBtn">Save URL</button>
+    <button class="secondary" id="useTabBtn" title="Use the page currently open if it is CheckFirst">Use current tab</button>
+  </div>
+  <button id="grabBtn">Check current page now →</button>
+  <div id="msg"></div>
+  <script src="extractor.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

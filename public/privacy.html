@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CheckFirst — Privacy policy</title>
+<meta name="description" content="How CheckFirst handles your CV, job adverts and documents: everything stays in your browser.">
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 28px 20px 64px; color: #0f172a; background: #f8fafc; }
+  main { max-width: 72ch; margin: 0 auto; background: #fff; padding: 28px 26px; border-radius: 14px; border: 1px solid #e2e8f0; }
+  h1 { font-size: 1.7em; margin: 0 0 6px; }
+  h2 { font-size: 1.15em; margin: 28px 0 8px; }
+  p, li { margin: 8px 0; }
+  ul { padding-left: 22px; }
+  .lede { color: #475569; margin-top: 0; }
+  .box { border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 10px; padding: 12px 14px; margin: 16px 0; }
+  a { color: #1d4ed8; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+  footer { max-width: 72ch; margin: 18px auto 0; color: #475569; font-size: 0.9em; }
+  :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy policy</h1>
+  <p class="lede">CheckFirst · last updated 6 December 2026</p>
+
+  <div class="box">
+    <strong>The short version.</strong> CheckFirst runs entirely in your browser. Your CV, job adverts, generated documents, tracker and saved searches are stored on your own device and are never sent to us. There is no account, no analytics and no advertising.
+  </div>
+
+  <h2>1. Who we are</h2>
+  <p>CheckFirst is a free UK job-search tool: it compares a job advert against your CV, flags dealbreakers, and builds a tailored CV, supporting statement, cover letter and interview preparation without inventing experience you do not have. It is available as a web page and as a browser extension. In this policy "we" and "us" mean the person or organisation publishing CheckFirst, and "you" means the person using it.</p>
+
+  <h2>2. What is stored on your device</h2>
+  <p>CheckFirst uses your browser's local storage. Nothing in this list is transmitted to us:</p>
+  <ul>
+    <li>The CV text or file you add, plus any named CV variants you create.</li>
+    <li>Job adverts you paste, upload or capture with the extension, and the documents generated from them.</li>
+    <li>Your application tracker, saved searches and the notes and statuses you set.</li>
+    <li>Answers you give to "do you have this?" gap questions, so we never ask twice.</li>
+    <li>Settings: display preferences, an optional CORS proxy URL, and an optional Gemini API key if you add one for screenshot reading or prose polish.</li>
+  </ul>
+  <p>Clearing your browser's site data, or using "Delete all saved data" in CheckFirst, removes all of it. "Download backup" gives you a JSON file you can keep or restore later.</p>
+
+  <h2>3. What leaves your browser, and when</h2>
+  <p>CheckFirst has no server of its own and receives nothing about you. It does make requests to other services, only when a feature needs them:</p>
+  <ul>
+    <li><strong>Job boards.</strong> When you search or open a listing, your browser requests the job board's own pages. Because those boards block direct requests, the request may pass through a proxy: the Cloudflare Worker operated for CheckFirst by default, a proxy you configure yourself, or a public CORS relay. A proxy sees the board address being fetched, and the network it runs on may keep standard request logs, but your CV, documents and tracker are never sent through it. The job board sees the request as it would any visit, and its own privacy policy applies. We do not control the boards or the public relays.</li>
+    <li><strong>Location lookup.</strong> A postcode or town you type is sent to postcodes.io, and place names to OpenStreetMap Nominatim, to estimate travel distance. Only the location text is sent.</li>
+    <li><strong>Optional AI features.</strong> If you add your own Google Gemini API key, text or screenshots you choose are sent to Google under your key and Google's terms. Without a key, those features stay off.</li>
+    <li><strong>Extension to app transfer.</strong> When you click the CheckFirst extension on a job advert, the advert's title, employer, URL and text are passed to the CheckFirst page open in the same browser. They are not sent to a server by the extension.</li>
+  </ul>
+
+  <h2>4. The browser extension</h2>
+  <p>The extension has one purpose: take the advert you are looking at and put it into CheckFirst. It reads a page only when you click its button or use its keyboard shortcut on that page. It does not read your browsing history, it does not run in the background collecting pages, and it loads no remote code. Its only stored setting is the address of your CheckFirst page.</p>
+
+  <h2>5. Cookies and analytics</h2>
+  <p>CheckFirst sets no cookies and uses no analytics, tracking pixels, advertising identifiers or third-party scripts. There is nothing to consent to and nothing to opt out of.</p>
+
+  <h2>6. Legal basis and your rights (UK GDPR)</h2>
+  <p>Because your CV and job data stay on your device, we do not process it as a data controller. For the optional requests listed in section 3, the legal basis is your request (you asked for that search or that lookup). You have the right to access, correct, export and delete your data: the app gives you all four directly, through "Download backup", editing your CV, and "Delete all saved data". If you believe your data has been mishandled you can complain to the Information Commissioner's Office (ico.org.uk).</p>
+
+  <h2>7. How long data is kept</h2>
+  <p>Until you delete it. Nothing expires on our side because nothing reaches us. Your browser may evict local storage under storage pressure; the app shows how much space it is using and warns you when it is nearly full, which is why the backup option exists.</p>
+
+  <h2>8. Security</h2>
+  <p>Your data is protected by your browser's own sandbox and your device's login. Anyone with access to your unlocked device and browser profile could read it, so use a device passcode. If you add a Gemini API key it is stored in the same local storage, not on a server, and it is used only for the features described above. The extension asks for the minimum permissions it needs and no more.</p>
+
+  <h2>9. Children</h2>
+  <p>CheckFirst is intended for people looking for work and is not directed at children under 13. We do not knowingly collect information from anyone, because we do not collect information at all.</p>
+
+  <h2>10. Chrome Web Store and app store disclosures</h2>
+  <p>For store listings, the points that matter are these: the extension's single purpose is sending the advert you are viewing into CheckFirst; it handles job-advert content and the CheckFirst address you configure, and nothing else; no data is sold, shared for advertising, or used to determine creditworthiness; no user data is transmitted to the developer; and no remote code is loaded. The web app's data practices are identical: local storage only.</p>
+
+  <h2>11. Changes to this policy</h2>
+  <p>If this policy changes, the date at the top changes with it and the new version appears on this page. Material changes will be noted in the app.</p>
+
+  <h2>12. Contact</h2>
+  <!-- Replace this address with your real contact address before publishing. -->
+  <p>Questions about privacy: <a href="mailto:hello@example.com">hello@example.com</a>.</p>
+</main>
+<footer>
+  <p><a href="index.html">Back to CheckFirst</a> · <a href="terms.html">Terms of use</a> · <a href="accessibility.html">Accessibility</a></p>
+</footer>
+</body>
+</html>
