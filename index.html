@@ -1712,7 +1712,11 @@ async function fetchCvLibraryJobs(kw, loc, rad, signal = null) {
     try {
       const html = await fetchWithFallback(attempts[i], signal);
       const out = parseCvLibraryListings(html, loc);
-      if (out.length) return i >= 2 ? filterListingsByRoleFit(out, kw) : out;
+      if (out.length) {
+        if (i < 2) return out;
+        const fits = filterListingsByRoleFit(out, kw);
+        return fits.length ? fits : out.slice(0, 12);
+      }
     } catch (err) {
       if (err?.message === 'Cancelled') throw err;
       lastErr = err;
@@ -1974,7 +1978,11 @@ async function fetchCharityJobJobs(kw, loc, rad, signal = null) {
     try {
       const html = await fetchWithFallback(attempts[i], signal);
       const out = parseCharityJobListings(html, loc);
-      if (out.length) return i === 0 ? out : filterListingsByRoleFit(out, kw);
+      if (out.length) {
+        if (i === 0) return out;
+        const fits = filterListingsByRoleFit(out, kw);
+        return fits.length ? fits : out.slice(0, 12);
+      }
     } catch (err) {
       if (err?.message === 'Cancelled') throw err;
       lastErr = err;

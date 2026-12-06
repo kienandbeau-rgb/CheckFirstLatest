@@ -352,6 +352,32 @@ const charityFallbackJobs = await fetchCharityJobJobs('care assistant', 'Leeds',
 check('charity fallback: second attempt uses Locations-only URL', charityFallbackCalls[1], 'https://www.charityjob.co.uk/jobs?Locations=Leeds');
 check('charity fallback: role-relevant listings only', charityFallbackJobs.map(j => j.title).join('|'), 'Care Assistant|Support Worker - care team');
 
+// 17b. CharityJob location fallback with zero role matches still shows location listings.
+const charityNoMatchCalls = [];
+sandbox.fetchWithFallback = async (url) => {
+  charityNoMatchCalls.push(url);
+  return charityNoMatchCalls.length === 1 ? '<html><body>No jobs matched your criteria</body></html>' : `<html><body><div class="results">
+<a class="title" href="/jobs/muslim-aid/trusts-fundraiser/1092927">Trusts Fundraiser Manager</a>
+<a href="https://www.charityjob.co.uk/jobs/oxfam/finance-lead/1093000">Finance Lead</a>
+</div></body></html>`;
+};
+const charityNoMatchJobs = await fetchCharityJobJobs('customer service advisor', 'TN9 2BN', '20');
+check('charity no-match fallback: second attempt uses Locations-only URL', charityNoMatchCalls[1], 'https://www.charityjob.co.uk/jobs?Locations=TN9+2BN');
+check('charity no-match fallback: shows location listings anyway', charityNoMatchJobs.length, 2);
+check('charity no-match fallback: first listing title', charityNoMatchJobs[0]?.title, 'Trusts Fundraiser Manager');
+
+// 17c. CV-Library location fallback with zero role matches still shows location listings.
+const cvNoMatchCalls = [];
+sandbox.fetchWithFallback = async (url) => {
+  cvNoMatchCalls.push(url);
+  return cvNoMatchCalls.length < 3 ? '' : `<html><body><div class="results">
+<a class="title" href="/job/11112222">Trusts Fundraiser Manager</a>
+<a href="https://www.cv-library.co.uk/job/33334444/finance-lead">Finance Lead</a>
+</div></body></html>`;
+};
+const cvNoMatchJobs = await fetchCvLibraryJobs('customer service advisor', 'Leeds', '10');
+check('cvlib no-match fallback: shows location listings anyway', cvNoMatchJobs.length, 2);
+
 // 18. CV-Library location-only third attempt is role-filtered too.
 const cvLocationCalls = [];
 sandbox.fetchWithFallback = async (url) => {
