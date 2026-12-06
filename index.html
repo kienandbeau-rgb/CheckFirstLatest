@@ -11,7 +11,15 @@
 <style>
   :root {
     --bg: #f1f5f9; --surface: #ffffff; --surface-soft: #f8fafc; --ink: #0f172a; --muted: #475569;
-    --border: #dbe3ec; --navy: #142d4c; --blue: #1b4d89; --blue-soft: #edf3fa; --teal: #0f766e; --teal-soft: #e6f4f1;
+    --border: #dbe3ec; --navy: #142d4c; --blue: #1d4ed8; --blue-soft: #eff6ff; --blue-bd: #bfdbfe;
+    --teal: #0f766e; --teal-soft: #e6f4f1; --teal-bd: #99f6e4;
+    --indigo: #3730a3; --indigo-soft: #eef2ff; --indigo-bd: #c7d2fe;
+    --emerald: #047857; --emerald-soft: #ecfdf5; --emerald-bd: #a7f3d0;
+    --ochre: #b45309; --ochre-soft: #fffbeb; --ochre-bd: #fde68a;
+    --plum: #6d28d9; --plum-soft: #f5f3ff; --plum-bd: #ddd6fe;
+    --copper: #9a3412; --copper-soft: #fff7ed; --copper-bd: #fed7aa;
+    --sky: #0369a1; --sky-soft: #e0f2fe; --sky-bd: #bae6fd;
+    --rose: #be123c; --rose-soft: #fff1f2; --rose-bd: #fecdd3;
     --red-bg: #fff1f2; --red-ink: #991b1b; --red-bd: #fecdd3;
     --amber-bg: #fffbeb; --amber-ink: #854d0e; --amber-bd: #fde68a;
     --green-bg: #ecfdf5; --green-ink: #166534; --green-bd: #a7f3d0;
@@ -23,6 +31,8 @@
   }
   body.calm {
     --bg: #f8f4eb; --surface: #fffdf8; --surface-soft: #f4efe4;
+    --indigo-soft: #eff1fb; --emerald-soft: #edf7f1; --ochre-soft: #fcf6e6; --plum-soft: #f5f1fc;
+    --copper-soft: #fbf2ea; --sky-soft: #ebf5fa; --rose-soft: #fcf0f2;
     --upgrade-bg: linear-gradient(180deg, #eef5ef 0%, #fbf9f2 100%);
     --upgrade-card-bg: linear-gradient(180deg, #eef5ef 0%, #fffdf8 42%);
     --upgrade-border: #b9d2c7; --upgrade-ink: #114b46; --upgrade-sub: #425c58;
@@ -42,22 +52,78 @@
   .left-col, .right-col { min-width: 0; }
   @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  #finderCard { border-top: 3.5px solid var(--indigo); }
+  #finderCard h2 { color: var(--indigo); }
+  #finderCard .finder-no-cv-hint { background: var(--indigo-soft); border-color: var(--indigo-bd); color: var(--indigo); }
+  #liveJobsCard { border-top: 3.5px solid var(--blue); }
+  #liveJobsCard h2 { color: var(--blue); }
+  .uploaded-card { border-top: 3.5px solid var(--copper); }
+  .uploaded-card h2 { color: var(--copper); }
+  .cv-card { border-top: 3.5px solid var(--emerald); }
+  .cv-card h2 { color: var(--emerald); }
+  .cv-card .step-num { background: var(--emerald); }
+  .cv-card label.dropzone { border-color: var(--emerald-bd); background: var(--emerald-soft); }
+  .cv-card label.dropzone:hover, .cv-card label.dropzone.drag { border-color: var(--emerald); background: #d1fae5; }
+  .cv-card .dropzone-title { color: var(--emerald); }
+  .cv-card .doc-chip { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-bd); }
+  .constraints-card { border-top: 3.5px solid var(--ochre); }
+  .constraints-card h2 { color: var(--ochre); }
+  .constraints-card .step-num { background: var(--ochre); }
+  .constraints-card .toggle-pill:has(input:checked) { background: var(--ochre-soft); border-color: var(--ochre); color: #78350f; }
+  .constraints-card .toggle-pill input { accent-color: var(--ochre); }
+  .advert-card { border-top: 3.5px solid var(--plum); }
+  .advert-card h2 { color: var(--plum); }
+  .advert-card .step-num { background: var(--plum); }
+  .advert-card label.dropzone { border-color: var(--plum-bd); background: var(--plum-soft); }
+  .advert-card label.dropzone:hover, .advert-card label.dropzone.drag { border-color: var(--plum); background: #ede9fe; }
+  .advert-card .dropzone-title { color: var(--plum); }
+  .advert-card button.primary { background: var(--plum); }
+  .advert-card button.primary:hover { background: #5b21b6; }
+  #fitOverviewCard { border-top: 3.5px solid var(--ochre); }
+  #fitOverviewCard h2 { color: var(--ochre); }
   .tier-kicker { display: inline-flex; align-items: center; background: var(--navy); color: #ffffff; font-size: 0.74em; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin: 18px 0 10px; padding: 5px 13px; border-radius: 999px; box-shadow: 0 1px 4px rgba(20, 45, 76, 0.2); }
+  .tier-kicker.tier-1 { background: var(--blue); }
+  .tier-kicker.tier-2 { background: var(--ochre); }
+  .tier-kicker.tier-3 { background: var(--plum); }
   .tier-kicker:first-child { margin-top: 0; }
   .results-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
   .results-tab { background: var(--surface-soft); border: 1.5px solid var(--border); color: var(--muted); padding: 9px 16px; border-radius: 10px; font-size: 0.92em; font-weight: 800; cursor: pointer; }
   .results-tab:hover { border-color: var(--blue); color: var(--navy); }
-  .results-tab.active { background: var(--navy); color: #ffffff; border-color: var(--navy); box-shadow: 0 2px 8px rgba(20, 45, 76, 0.25); }
+  .results-tab[data-pane="paneResults"].active { background: var(--blue); color: #ffffff; border-color: var(--blue); box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25); }
+  .results-tab[data-pane="paneDocs"].active { background: var(--plum); color: #ffffff; border-color: var(--plum); box-shadow: 0 2px 8px rgba(109, 40, 217, 0.25); }
   .results-subpane { display: none; }
   .results-subpane.active { display: block; }
   .upgrade-info-strip { display: none; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; background: var(--teal-soft); border: 1.5px solid var(--teal); border-radius: 10px; padding: 9px 13px; color: var(--navy); font-size: 0.88em; margin-top: 10px; }
   .upgrade-info-strip strong { color: var(--teal); }
-  .kit-card { border: 1.5px solid #b6cbe2; background: linear-gradient(180deg, var(--blue-soft) 0%, var(--surface) 34%); }
+  .kit-card { border: 1.5px solid var(--plum-bd); border-top: 3.5px solid var(--plum); background: linear-gradient(180deg, var(--plum-soft) 0%, var(--surface) 32%); }
+  .kit-card h2 { color: var(--plum); }
   .step-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: var(--navy); color: #fff; font-size: 0.78em; font-weight: 700; flex-shrink: 0; }
   .readout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; margin: 0 0 12px 0; }
   @media (max-width: 900px) { .readout-grid { grid-template-columns: 1fr; } }
   .readout-grid .advert-readout { margin: 0; }
-  .job-card-snippet { font-size: 0.83em; color: var(--muted); margin-top: 2px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .job-card-desc { margin-top: 9px; padding-top: 10px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 9px; font-size: 0.94em; color: var(--ink); line-height: 1.56; }
+  .jdesc-sec { padding: 8px 11px; border-radius: 8px; background: var(--surface-soft); border-left: 3.5px solid var(--border); }
+  .jdesc-sec.jdesc-overview { background: var(--sky-soft); border-left-color: var(--sky); }
+  .jdesc-sec.jdesc-duties { background: var(--emerald-soft); border-left-color: var(--emerald); }
+  .jdesc-sec.jdesc-reqs { background: var(--ochre-soft); border-left-color: var(--ochre); }
+  .jdesc-sec.jdesc-benefits { background: var(--plum-soft); border-left-color: var(--plum); }
+  .jdesc-head { font-weight: 800; font-size: 0.98em; letter-spacing: 0.01em; margin-bottom: 5px; display: inline-flex; align-items: center; gap: 5px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  .jdesc-overview .jdesc-head { color: var(--sky); }
+  .jdesc-duties .jdesc-head { color: var(--emerald); }
+  .jdesc-reqs .jdesc-head { color: var(--ochre); }
+  .jdesc-benefits .jdesc-head { color: var(--plum); }
+  .jdesc-para { margin: 3px 0 0; color: var(--ink); line-height: 1.55; }
+  .jdesc-para + .jdesc-para { margin-top: 6px; }
+  .jdesc-list { margin: 3px 0 0; padding-left: 18px; }
+  .jdesc-list li { margin: 3.5px 0; }
+  .jdesc-list li strong { color: var(--navy); font-weight: 750; }
+  .jdesc-empty { margin-top: 6px; padding: 8px 11px; border-radius: 8px; border: 1px dashed var(--border); background: var(--surface-soft); color: var(--muted); font-size: 0.9em; line-height: 1.48; }
+  .jdesc-more { margin-top: 2px; border: 1px dashed var(--border); border-radius: 8px; background: var(--surface-soft); padding: 6px 10px; }
+  .jdesc-more summary { cursor: pointer; font-weight: 700; font-size: 0.94em; color: var(--blue); list-style: none; display: flex; align-items: center; gap: 5px; user-select: none; text-decoration: underline; text-underline-offset: 2px; }
+  .jdesc-more summary::-webkit-details-marker { display: none; }
+  .jdesc-more summary::before { content: '▸'; font-size: 0.95em; transition: transform 0.14s ease; }
+  .jdesc-more[open] summary::before { transform: rotate(90deg); }
+  .jdesc-more-body { margin-top: 7px; display: flex; flex-direction: column; gap: 7px; }
   h2 { margin: 0 0 10px; font-size: 1.08em; font-weight: 750; letter-spacing: -0.01em; color: var(--navy); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .h-title { display: inline-flex; align-items: center; gap: 9px; }
   h3 { margin: 0 0 8px; font-size: 0.98em; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 7px; }
@@ -110,6 +176,10 @@
     main { padding: 0 12px; }
     .card { padding: 14px; }
     .save-search-btn { margin-left: 0; }
+    .live-filter-input { min-width: 0; width: 100%; }
+    .job-card-top { flex-wrap: wrap; }
+    .results-tabs, .kit-tabs { gap: 6px; }
+    .results-tab, .kit-tab { flex: 1 1 auto; justify-content: center; text-align: center; }
   }
   button.ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.24); }
   button.ghost:hover { background: rgba(255,255,255,0.24); }
@@ -130,69 +200,80 @@
   .doc-chip button:hover { color: var(--red-ink); background: transparent; }
   .live-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 9px 12px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; }
   .live-controls-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
-  .live-filter-input { flex: 1 1 260px; min-width: 220px; max-width: 100%; padding: 6px 10px !important; }
+  .live-filter-input { flex: 1 1 240px; min-width: 180px; max-width: 100%; padding: 6px 10px !important; }
   .live-sort-select, .tracker-filter-select, .theme-export-select { width: auto !important; padding: 6px 10px !important; }
   .tracker-filter-select { padding: 4px 9px !important; font-size: 0.85em; }
   .theme-export-select { padding: 4px 8px !important; font-size: 0.92em; }
-  .live-results-wrap { display: flex; flex-direction: column; gap: 12px; }
-  .live-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 12px; position: relative; }
-  .live-list.scroll-3rows { padding-right: 6px; scrollbar-width: thin; scrollbar-color: #9db4c9 transparent; }
-  .live-list.scroll-3rows::-webkit-scrollbar { width: 8px; }
-  .live-list.scroll-3rows::-webkit-scrollbar-thumb { background: #9db4c9; border-radius: 999px; }
-  .live-list.scroll-3rows::-webkit-scrollbar-track { background: transparent; }
+  .live-results-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .live-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 12px; position: relative; }
   .live-list[data-count="1"] { grid-template-columns: 1fr; }
-  .live-list[data-count="2"] { grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); }
-  .upgrade-section-box { border: 1.5px solid var(--teal); border-radius: 12px; background: var(--upgrade-bg); padding: 14px; }
-  .upgrade-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--upgrade-border); }
-  .upgrade-section-title { font-size: 0.96em; font-weight: 800; color: var(--upgrade-ink); display: inline-flex; align-items: center; gap: 7px; }
-  .upgrade-section-sub { font-size: 0.8em; color: var(--upgrade-sub); }
-  .upgrade-empty-note { padding: 9px 12px; border-radius: 9px; background: var(--surface-soft); border: 1px dashed var(--border); font-size: 0.85em; color: var(--muted); }
-  .standard-section-head { font-size: 0.84em; font-weight: 700; color: var(--navy); letter-spacing: 0.03em; text-transform: uppercase; margin: 2px 0 -4px; }
-  .job-card { border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; background: var(--surface); cursor: pointer; transition: border-color 0.14s, box-shadow 0.14s; display: flex; flex-direction: column; gap: 6px; overflow: hidden; min-width: 0; }
+  .live-list[data-count="2"] { grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); }
+  .job-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: var(--surface); cursor: pointer; transition: border-color 0.14s, box-shadow 0.14s; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
   .job-card:hover { border-color: var(--blue); box-shadow: 0 4px 14px rgba(20, 45, 76, 0.09); }
   .job-card.selected { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(27, 77, 137, 0.25); background: #f8fbff; }
   .job-card.blocked { opacity: 0.9; border-left: 3px solid #dc2626; }
   .job-card.fit-green { border-left: 3px solid #16a34a; }
   .job-card.fit-amber { border-left: 3px solid #d97706; }
-  .job-card.career-upgrade { border: 2px solid var(--teal); border-left: 5px solid var(--teal); background: var(--upgrade-card-bg); box-shadow: 0 4px 16px rgba(15, 118, 110, 0.12); }
-  .job-card.career-upgrade.fit-green, .job-card.career-upgrade.fit-amber { border-left: 5px solid var(--teal); }
+  .job-card.career-upgrade { border: 1.5px solid var(--teal); border-left: 4px solid var(--teal); background: var(--upgrade-card-bg); }
+  .job-card.career-upgrade.fit-green, .job-card.career-upgrade.fit-amber { border-left: 4px solid var(--teal); }
   .job-card.career-upgrade.selected { border-color: var(--navy); box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.32); }
-  .job-card-top { display: flex; justify-content: space-between; gap: 8px 12px; align-items: flex-start; flex-wrap: wrap; }
-  .job-card-title { font-weight: 700; color: var(--navy); font-size: 1em; line-height: 1.3; flex: 1 1 220px; min-width: 0; }
-  .job-card-meta { font-size: 0.85em; color: var(--muted); }
-  .job-card-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; }
+  .job-card-top { display: flex; justify-content: space-between; gap: 8px 12px; align-items: flex-start; flex-wrap: nowrap; }
+  .job-card-title { font-weight: 800; color: var(--navy); font-size: 1.16em; line-height: 1.32; flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: rgba(27, 77, 137, 0.34); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  .job-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 11px; font-size: 0.95em; font-weight: 600; color: var(--ink); }
+  .job-card-meta-item { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+  .job-card-meta-company { font-weight: 800; color: var(--navy); }
+  .job-card-meta-loc { font-weight: 750; color: var(--navy); text-decoration: underline; text-decoration-color: rgba(14, 116, 144, 0.42); text-underline-offset: 2px; }
+  .job-card-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 3px; }
   .job-card-tags { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
-  .source-tag { font-size: 0.75em; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--navy); white-space: nowrap; }
-  .source-tag.uploaded { background: var(--surface-soft); color: var(--navy); border: 1px solid var(--border); }
+  .source-tag { font-size: 0.78em; font-weight: 750; padding: 3px 10px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-bd); white-space: nowrap; }
+  .source-tag.src-nhs { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+  .source-tag.src-dwp { background: #ccfbf1; color: #0f766e; border-color: #99f6e4; }
+  .source-tag.src-reed { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+  .source-tag.src-totaljobs { background: #e0e7ff; color: #3730a3; border-color: #a5b4fc; }
+  .source-tag.src-charityjob { background: #fae8ff; color: #86198f; border-color: #f0abfc; }
+  .source-tag.src-cvlib { background: #cffafe; color: #0e7490; border-color: #67e8f9; }
+  .source-tag.src-csj { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+  .source-tag.src-jobsite { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+  .source-tag.uploaded { background: var(--copper-soft); color: var(--copper); border: 1px solid var(--copper-bd); }
   .card-remove-btn { padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--muted); font-size: 0.82em; line-height: 1.3; }
   .card-remove-btn:hover { background: var(--red-bg); color: var(--red-ink); border-color: var(--red-bd); }
-  .mini-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.77em; font-weight: 700; padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+  .mini-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.84em; font-weight: 750; padding: 3px 10px; border-radius: 999px; font-variant-numeric: tabular-nums; }
   .mini-badge.green { background: var(--green-bg); color: var(--green-ink); border: 1px solid var(--green-bd); }
   .mini-badge.amber { background: var(--amber-bg); color: var(--amber-ink); border: 1px solid var(--amber-bd); }
-  .mini-badge.red { background: var(--red-bg); color: var(--red-ink); border: 1px solid var(--red-bd); }
-  .mini-badge.upgrade { background: var(--teal); color: #ffffff; border: 1px solid #0b5d57; }
+  .mini-badge.red { background: var(--red-bg); color: var(--red-ink); border: 1px solid var(--red-bd); font-size: 0.86em; font-weight: 800; }
+  .mini-badge.sky { background: var(--sky-soft); color: var(--sky); border: 1px solid var(--sky-bd); font-size: 0.86em; font-weight: 800; }
+  .mini-badge.teal { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-bd); }
+  .mini-badge.indigo { background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-bd); }
+  .mini-badge.plum { background: var(--plum-soft); color: var(--plum); border: 1px solid var(--plum-bd); }
+  .mini-badge.copper { background: var(--copper-soft); color: var(--copper); border: 1px solid var(--copper-bd); }
+  .mini-badge.rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-bd); }
+  .mini-badge.pay { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-bd); font-size: 0.86em; font-weight: 800; }
+  .mini-badge.upgrade { background: var(--teal); color: #ffffff; border: 1px solid #0b5d57; font-weight: 800; }
   .mini-badge.neutral { background: var(--surface-soft); color: var(--muted); border: 1px solid var(--border); }
-  .verdict { border-radius: var(--radius); padding: 14px 18px; margin-bottom: 12px; border: 1px solid var(--border); }
+  .verdict { border-radius: var(--radius); padding: 15px 19px; margin-bottom: 12px; border: 1px solid var(--border); }
   .verdict.red { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-ink); }
   .verdict.amber { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber-ink); }
   .verdict.green { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-ink); }
-  .verdict-title { font-size: 1.08em; font-weight: 800; margin: 0 0 3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .verdict-sub { margin: 0; font-size: 0.92em; }
-  .status-group { border-radius: 10px; padding: 11px 14px; margin-bottom: 9px; border: 1px solid var(--border); }
+  .verdict-title { font-size: 1.2em; font-weight: 850; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .verdict-sub { margin: 0; font-size: 0.96em; font-weight: 550; }
+  .status-group { border-radius: 10px; padding: 12px 15px; margin-bottom: 9px; border: 1px solid var(--border); }
   .status-group:last-child { margin-bottom: 0; }
   .status-group.blockers-group { background: var(--red-bg); border-color: var(--red-bd); }
   .status-group.checks-group { background: var(--surface-soft); border-color: var(--border); }
-  .checks-summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font-weight: 700; color: var(--navy); font-size: 0.96em; }
-  .checks-summary::-webkit-details-marker { display: none; }
-  .checks-chevron { display: inline-block; font-size: 0.8em; color: var(--muted); transition: transform 0.14s ease; flex-shrink: 0; }
-  details[open] > .checks-summary .checks-chevron { transform: rotate(90deg); }
-  .finding-list { list-style: none; padding: 0; margin: 8px 0 0; }
-  .finding { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border-radius: 8px; margin-bottom: 7px; border: 1px solid var(--border); background: var(--surface); }
+  .status-group h3 { margin: 0 0 9px; font-size: 1.05em; font-weight: 800; text-decoration: underline; text-decoration-color: rgba(20, 45, 76, 0.28); text-underline-offset: 3px; }
+  .fit-analysis-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  @media (max-width: 1020px) { .fit-analysis-grid { grid-template-columns: 1fr; } }
+  .fit-col { min-width: 0; }
+  .fit-subhead { margin: 0 0 9px; font-size: 1.05em; font-weight: 800; color: var(--navy); text-decoration: underline; text-decoration-color: rgba(20, 45, 76, 0.28); text-underline-offset: 3px; }
+  .fit-subsection { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .finding-list { list-style: none; padding: 0; margin: 0; }
+  .finding { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 8px; margin-bottom: 7px; border: 1px solid var(--border); background: var(--surface); }
   .finding:last-child { margin-bottom: 0; }
   .finding.red { background: #ffffff; border-color: var(--red-bd); }
   .finding.amber { background: var(--amber-bg); border-color: var(--amber-bd); }
   .finding.green { background: var(--green-bg); border-color: var(--green-bd); }
   .finding-body { flex: 1; min-width: 0; }
+  .finding-body strong { font-size: 1.03em; font-weight: 750; }
   .quote { display: block; margin-top: 3px; font-size: 0.85em; color: var(--muted); font-style: italic; }
   .finding-explain { margin-top: 4px; font-size: 0.86em; color: var(--ink); background: rgba(15, 23, 42, 0.035); padding: 5px 8px; border-radius: 6px; }
   .glossary-box { margin-top: 10px; padding: 10px 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-soft); font-size: 0.88em; }
@@ -230,12 +311,14 @@
   .advert-readout summary { cursor: pointer; font-weight: 600; color: var(--navy); }
   .advert-readout-body { margin-top: 10px; }
   .advert-readout-text { white-space: pre-wrap; font-size: 0.9em; line-height: 1.55; color: var(--ink); max-height: 360px; overflow-y: auto; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
-  .duties-digest { margin: 0 0 12px; padding: 12px 15px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
-  .duties-digest strong { color: var(--navy); }
-  .duties-digest ul { margin: 7px 0 0; padding-left: 18px; }
-  .duties-digest li { margin: 3px 0; font-size: 0.92em; line-height: 1.45; }
-  .career-path { margin: 0 0 12px; padding: 12px 15px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
-  .career-path strong { color: var(--navy); }
+  .duties-digest { margin: 0 0 12px; padding: 13px 16px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 10px; }
+  .duties-digest strong { color: var(--blue); display: block; font-size: 0.96em; }
+  .digest-block + .digest-block { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .digest-block:nth-child(2) strong { color: var(--ochre); }
+  .duties-digest ul { margin: 6px 0 0; padding-left: 18px; }
+  .duties-digest li { margin: 4px 0; font-size: 0.92em; line-height: 1.48; }
+  .career-path { margin: 0 0 12px; padding: 12px 15px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--teal); border-radius: 10px; }
+  .career-path strong { color: var(--teal); }
   .career-ladder { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
   .career-step { background: var(--blue-soft); color: var(--navy); font-weight: 600; font-size: 0.85em; padding: 4px 10px; border-radius: 999px; }
   .career-step.next-up { background: var(--teal-soft); color: var(--upgrade-ink); border: 1px solid var(--teal); font-weight: 700; }
@@ -243,8 +326,7 @@
   .app-status { width: auto !important; padding: 3px 8px !important; font-size: 0.78em; border-radius: 999px; background: var(--surface-soft); font-weight: 600; cursor: pointer; }
   #outPrep, #outSummary, #outWhy, #outLetter { font-family: Calibri, 'Segoe UI', Arial, sans-serif; font-size: 0.97em; line-height: 1.62; background: #fafbfc; color: #1e293b; padding: 14px 18px; border: 1px solid var(--border); border-radius: 8px; min-height: 360px; max-width: 820px; }
   #outPrep:focus, #outSummary:focus, #outWhy:focus, #outLetter:focus { background: #ffffff; }
-  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 640px) { .match-grid { grid-template-columns: 1fr; } }
+  .match-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
   .match-box { border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; background: var(--surface-soft); }
   .match-box-head { font-size: 0.92em; font-weight: 700; display: block; margin-bottom: 6px; }
   .match-box-head.proven { color: var(--green-ink); }
@@ -272,7 +354,7 @@
   button.doc-chip-name { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
   .kit-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; }
   .kit-tab { background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted); padding: 7px 13px; border-radius: 8px; font-size: 0.87em; font-weight: 700; }
-  .kit-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .kit-tab.active { background: var(--plum); color: #fff; border-color: var(--plum); }
   .kit-pane { display: none; }
   .kit-pane.active { display: block; }
   .draft-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
@@ -407,16 +489,20 @@
     <div id="savedSearchesStrip" style="display:none"></div>
     <div class="live-controls" id="liveJobsControls">
       <div class="live-controls-group">
-        <input type="text" id="liveJobsFilter" class="live-filter-input" placeholder="Filter results by title, employer, or skill..." oninput="renderLiveResults()">
-        <select id="liveJobsSort" class="live-sort-select" onchange="renderLiveResults()">
+        <input type="text" id="liveJobsFilter" class="live-filter-input" aria-label="Filter live job listings by title, employer, or skill" placeholder="Filter results by title, employer, or skill..." oninput="renderLiveResults()">
+        <select id="liveJobsBoardFilter" class="live-sort-select" aria-label="Filter live job listings by job board" onchange="renderLiveResults()">
+          <option value="">All boards</option>
+        </select>
+        <select id="liveJobsSort" class="live-sort-select" aria-label="Sort live job listings" onchange="renderLiveResults()">
           <option value="match">Sort: Best CV Match</option>
           <option value="distance">Sort: Closest first</option>
           <option value="pay">Sort: Highest pay</option>
         </select>
       </div>
       <div class="live-controls-group">
-        <label class="toggle-pill"><input type="checkbox" id="liveJobsHideBlocked" onchange="renderLiveResults()"> Hide blocked jobs</label>
+        <label class="toggle-pill"><input type="checkbox" id="liveJobsHideBlocked" onchange="renderLiveResults()"> Hide dealbreakers</label>
         <label class="toggle-pill"><input type="checkbox" id="liveJobsCvOnly" onchange="renderLiveResults()"> CV skill match only</label>
+        <label class="toggle-pill"><input type="checkbox" id="liveJobsPayOnly" onchange="renderLiveResults()"> Stated pay only</label>
         <label class="toggle-pill"><input type="checkbox" id="liveJobsUpgradesOnly" onchange="renderLiveResults()"> <span id="liveUpgradesToggleLabel">Career upgrades only</span></label>
       </div>
     </div>
@@ -428,7 +514,7 @@
       <span class="h-title">Uploaded &amp; Pasted Job Adverts</span>
       <span class="live-controls-group">
         <span class="muted" id="uploadedJobsStats"></span>
-        <select id="trackerFilter" class="tracker-filter-select" title="Filter tracked applications" onchange="renderUploadedResults()">
+        <select id="trackerFilter" class="tracker-filter-select" aria-label="Filter tracked applications by status" title="Filter tracked applications" onchange="renderUploadedResults()">
           <option value="">All adverts</option>
           <option value="new">Not applied yet</option>
           <option value="applied">Applied</option>
@@ -436,8 +522,8 @@
           <option value="offer">Offer</option>
           <option value="rejected">Rejected</option>
         </select>
-        <button type="button" class="subtle" onclick="exportTrackerCsv()" title="Download your tracked applications as a spreadsheet">Export CSV</button>
-        <button type="button" class="subtle" onclick="clearUploadedJobs()">Clear uploaded</button>
+        <button type="button" class="subtle" aria-label="Export tracked applications to CSV" onclick="exportTrackerCsv()" title="Download your tracked applications as a spreadsheet">Export CSV</button>
+        <button type="button" class="subtle" aria-label="Clear all uploaded job adverts" onclick="clearUploadedJobs()">Clear uploaded</button>
       </span>
     </h2>
     <div id="uploadedJobsList" class="live-list"></div>
@@ -517,22 +603,37 @@
               <span class="muted">Free worker (~2 mins): <strong>1.</strong> dash.cloudflare.com &rarr; Workers &amp; Pages &rarr; Create Worker &rarr; Deploy. <strong>2.</strong> Replace the editor code below &rarr; Deploy. <strong>3.</strong> Paste your worker URL above.</span>
               <button type="button" class="subtle" onclick="copyWorkerCode()">Copy Worker Code</button>
             </div>
-            <pre class="code-mini" id="workerCodePre">export default {
+            <pre class="code-mini" id="workerCodePre">const ALLOWED_HOSTS = new Set([
+  'www.jobs.nhs.uk', 'beta.jobs.nhs.uk', 'www.reed.co.uk',
+  'www.jobs.service.gov.uk', 'www.gov.uk', 'www.cv-library.co.uk',
+  'www.totaljobs.com', 'www.jobsite.co.uk', 'www.charityjob.co.uk',
+  'www.civilservicejobs.service.gov.uk', 'uk.indeed.com',
+  'api.postcodes.io', 'nominatim.openstreetmap.org'
+]);
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': '*' };
+export default {
   async fetch(req) {
-    const u = new URL(req.url).searchParams.get("url");
-    if (!u) return new Response("Missing ?url=", { status: 400 });
-    const r = await fetch(u, {
-      redirect: "follow",
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        "Accept": "text/html,application/xml,application/xhtml+xml,*/*",
-        "Accept-Language": "en-GB,en;q=0.9"
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    let cur;
+    try { cur = new URL((new URL(req.url).searchParams.get('url') || '').trim()); } catch {}
+    if (!cur || cur.protocol !== 'https:' || !ALLOWED_HOSTS.has(cur.hostname.toLowerCase())) {
+      return new Response('Disallowed target URL', { status: 400, headers: CORS });
+    }
+    for (let hop = 0; hop &lt; 5; hop++) {
+      const r = await fetch(cur.toString(), {
+        redirect: 'manual',
+        headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'text/html,application/xml,*/*', 'Referer': cur.origin + '/' }
+      });
+      if (r.status >= 300 && r.status &lt; 400 && r.headers.get('location')) {
+        cur = new URL(r.headers.get('location'), cur);
+        if (cur.protocol !== 'https:' || !ALLOWED_HOSTS.has(cur.hostname.toLowerCase())) {
+          return new Response('Blocked redirect', { status: 403, headers: CORS });
+        }
+        continue;
       }
-    });
-    return new Response(r.body, {
-      status: r.status,
-      headers: { "Access-Control-Allow-Origin": "*", "Content-Type": r.headers.get("Content-Type") || "text/plain" }
-    });
+      return new Response(r.body, { status: r.status, headers: { ...CORS, 'Content-Type': r.headers.get('Content-Type') || 'text/plain' } });
+    }
+    return new Response('Too many redirects', { status: 502, headers: CORS });
   }
 };</pre>
             <div class="ext-setup-box">
@@ -562,6 +663,7 @@
         <div class="btn-row mt-0 mb-8">
           <button type="button" class="primary" id="pasteRunBtn" onclick="pasteAndCheck()">Paste &amp; Check</button>
           <button type="button" onclick="runCheck()" id="runBtn">Check / Update</button>
+          <button type="button" class="subtle" id="fetchFullAdBtn" style="display:none" onclick="fetchFullSelectedAdvert()" aria-label="Fetch full advert details from the job URL">Fetch full advert</button>
           <button type="button" class="subtle" onclick="clearAdvert()">Clear editor</button>
           <span id="adSyncStatus" class="muted"></span>
         </div>
@@ -584,7 +686,7 @@
         <div class="quick-steps">
           <div class="quick-step"><span class="qs-num">1</span><div><strong>Add your CV</strong><span>Paste it or upload a file &mdash; it stays in your browser.</span></div></div>
           <div class="quick-step"><span class="qs-num">2</span><div><strong>Add a job advert</strong><span>Paste the advert text, upload a file, search live boards, or use the browser extension.</span></div></div>
-          <div class="quick-step"><span class="qs-num">3</span><div><strong>Hit Check</strong><span>See blockers, fit % and flagged terms, then download your tailored CV, statement, cover letter and interview prep sheet.</span></div></div>
+          <div class="quick-step"><span class="qs-num">3</span><div><strong>Hit Check</strong><span>See dealbreakers, fit % and flagged terms, then download your tailored CV, statement, cover letter and interview prep sheet.</span></div></div>
         </div>
       </div>
 
@@ -594,7 +696,7 @@
           <button type="button" class="results-tab" data-pane="paneDocs" onclick="switchResultsTab('paneDocs')">&#128196; Documents &amp; Interview Prep</button>
         </div>
         <div id="paneResults" class="results-subpane active">
-        <div class="tier-kicker no-print">1 &middot; Verdict &amp; Role Overview</div>
+        <div class="tier-kicker tier-1 no-print">1 &middot; Verdict &amp; Role Overview</div>
         <div id="verdictBanner" class="verdict"></div>
 
         <div id="titleHint" class="finding amber" style="display:none;margin:0 0 12px">
@@ -620,53 +722,57 @@
           </details>
         </div>
 
-        <div class="tier-kicker no-print">2 &middot; Blockers, Validation &amp; Honest Fit</div>
-        <section class="card">
+        <div class="tier-kicker tier-2 no-print">2 &middot; Dealbreakers, Checks &amp; Honest Fit</div>
+        <section class="card no-print" id="fitOverviewCard">
           <h2>
-            <span class="h-title">Blockers &amp; Validation Checks</span>
+            <span class="h-title">Dealbreakers, Checks &amp; Honest Fit</span>
             <span id="originalLinkWrap"></span>
           </h2>
           <div id="commuteStrip" class="mb-10"></div>
-          <div id="blockersGroup" class="status-group blockers-group" style="display:none">
-            <h3 style="color:var(--red-ink)"><span class="emoji-bright" aria-hidden="true">🚫</span> Blockers Found</h3>
-            <ul id="blockersList" class="finding-list"></ul>
-          </div>
-          <details id="checksGroup" class="status-group checks-group">
-            <summary class="checks-summary"><span class="checks-chevron" aria-hidden="true">&#9654;</span><span class="emoji-bright" aria-hidden="true">✅</span><span>Validation Checks &amp; Notices <span class="muted fw-normal">(tap to expand)</span></span></summary>
-            <ul id="checksList" class="finding-list mt-8"></ul>
-          </details>
-        </section>
-
-        <section class="card">
-          <h2><span class="h-title">Honest CV Match</span></h2>
-          <div class="match-grid">
-            <div class="match-box">
-              <strong class="match-box-head proven">Proven in your CV</strong>
-              <div id="provenChips"></div>
+          <div class="fit-analysis-grid">
+            <div class="fit-col">
+              <div id="blockersGroup" class="status-group blockers-group" style="display:none">
+                <h3 style="color:var(--red-ink)"><span class="emoji-bright" aria-hidden="true">🚫</span> Dealbreakers &amp; Conflicts</h3>
+                <ul id="blockersList" class="finding-list"></ul>
+              </div>
+              <div id="checksGroup" class="status-group checks-group">
+                <h3><span class="emoji-bright" aria-hidden="true">✅</span> Validation Checks &amp; Notices</h3>
+                <ul id="checksList" class="finding-list"></ul>
+              </div>
             </div>
-            <div class="match-box">
-              <strong class="match-box-head missing">Asked by advert &mdash; not in your CV</strong>
-              <div id="missingChips"></div>
+            <div class="fit-col">
+              <div>
+                <h3 class="fit-subhead">Honest CV Match</h3>
+                <div class="match-grid">
+                  <div class="match-box">
+                    <strong class="match-box-head proven">Proven in your CV</strong>
+                    <div id="provenChips"></div>
+                  </div>
+                  <div class="match-box">
+                    <strong class="match-box-head missing">Asked by advert &mdash; not in your CV</strong>
+                    <div id="missingChips"></div>
+                  </div>
+                </div>
+                <div id="evidenceNotes" class="muted mt-10"></div>
+                <div id="matchGlossary"></div>
+              </div>
+              <div id="gapCard" class="fit-subsection" style="display:none">
+                <h3 class="fit-subhead">Gap Suggestions &mdash; confirm before we write</h3>
+                <p id="gapSummary" class="muted" style="margin:0 0 10px"></p>
+                <div id="gapList"></div>
+                <div class="gap-rebuild no-print" id="gapRebuildRow">
+                  <button type="button" class="subtle" onclick="rebuildWithGapAnswers()">Rebuild documents with my answers</button>
+                  <span id="gapRebuildHint" class="muted">Confirmed items are worked into your documents honestly; anything you can&#39;t do is never claimed.</span>
+                </div>
+              </div>
             </div>
-          </div>
-          <div id="evidenceNotes" class="muted mt-10"></div>
-          <div id="matchGlossary"></div>
-        </section>
-
-        <section class="card" id="gapCard" style="display:none">
-          <h2><span class="h-title">Gap Suggestions &mdash; confirm before we write</span></h2>
-          <p id="gapSummary" class="muted" style="margin:-4px 0 10px"></p>
-          <div id="gapList"></div>
-          <div class="gap-rebuild no-print" id="gapRebuildRow">
-            <button type="button" class="subtle" onclick="rebuildWithGapAnswers()">Rebuild documents with my answers</button>
-            <span id="gapRebuildHint" class="muted">Confirmed items are worked into your documents honestly; anything you can&#39;t do is never claimed.</span>
           </div>
         </section>
 
         </div>
 
         <div id="paneDocs" class="results-subpane">
-        <div class="tier-kicker no-print">3 &middot; Tailored Application Studio</div>
+        <div class="tier-kicker tier-3 no-print">3 &middot; Tailored Application Studio</div>
         <section class="card kit-card">
           <h2>
             <span class="h-title">Tailored Application Kit</span>
@@ -1149,6 +1255,12 @@ function extractUrlFromText(text) {
   const m = String(text || '').match(/https?:\/\/[^\s<>"')]+/i);
   return m ? m[0].replace(/[.,;]+$/, '') : '';
 }
+function updateFetchFullAdButton() {
+  const btn = document.getElementById('fetchFullAdBtn');
+  if (!btn) return;
+  const url = (document.getElementById('advertUrlInput')?.value || window._currentAdvertUrl || '').trim();
+  btn.style.display = /^https?:\/\//i.test(url) ? 'inline-flex' : 'none';
+}
 function resetAdvertContext() {
   INSPECT_REQ_ID++; SELECTED_JOB_ID = null; SELECTED_JOB_ORIGIN = null;
   window._currentAdvertUrl = ''; window._lastCheckedTitle = '';
@@ -1157,6 +1269,7 @@ function resetAdvertContext() {
   document.getElementById('advertUrlInput').value = '';
   const adFileEl = document.getElementById('adFile');
   if (adFileEl) adFileEl.value = '';
+  updateFetchFullAdButton();
   if (LIVE_JOBS.length) renderLiveResults();
   if (UPLOADED_JOBS.length) renderUploadedResults();
 }
@@ -1503,7 +1616,498 @@ async function fetchWithFallback(targetUrl, outerSignal = null) {
 function isMarkdownRelayText(txt) {
   const s = String(txt || '').trim();
   if (!s) return false;
-  return /^(?:Title|URL Source|Markdown Content):/m.test(s) || !/<(?:article|div|li|h[1-6]|vacancyDetails)\b/i.test(s);
+  return /^(?:Title|URL Source|Markdown Content):/m.test(s) || !/<(?:!doctype|html|head|body|script|article|div|li|h[1-6]|vacancyDetails)\b/i.test(s);
+}
+
+const JOB_TYPE_TOKEN_RE = /^(?:full[- ]?time|part[- ]?time|permanent|temporary|temp|fixed[- ]?term|contract|casual|zero[- ]?hours?|bank|apprenticeship|volunteer|locum|seasonal|internship|graduate|on[- ]?site|hybrid|remote|field[- ]?based|home[- ]?based|term[- ]?time)$/i;
+const JOB_TYPE_FIND_RE = /\b(?:full[- ]?time|part[- ]?time|permanent|temporary|fixed[- ]?term|contract|casual|zero[- ]?hours?|bank|apprenticeship|volunteer|locum|seasonal|on[- ]?site|hybrid|remote|field[- ]?based|term[- ]?time)\b/gi;
+const JOB_HOURS_LINE_RE = /\b\d+(?:\.\d+)?(?:\s*(?:-|to|\u2013)\s*\d+(?:\.\d+)?)?\s*(?:hours?|hrs?)(?:\s*(?:per|a|\/)\s*(?:week|wk|day)|\s*pw)?\b/i;
+
+function decodeHtmlEntitiesQuick(s) {
+  return String(s || '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&pound;/gi, '\u00a3')
+    .replace(/&#163;|&#x0*a3;/gi, '\u00a3')
+    .replace(/&#39;|&apos;|&rsquo;|&lsquo;/gi, "'")
+    .replace(/&quot;|&ldquo;|&rdquo;/gi, '"')
+    .replace(/&ndash;|&mdash;/gi, '-')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>');
+}
+
+function unglueJobText(raw) {
+  return decodeHtmlEntitiesQuick(raw || '')
+    .replace(/\r/g, '')
+    .replace(/(?<![A-Za-z])([a-z0-9)])(?=(?:Job Title|Rate of Pay|Salary Range|Salary|Pay|Wages|Contract Type|Contract|Type of Employment|Employment Type|Working Pattern|Working Hours|Hours|Shift Pattern|Shifts|Location|Workplace|Added on|Posted|Closing Date|Closes|Reference|Job Information|Role Overview|About (?:the|this) Role|Main Duties|Key Duties|Duties (?:\&|and) Responsibilities|Key Responsibilities|Person Specification|Essential Criteria|Key Requirements|Skills (?:\&|and) Experience|What We(?:'re|\s+are) Looking For|What We Offer)\b)/gi, '$1\n')
+    .replace(/([a-z0-9)])(?=(?:Job Title|Rate of Pay|Salary Range|Salary|Pay|Wages|Contract Type|Contract|Type of Employment|Employment Type|Working Pattern|Working Hours|Hours|Shift Pattern|Shifts|Location|Workplace|Added on|Posted|Closing Date|Closes|Reference|Qualifications|Requirements|Responsibilities|Benefits)\s*:)/gi, '$1\n')
+    .replace(/(?<!\b(?:of|for|per|on|to|in|the|and|&))\s+(?=(?:Job Title|Rate of Pay|Salary Range|Salary|Pay|Wages|Contract Type|Contract|Type of Employment|Employment Type|Working Pattern|Working Hours|Hours|Shift Pattern|Shifts|Location|Workplace|Added on|Posted|Closing Date|Closes|Reference)\s*:)/gi, '\n')
+    .replace(/([.:;!?]|\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}|\s)\s*(?=(?:Job Information|Role Overview|About (?:the|this) Role|Main Duties|Key Duties|Duties (?:\&|and) Responsibilities|Key Responsibilities|Responsibilities|Requirements|Qualifications|Person Specification|Essential Criteria|Key Requirements|Benefits|About the Role|The Role|What We(?:'re|\s+are) Looking For|What We Offer)(?:\s*[:\-–—]|\s+[A-Z•▪●-]))/g, '$1\n')
+    .replace(/\s*[•▪●◦‣]\s*/g, '\n• ')
+    .replace(/(^|\s)-(?=[A-Z][a-z]{2,})/g, '$1\n• ')
+    .replace(/([.:;!?])\s+[-–]\s+(?=[A-Z])/g, '$1\n• ');
+}
+
+function isPlausibleUkLocation(raw) {
+  const s = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!s || s.length < 2 || s.length > 95) return false;
+  if (/^\u00a3|\bper\s+(?:hour|annum|year|day|week)\b/i.test(s)) return false;
+  if (JOB_TYPE_TOKEN_RE.test(s) || /^(?:tbc|n\/a|unknown|various|uk)$/i.test(s)) return false;
+  if (/^(?:added on|posted|closing|apply|save|top job|featured|read more)/i.test(s)) return false;
+  if (GENERIC_JOB_META_RE.test(s)) return false;
+  return true;
+}
+
+function cleanJobLocationText(rawLoc, fallbackLoc = '') {
+  let s = decodeHtmlEntitiesQuick(rawLoc || '').replace(/\s+/g, ' ').trim();
+  s = s.replace(/^(?:location|workplace|site|where|town|based\s+in)\s*[:\-]\s*/i, '').trim();
+  s = s.replace(/\b(?:top\s+job|featured|new|promoted|easy\s+apply|apply\s+now|save\s+(?:this\s+)?job|closing\s+in\s+\d+\s+days?|closing\s+date\s*:[^|\n]+)\b[\s\S]*$/i, '').trim();
+  s = s.replace(/\b(?:salary|pay|rate\s+of\s+pay|contract|hours|posted|added\s+on)\s*:[\s\S]*$/i, '').trim();
+  s = s.replace(/\s*[\(\[]?\b\d+(?:\.\d+)?\s*(?:miles?|mi|km)\b(?:\s*(?:away|from\b[^)\]]*))?[\)\]]?/gi, '').trim();
+  s = s.replace(/\((?:on[- ]?site|hybrid|remote|field[- ]?based|full[- ]?time|part[- ]?time)\)/gi, '').trim();
+  s = s.replace(/^[,|\u00b7\-:\s]+|[,|\u00b7\-:\s]+$/g, '').trim();
+  const parts = s.split(/\s*,\s*/).map(p => p.trim()).filter(Boolean);
+  if (parts.length >= 2) {
+    const deduped = [];
+    for (const p of parts) {
+      const prev = deduped[deduped.length - 1] || '';
+      if (prev && (prev.toLowerCase() === p.toLowerCase() || (p.length <= 8 && prev.toLowerCase().includes(p.toLowerCase())))) continue;
+      deduped.push(p);
+    }
+    s = deduped.join(', ');
+  }
+  if (!isPlausibleUkLocation(s)) {
+    const fb = decodeHtmlEntitiesQuick(fallbackLoc || '').replace(/\s+/g, ' ').trim();
+    return isPlausibleUkLocation(fb) ? fb : 'Location TBC';
+  }
+  return s;
+}
+
+function cleanJobCompanyAndMeta(rawCompany, rawTitle = '', fallbackCompany = 'Employer') {
+  let s = decodeHtmlEntitiesQuick(rawCompany || '').replace(/\s+/g, ' ').trim();
+  let extractedLocation = '';
+  let extractedJobType = '';
+  s = s.replace(/^(?:employer|company|organisation|posted\s+by)\s*[:\-]\s*/i, '').trim();
+  s = s.replace(/^(?:\d{1,2}\s+[A-Za-z]+(?:\s+20\d{2})?\s+)?\bby\s+/i, '').trim();
+  s = s.replace(/\((On[- ]?site|Hybrid|Remote|Field[- ]?based)\)/gi, (_, mode) => {
+    extractedJobType = mode.trim();
+    return '';
+  }).replace(/\s+/g, ' ').trim();
+
+  // Split "Employer Name, Bromley" or "Mash Care - Bradford" when the tail is clearly a place.
+  const commaSplit = s.match(/^(.{2,65}?),\s*([A-Z][A-Za-z0-9\s.'()-]{2,45})$/);
+  if (commaSplit && !/\b(?:ltd|limited|llp|plc|inc|cic|trust|council|charity|mind|group|services|care|uk)\b$/i.test(commaSplit[2])) {
+    extractedLocation = commaSplit[2].trim();
+    s = commaSplit[1].trim();
+  } else {
+    const dashSplit = s.match(/^(.{2,60}?)\s+[-–]\s+([A-Z][A-Za-z0-9\s.'()-]{2,40})$/);
+    if (dashSplit && !/\b(?:ltd|limited|llp|plc|inc|cic|uk)\b/i.test(dashSplit[2]) && !/\b(?:north|south|east|west|central|uk|team|group|care|trust)\b$/i.test(dashSplit[2])) {
+      extractedLocation = dashSplit[2].trim();
+      s = dashSplit[1].trim();
+    }
+  }
+
+  s = s.replace(/^[,|\u00b7\-:\s]+|[,|\u00b7\-:\s]+$/g, '').trim();
+  const tl = String(rawTitle || '').trim().toLowerCase();
+  const bad = !s || s.length < 2 || s.length > 90 || GENERIC_JOB_META_RE.test(s) || /^(?:employer|company|not\s+disclosed|confidential|unknown|tbc)$/i.test(s) || (tl && s.toLowerCase() === tl);
+  return {
+    company: bad ? fallbackCompany : s,
+    extractedLocation: cleanJobLocationText(extractedLocation, '') === 'Location TBC' ? '' : cleanJobLocationText(extractedLocation, ''),
+    extractedJobType
+  };
+}
+
+function cleanJobSalaryText(rawPay) {
+  let s = decodeHtmlEntitiesQuick(rawPay || '').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  s = s.replace(/^(?:rate\s+of\s+pay|salary\s+range|salary|pay|wages|remuneration)\s*[:\-]\s*/i, '').trim();
+  s = s.replace(/\b(?:Contract|Type of Employment|Employment Type|Working Pattern|Hours|Location|Workplace|Posted|Added on|Closing)\s*:[\s\S]*$/i, '').trim();
+  s = s.replace(/\s*\|\s*(?:Full|Part)[- ]?time[\s\S]*$/i, '').trim();
+  s = s.replace(/^[,|\u00b7\-:\s]+|[,|\u00b7\-:\s]+$/g, '').trim();
+  if (!s || s.length > 75 || /^(?:not\s+(?:stated|specified|disclosed)|n\/a|tbc)$/i.test(s)) return '';
+  if (!/\u00a3|\d|competitive|negotiable|minimum\s+wage|living\s+wage/i.test(s)) return '';
+  return s.slice(0, 75);
+}
+
+function normalizeJobTypeToken(tok) {
+  const t = String(tok || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  if (/^full[- ]?time$/i.test(t)) return 'Full-time';
+  if (/^part[- ]?time$/i.test(t)) return 'Part-time';
+  if (/^fixed[- ]?term$/i.test(t)) return 'Fixed-term';
+  if (/^on[- ]?site$/i.test(t)) return 'On-site';
+  if (/^field[- ]?based$/i.test(t)) return 'Field-based';
+  if (/^home[- ]?based$/i.test(t)) return 'Remote';
+  if (/^contractor?$/i.test(t)) return 'Contract';
+  if (/^temp(?:orary)?$/i.test(t)) return 'Temporary';
+  if (/^perm(?:anent)?$/i.test(t)) return 'Permanent';
+  if (/^zero[- ]?hours?$/i.test(t)) return 'Zero-hours';
+  if (/^hours?\s*per\s*week$/i.test(t)) return '';
+  const hrs = t.match(/^(\d+(?:\.\d+)?(?:\s*(?:-|to|\u2013)\s*\d+(?:\.\d+)?)?)\s*(?:hours?|hrs?)\s*(?:per\s*week|a\s*week|\/\s*wk|pw)?$/i);
+  if (hrs) return `${hrs[1].replace(/\s+/g, '')} hrs/wk`;
+  if (/^(?:remote|hybrid|bank|casual|apprenticeship|volunteer|locum|seasonal|term[- ]?time)$/i.test(t)) {
+    return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+  }
+  return t.length <= 36 ? t : '';
+}
+
+function cleanJobTypeText(...inputs) {
+  const tokens = [];
+  const seen = new Set();
+  for (const inp of inputs) {
+    if (!inp) continue;
+    const arr = Array.isArray(inp) ? inp : [inp];
+    for (const raw of arr) {
+      let s = decodeHtmlEntitiesQuick(String(raw || '')).replace(/\s+/g, ' ').trim();
+      s = s.replace(/^(?:contract\s*(?:type)?|type\s+of\s+employment|employment\s+type|working\s+pattern|job\s+type|hours|work\s+mode)\s*[:\-]\s*/i, '').trim();
+      if (!s) continue;
+      const pieces = s.split(/\s*[·|,;/]\s*/).flatMap(seg => {
+        if (JOB_HOURS_LINE_RE.test(seg) && seg.length <= 30) return [seg];
+        const found = seg.match(JOB_TYPE_FIND_RE);
+        if (found && seg.replace(JOB_TYPE_FIND_RE, '').replace(/[\s,.-]+/g, '').length <= 3) return found;
+        return seg.length <= 32 ? [seg] : (found || []);
+      });
+      for (const p of pieces) {
+        const norm = normalizeJobTypeToken(p);
+        if (!norm) continue;
+        const k = norm.toLowerCase();
+        if (seen.has(k)) continue;
+        seen.add(k);
+        tokens.push(norm);
+      }
+    }
+  }
+  return tokens.slice(0, 4).join(' · ');
+}
+
+function cleanJobDateText(rawDate, kind = 'posted') {
+  let s = decodeHtmlEntitiesQuick(rawDate || '').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  if (kind === 'posted') s = s.replace(/^(?:added\s+on|posted\s+on|posted|date\s+posted|published)\s*[:\-]?\s*/i, '').trim();
+  else s = s.replace(/^(?:closing\s+date|closes(?:\s+on)?|expires(?:\s+on)?|valid\s+through)\s*[:\-]?\s*/i, '').trim();
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:T|$|\s)/);
+  if (iso) {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const mi = parseInt(iso[2], 10) - 1;
+    if (mi >= 0 && mi < 12) return `${parseInt(iso[3], 10)} ${months[mi]} ${iso[1]}`;
+  }
+  if (s.length > 40) return s.slice(0, 40).trim();
+  return s;
+}
+
+function extractJobAttributesFromText(rawText, seed = {}) {
+  const unglued = unglueJobText(rawText || '');
+  const lines = unglued
+    .split('\n')
+    .flatMap(l => l.split(/\s*[·|]\s*(?=(?:Job Title|Role|Rate of Pay|Salary Range|Salary|Pay|Wages|Contract|Type of Employment|Hours|Location|Workplace|Employer|Company|Organisation|Added on|Posted|Closing|Closes|\u00a3|\d+\s*(?:days?|hrs?|hours?|weeks?)\s+ago\b|(?:Full|Part)[- ]?time|Permanent|Temporary|Fixed[- ]?term|Hybrid|Remote|On[- ]?site|Field[- ]?based)\b)/i))
+    .map(l => l.trim())
+    .filter(Boolean);
+  let title = decodeHtmlEntitiesQuick(seed.title || '').replace(/\s+/g, ' ').trim();
+  if (/^(?:uploaded job advert|untitled role)$/i.test(title)) title = '';
+  let company = decodeHtmlEntitiesQuick(seed.company || '').replace(/\s+/g, ' ').trim();
+  if (/^(?:employer not named|employer)$/i.test(company)) company = '';
+  let location = decodeHtmlEntitiesQuick(seed.location || '').replace(/\s+/g, ' ').trim();
+  if (/^location tbc$/i.test(location)) location = '';
+  let salary = cleanJobSalaryText(seed.salary || seed.payText || '');
+  const jobTypeParts = seed.jobType ? [seed.jobType] : [];
+  let postedDate = cleanJobDateText(seed.postedDate || '', 'posted');
+  let closingDate = cleanJobDateText(seed.closingDate || '', 'closing');
+
+  for (const rawLine of lines.slice(0, 40)) {
+    const line = rawLine.replace(/^[•▪·●◦‣*\-–—]\s+/, '').trim();
+    if (!line) continue;
+    if (!closingDate && /\bclosing\s+(?:in\s+\d+\s+days?|on\s+[^|\n,]{3,30})/i.test(line)) {
+      const cm = line.match(/\bclosing\s+(?:in\s+\d+\s+days?|on\s+[^|\n,]{3,30})/i);
+      if (cm) closingDate = cleanJobDateText(cm[0], 'closing');
+    }
+    const kv = line.match(/^(Job Title|Role|Rate of Pay|Salary Range|Salary|Pay|Wages|Contract Type|Contract|Type of Employment|Employment Type|Working Pattern|Working Hours|Hours|Shift Pattern|Shifts|Location|Workplace|Site|Employer|Company|Organisation|Added on|Posted|Closing Date|Closes)\s*:\s*(.+)$/i);
+    if (kv) {
+      const lbl = kv[1].toLowerCase();
+      const val = kv[2].trim();
+      if ((lbl === 'job title' || lbl === 'role') && !title) title = val;
+      else if ((lbl === 'employer' || lbl === 'company' || lbl === 'organisation') && (!company || /^employer\s+on\s+/i.test(company))) company = val;
+      else if (lbl === 'location' || lbl === 'workplace' || lbl === 'site') {
+        const cleaned = cleanJobLocationText(val, '');
+        if (cleaned !== 'Location TBC' && (!location || location === seed.fallbackLoc || cleaned.length > location.length)) location = cleaned;
+      } else if (lbl === 'rate of pay' || lbl === 'salary range' || lbl === 'salary' || lbl === 'pay' || lbl === 'wages') {
+        const cleanedPay = cleanJobSalaryText(val);
+        if (cleanedPay && (!salary || /hourly|per\s+hour|\d/.test(cleanedPay))) salary = cleanedPay;
+      } else if (/contract|employment|working|hours|shift/.test(lbl)) {
+        jobTypeParts.push(val);
+      } else if ((lbl === 'added on' || lbl === 'posted') && !postedDate) {
+        postedDate = cleanJobDateText(val, 'posted');
+      } else if ((lbl === 'closing date' || lbl === 'closes') && !closingDate) {
+        closingDate = cleanJobDateText(val, 'closing');
+      }
+      continue;
+    }
+
+    if (!postedDate && /^(?:added\s+on|posted)\b/i.test(line) && line.length <= 50) {
+      postedDate = cleanJobDateText(line, 'posted');
+      continue;
+    }
+    if (!salary && /\u00a3[\d,.]+/.test(line) && line.length <= 75) {
+      salary = cleanJobSalaryText(line);
+    }
+    const modeOnly = line.split(/\s*[·|,]\s*|\s+(?=(?:Permanent|Temporary|Full[- ]?time|Part[- ]?time|Field[- ]?based|On[- ]?site|Hybrid|Remote|Contract|Fixed[- ]?term|Bank|Apprenticeship)\b)/i).filter(Boolean);
+    if (modeOnly.length && modeOnly.every(tok => JOB_TYPE_TOKEN_RE.test(tok.trim()) || JOB_HOURS_LINE_RE.test(tok.trim()))) {
+      jobTypeParts.push(line);
+    }
+  }
+
+  const compRes = cleanJobCompanyAndMeta(company, title, seed.defaultCompany || 'Employer');
+  company = compRes.company;
+  const barePcSeed = !location || location === seed.fallbackLoc || (/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(location.trim()));
+  if (compRes.extractedLocation && barePcSeed) location = compRes.extractedLocation;
+  if (compRes.extractedJobType) jobTypeParts.push(compRes.extractedJobType);
+
+  return {
+    title: title || 'Untitled role',
+    company,
+    location: cleanJobLocationText(location, seed.fallbackLoc || ''),
+    salary,
+    jobType: cleanJobTypeText(jobTypeParts),
+    postedDate,
+    closingDate
+  };
+}
+
+function stripMetadataFromDescription(rawText, meta = {}) {
+  const unglued = unglueJobText(rawText || '');
+  if (!unglued.trim()) return '';
+  const escRe = (v) => String(v || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const titleLow = String(meta.title || '').trim().toLowerCase();
+  const compLow = String(meta.company || '').trim().toLowerCase();
+  const locLow = String(meta.location || '').trim().toLowerCase();
+  const salLow = String(meta.salary || meta.payText || '').trim().toLowerCase();
+  const locShort = locLow.split(',')[0].trim();
+
+  const metaKeyLineRe = /^(?:Job Title|Role|Rate of Pay|Salary Range|Salary|Pay|Wages|Contract Type|Contract|Type of Employment|Employment Type|Working Pattern|Working Hours|Hours|Shift Pattern|Shifts|Location|Workplace|Site|Reference|Ref|Employer|Company|Organisation|Department|Added on|Posted|Posted on|Date Posted|Closing Date|Closes|Closing|Apply before)\s*:\s*.+$/i;
+  const chromeLineRe = /^(?:top job|featured|new|promoted|easy apply|apply now|apply today|save job|save this job|save to favou?rites|read more|show more|view job|share|hide|report this job|similar jobs)$/i;
+  const dateStampLineRe = /^(?:added\s+on\s+.+|posted\s+(?:on\s+)?.+|closing\s+(?:in\s+\d+\s+days?|on\s+.+|date\s*:.+)|\d+\s*(?:hrs?|hours?|mins?|minutes?|days?|weeks?|months?)\s+ago(?:\s+by\s+.+)?)$/i;
+
+  const kept = [];
+  const rawLines = unglued
+    .split('\n')
+    .flatMap(l => {
+      if (/\s[·|]\s/.test(l) && /^(?:Employer|Company|Location|Salary|Pay|Posted|Added on|Closing|Job Title)\s*:/i.test(l.trim())) {
+        return l.split(/\s*[·|]\s*/);
+      }
+      return [l];
+    })
+    .map(l => l.trim())
+    .filter(Boolean);
+  for (let line of rawLines) {
+    const bare = line.replace(/^[•▪·●◦‣*\-–—]\s+/, '').trim();
+    if (!bare || chromeLineRe.test(bare)) continue;
+
+    // Strip composite search-card header prefix echoes like:
+    // "Location: TN9 2BN Top job Closing in 2 days Mental Health Advisor South East London Mind, Bromley (On-site) Supporting clients..."
+    if (/^(?:Location|Workplace)\s*:/i.test(bare) && (
+      (titleLow && bare.toLowerCase().includes(titleLow))
+      || /\b(?:top\s+job|featured|closing\s+in\s+\d+\s+days?)\b/i.test(bare)
+    )) {
+      let cleanedHeader = bare
+        .replace(/^(?:Location|Workplace)\s*:\s*[^\n]{2,70}?(?=\b(?:Top\s+job|Featured|Closing\s+in)\b|$)/i, ' ')
+        .replace(/\b(?:Top\s+job|Featured|Easy\s+Apply|Save\s+(?:this\s+)?job|Closing\s+in\s+\d+\s+days?)\b/gi, ' ');
+      if (titleLow && meta.title) cleanedHeader = cleanedHeader.replace(new RegExp(escRe(meta.title), 'gi'), ' ');
+      if (compLow && meta.company) cleanedHeader = cleanedHeader.replace(new RegExp(escRe(meta.company) + '(?:\\s*,\\s*[A-Za-z][A-Za-z\\s-]{1,35})?', 'gi'), ' ');
+      if (locLow && meta.location) cleanedHeader = cleanedHeader.replace(new RegExp(escRe(meta.location), 'gi'), ' ');
+      if (locShort && locShort.length >= 3) cleanedHeader = cleanedHeader.replace(new RegExp('\\b' + escRe(locShort) + '\\b', 'gi'), ' ');
+      cleanedHeader = cleanedHeader.replace(/\((?:On[- ]?site|Hybrid|Remote|Field[- ]?based)\)/gi, ' ').replace(/^[\s,|\u00b7\-:]+/, '').replace(/\s+/g, ' ').trim();
+      if (!cleanedHeader || cleanedHeader.length < 18) continue;
+      line = cleanedHeader;
+    }
+
+    const stripped = line.replace(/^[•▪·●◦‣*\-–—]\s+/, '').trim();
+    if (metaKeyLineRe.test(stripped)) continue;
+    if (dateStampLineRe.test(stripped) && stripped.length <= 65) continue;
+
+    const low = stripped.toLowerCase();
+    if (low === titleLow || low === compLow || low === locLow || (locShort && low === locShort) || (salLow && low === salLow)) continue;
+    if (/^employer\s+on\s+/i.test(stripped)) continue;
+    if (compLow && locShort && (low === `${compLow}, ${locShort}` || low === `${compLow} - ${locShort}` || low === `${compLow} · ${locShort}`)) continue;
+    if (/^\u00a3[\d,.]+(?:\s*(?:-|to|\u2013)\s*\u00a3?[\d,.]+)?(?:\s*(?:per|an|a)\s*(?:hour|annum|year|day|week)|\/(?:hr|yr|wk))?(?:\s*\+\s*[^.\n]{0,30})?$/i.test(stripped) && stripped.length <= 75) continue;
+    if (/^(?:competitive|negotiable|salary\s+competitive)\s*(?:salary|pay)?$/i.test(stripped)) continue;
+
+    const pureModes = stripped.split(/\s*[·|,]\s*|\s+(?=(?:Permanent|Temporary|Full[- ]?time|Part[- ]?time|Field[- ]?based|On[- ]?site|Hybrid|Remote|Contract|Fixed[- ]?term|Bank|Apprenticeship)\b)/i).filter(Boolean);
+    if (pureModes.length && pureModes.every(tok => JOB_TYPE_TOKEN_RE.test(tok.trim()) || JOB_HOURS_LINE_RE.test(tok.trim()))) continue;
+
+    kept.push(line);
+  }
+  return kept.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function normalizeScrapedJobItem(raw, defaults = {}) {
+  const attrs = extractJobAttributesFromText(raw.description || '', {
+    title: raw.title,
+    company: raw.company,
+    location: raw.location,
+    salary: raw.salary || raw.payText,
+    jobType: raw.jobType,
+    postedDate: raw.postedDate,
+    closingDate: raw.closingDate,
+    fallbackLoc: defaults.fallbackLoc || '',
+    defaultCompany: defaults.defaultCompany || 'Employer'
+  });
+  const description = stripMetadataFromDescription(raw.description || '', {
+    title: attrs.title,
+    company: attrs.company,
+    location: attrs.location,
+    salary: attrs.salary
+  });
+  return {
+    ...raw,
+    id: raw.id || `${(defaults.source || raw.source || 'job').toLowerCase().replace(/[^a-z]/g, '')}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    source: raw.source || defaults.source || 'Job Board',
+    title: attrs.title,
+    company: attrs.company,
+    location: attrs.location,
+    salary: attrs.salary,
+    payText: attrs.salary,
+    jobType: attrs.jobType,
+    postedDate: attrs.postedDate,
+    closingDate: attrs.closingDate,
+    url: String(raw.url || '').trim(),
+    description
+  };
+}
+
+function formatJsonLdSalary(baseSalary) {
+  if (!baseSalary) return '';
+  if (typeof baseSalary === 'string') return cleanJobSalaryText(baseSalary);
+  const valObj = (baseSalary.value && typeof baseSalary.value === 'object') ? baseSalary.value : baseSalary;
+  const min = valObj.minValue ?? valObj.value ?? baseSalary.minValue ?? baseSalary.value;
+  const max = valObj.maxValue ?? baseSalary.maxValue;
+  const unitRaw = String(valObj.unitText || baseSalary.unitText || '').toLowerCase();
+  const unit = /hour/.test(unitRaw) ? ' per hour' : /year|annum/.test(unitRaw) ? ' per annum' : /day/.test(unitRaw) ? ' per day' : /week/.test(unitRaw) ? ' per week' : '';
+  if (min !== undefined && min !== null && min !== '') {
+    const fmt = (n) => {
+      const num = Number(n);
+      return Number.isFinite(num) ? (num >= 1000 ? num.toLocaleString('en-GB') : String(num)) : String(n);
+    };
+    const range = (max !== undefined && max !== null && max !== '' && String(max) !== String(min))
+      ? `\u00a3${fmt(min)} - \u00a3${fmt(max)}`
+      : `\u00a3${fmt(min)}`;
+    return cleanJobSalaryText(`${range}${unit}`);
+  }
+  return '';
+}
+
+function formatJsonLdLocation(jobLoc, fallbackLoc = '') {
+  if (!jobLoc) return fallbackLoc;
+  const arr = Array.isArray(jobLoc) ? jobLoc : [jobLoc];
+  for (const locObj of arr) {
+    if (!locObj) continue;
+    if (typeof locObj === 'string') return cleanJobLocationText(locObj, fallbackLoc);
+    const addr = locObj.address && typeof locObj.address === 'object' ? locObj.address : locObj;
+    const parts = [addr.addressLocality, addr.addressRegion, addr.postalCode].map(x => String(x || '').trim()).filter(Boolean);
+    if (parts.length) return cleanJobLocationText(parts.join(', '), fallbackLoc);
+    if (locObj.name) return cleanJobLocationText(locObj.name, fallbackLoc);
+  }
+  return fallbackLoc;
+}
+
+function extractJsonLdJobPostings(html, doc, opts = {}) {
+  const { source, origin, urlRe, fallbackLoc = '', defaultCompany = 'Employer' } = opts;
+  const rawBlocks = [];
+  if (doc && typeof doc.querySelectorAll === 'function') {
+    for (const el of Array.from(doc.querySelectorAll('script[type="application/ld+json"]'))) {
+      if (el.textContent) rawBlocks.push(el.textContent);
+    }
+  }
+  if (!rawBlocks.length && html) {
+    const scRe = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+    let m;
+    while ((m = scRe.exec(html)) !== null) {
+      if (m[1]) rawBlocks.push(m[1]);
+    }
+  }
+
+  const postings = [];
+  const collect = (node, depth = 0) => {
+    if (!node || depth > 8 || postings.length >= 25) return;
+    if (Array.isArray(node)) { for (const x of node) collect(x, depth + 1); return; }
+    if (typeof node !== 'object') return;
+    const typeVal = Array.isArray(node['@type']) ? node['@type'].join(' ') : String(node['@type'] || '');
+    if (/JobPosting/i.test(typeVal) && (node.title || node.name)) {
+      postings.push(node);
+      return;
+    }
+    if (/ItemList/i.test(typeVal) && Array.isArray(node.itemListElement)) {
+      for (const entry of node.itemListElement) {
+        if (entry && typeof entry === 'object') collect(entry.item || entry, depth + 1);
+      }
+      return;
+    }
+    if (Array.isArray(node['@graph'])) collect(node['@graph'], depth + 1);
+    for (const k of Object.keys(node)) {
+      if (k !== '@context' && typeof node[k] === 'object') collect(node[k], depth + 1);
+    }
+  };
+  for (const b of rawBlocks) {
+    try { collect(JSON.parse(b.trim())); } catch {}
+  }
+
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < postings.length && out.length < 20; i++) {
+    const jp = postings[i];
+    const title = decodeHtmlEntitiesQuick(jp.title || jp.name || '').replace(/\s+/g, ' ').trim();
+    if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
+    let url = String(jp.url || jp.sameAs || jp['@id'] || '').trim();
+    if (url.startsWith('/') && origin) url = origin + url;
+    if (urlRe && url && !urlRe.test(url)) continue;
+    const dedupKey = (url || `${title}|${i}`).toLowerCase();
+    if (seen.has(dedupKey)) continue;
+    seen.add(dedupKey);
+    const company = String(jp.hiringOrganization?.name || jp.hiringOrganization || defaultCompany).trim();
+    const isRemote = /TELECOMMUTE/i.test(String(jp.jobLocationType || ''));
+    const location = isRemote && !jp.jobLocation ? 'Remote' : formatJsonLdLocation(jp.jobLocation, fallbackLoc);
+    const salary = formatJsonLdSalary(jp.baseSalary || jp.estimatedSalary);
+    const empType = cleanJobTypeText(jp.employmentType, isRemote ? 'Remote' : '');
+    const postedDate = cleanJobDateText(jp.datePosted || '', 'posted');
+    const closingDate = cleanJobDateText(jp.validThrough || '', 'closing');
+    const description = stripHtmlTags(jp.description || '');
+    out.push(normalizeScrapedJobItem({
+      id: `${source.toLowerCase().replace(/[^a-z]/g, '')}_ld_${i}_${Date.now()}`,
+      source,
+      title,
+      company,
+      location,
+      salary,
+      jobType: empType,
+      postedDate,
+      closingDate,
+      url,
+      description
+    }, { source, fallbackLoc, defaultCompany }));
+  }
+  return out;
+}
+
+function extractAnchorContextSnippet(html, matchStart, matchEnd, meta = {}) {
+  const before = html.slice(Math.max(0, matchStart - 450), matchStart);
+  const after = html.slice(matchEnd, Math.min(html.length, matchEnd + 1500));
+  const stopBefore = Math.max(before.lastIndexOf('<article'), before.lastIndexOf('<li'), before.lastIndexOf('</article>'), before.lastIndexOf('</li>'));
+  const localBefore = stopBefore >= 0 ? before.slice(stopBefore) : before;
+  let cutAfter = after.length;
+  for (const marker of ['</article>', '</li>', '<article', '<a ']) {
+    const idx = after.indexOf(marker);
+    if (idx > 60 && idx < cutAfter) cutAfter = idx;
+  }
+  const chunk = `${localBefore} ${after.slice(0, cutAfter)}`;
+  return stripHtmlTags(chunk);
+}
+
+function extractCleanCardBody(cardEl, removeSelectors = []) {
+  if (!cardEl || typeof cardEl.cloneNode !== 'function') return '';
+  const bodyClone = cardEl.cloneNode(true);
+  const defaultNoise = ['button', 'script', 'style', 'noscript', 'svg', 'header', '[class*="save"]', '[class*="badge"]', '[class*="tag"]', '[class*="posted"]', '[class*="salary"]', '[class*="location"]', '[class*="company"]', '[class*="organisation"]', '[data-qa*="metadata"]', '[data-qa*="posted"]', '[data-qa*="badges"]', '[data-at*="company"]', '[data-at*="location"]', '[data-at*="salary"]', '[data-at*="timeago"]', 'h1', 'h2', 'h3'];
+  for (const sel of [...defaultNoise, ...removeSelectors]) {
+    try { bodyClone.querySelectorAll(sel).forEach(el => el.remove()); } catch {}
+  }
+  return extractHtmlTextWithBreaks(bodyClone);
 }
 
 function parseMarkdownJobListings(rawText, opts) {
@@ -1529,7 +2133,7 @@ function parseMarkdownJobListings(rawText, opts) {
       seen.add(href.toLowerCase());
 
       const ctxLines = [];
-      for (let j = i + 1; j < Math.min(lines.length, i + 8); j++) {
+      for (let j = i + 1; j < Math.min(lines.length, i + 35); j++) {
         const nxt = lines[j].trim();
         if (!nxt) continue;
         if (/^#{1,4}\s/.test(nxt) || (linkRe.test(nxt) && urlRe.test(nxt))) break;
@@ -1537,52 +2141,131 @@ function parseMarkdownJobListings(rawText, opts) {
         if (stripped && !GENERIC_JOB_META_RE.test(stripped)) ctxLines.push(stripped);
       }
 
-      const payLine = ctxLines.find(l => /\u00a3[\d,.]+|competitive/i.test(l)) || '';
-      const closeLine = ctxLines.find(l => /closing\s+date/i.test(l)) || '';
+      const rawPayLine = ctxLines.find(l => /\u00a3[\d,.]+|competitive/i.test(l) && l.length < 85) || '';
+      const inlinePayMatch = !rawPayLine ? (ctxLines.join(' ').match(/(?:rate of pay|salary|pay)\s*:\s*([^\n]{3,55}?\u00a3[\d,.]+[^\n]{0,25}|\u00a3[\d,.]+(?:\s*(?:-|to|\u2013)\s*\u00a3?[\d,.]+)?(?:\s*(?:per|an|a)\s*(?:hour|annum|year|day|week)|\/(?:hr|yr))?)/i) || [])[1] || '' : '';
+      const payLine = (rawPayLine || inlinePayMatch || '').replace(/\b(?:Contract|Type of Employment|Hours|Location)\s*:[\s\S]*$/i, '').trim();
+      const closeLine = ctxLines.find(l => /closing\s+(?:date|in)/i.test(l) && l.length < 60) || '';
+      const postLine = ctxLines.find(l => /^(?:added\s+on|posted)\b/i.test(l) && l.length < 60) || '';
+      const typeLines = ctxLines.filter(l => CARD_META_RE.test(l) && l.length < 70);
       const empLine = ctxLines.find(l => /^(?:employer|company|posted by)\s*:/i.test(l))?.replace(/^(?:employer|company|posted by)\s*:\s*/i, '').trim()
-        || ctxLines.find(l => !/\u00a3|posted|closing/i.test(l) && !CARD_META_RE.test(l) && l.length >= 2 && l.length <= 55) || '';
+        || ctxLines.find(l => !/\u00a3|posted|closing/i.test(l) && !CARD_META_RE.test(l) && l.length >= 2 && l.length <= 65) || '';
       const locLine = ctxLines.find(l => /^location\s*:/i.test(l))?.replace(/^location\s*:\s*/i, '').trim()
         || ctxLines.find(l => l !== empLine && !/\u00a3|posted|closing/i.test(l) && !CARD_META_RE.test(l) && (/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b|,\s*(?:UK|England|Scotland|Wales|Kent|London)/i.test(l) || (l.length >= 3 && l.length <= 42))) || fallbackLoc;
 
-      out.push({
+      out.push(normalizeScrapedJobItem({
         id: `${source.toLowerCase().replace(/[^a-z]/g, '')}_md_${out.length}_${Date.now()}`,
         source,
         title: cleanTitle,
         company: empLine || defaultCompany,
         location: locLine || fallbackLoc,
-        payText: payLine.replace(/^salary\s*:\s*/i, '').trim(),
-        closingDate: closeLine.replace(/^closing\s+date\s*:\s*/i, '').trim(),
+        salary: payLine,
+        jobType: typeLines.join(' · '),
+        postedDate: postLine,
+        closingDate: closeLine,
         url: href,
-        description: [cleanTitle, empLine, locLine ? `Location: ${locLine}` : '', payLine, ...ctxLines].filter(Boolean).join('\n')
-      });
+        description: ctxLines.filter(l => l !== payLine && l !== closeLine && l !== postLine && l !== empLine && l !== locLine).join('\n')
+      }, { source, fallbackLoc, defaultCompany }));
       break;
     }
   }
   return out;
 }
 
+function extractHtmlTextWithBreaks(el) {
+  if (!el) return '';
+  if (!el.childNodes || !el.childNodes.length) return String(el.textContent || '');
+  const blockTags = new Set(['P', 'DIV', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TR', 'DT', 'DD', 'SECTION', 'ARTICLE', 'UL', 'OL', 'BR', 'BLOCKQUOTE']);
+  const spaceTags = new Set(['TD', 'TH', 'SPAN']);
+  const parts = [];
+  const walk = (node) => {
+    if (!node) return;
+    if (node.nodeType === 3) {
+      const t = (node.nodeValue || '').replace(/[ \t\r\n]+/g, ' ');
+      if (t) parts.push(t);
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    const tag = (node.tagName || '').toUpperCase();
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG' || tag === 'NOSCRIPT' || tag === 'BUTTON') return;
+    const isBlock = blockTags.has(tag);
+    if (isBlock) parts.push('\n');
+    if (tag === 'LI') parts.push('• ');
+    if (tag === 'BR') return;
+    for (const ch of Array.from(node.childNodes || [])) walk(ch);
+    if (isBlock) parts.push('\n');
+    else if (spaceTags.has(tag)) parts.push(' ');
+  };
+  walk(el);
+  return parts.join('').replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]+/g, '\n').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 function stripHtmlTags(s) {
-  return String(s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&pound;/gi, '\u00a3').replace(/\s+/g, ' ').trim();
+  return String(s || '')
+    .replace(/<(style|script|svg|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<li\b[^>]*>/gi, '\n• ')
+    .replace(/<\/(?:p|div|li|h[1-6]|tr|dt|dd|section|article|blockquote|ul|ol)\s*>|<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&pound;/gi, '\u00a3')
+    .replace(/&#163;|&#x0*a3;/gi, '\u00a3')
+    .replace(/&#39;|&apos;|&rsquo;|&lsquo;/gi, "'")
+    .replace(/&quot;|&ldquo;|&rdquo;/gi, '"')
+    .replace(/&ndash;|&mdash;/gi, '-')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/[ \t\r]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 async function fetchNhsJobs(kw, loc, rad, signal = null) {
   const p = new URLSearchParams();
   p.set('keyword', kw || ''); p.set('location', loc); p.set('distance', rad);
   const xmlText = await fetchWithFallback(`https://www.jobs.nhs.uk/api/v1/search_xml?${p.toString()}`, signal);
+  if (isMarkdownRelayText(xmlText)) {
+    return parseMarkdownJobListings(xmlText, { source: 'NHS Jobs', origin: 'https://www.jobs.nhs.uk', urlRe: /(?:jobs\.nhs\.uk)?\/candidate\/jobadvert\/[A-Za-z0-9-]+/i, fallbackLoc: loc, defaultCompany: 'NHS' });
+  }
   const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
-  if (doc.querySelector('parsererror')) throw new Error('NHS XML feed returned invalid response');
-  return Array.from(doc.querySelectorAll('vacancyDetails, vacancy, item')).slice(0, 25).map((n, idx) => {
+  const hasXmlErr = typeof doc.querySelector === 'function' ? Boolean(doc.querySelector('parsererror')) : /<(?:!doctype|html|head|body|script)\b/i.test(xmlText);
+  if (hasXmlErr) {
+    const htmlDoc = new DOMParser().parseFromString(xmlText, 'text/html');
+    const ldOut = extractJsonLdJobPostings(xmlText, htmlDoc, { source: 'NHS Jobs', origin: 'https://www.jobs.nhs.uk', fallbackLoc: loc, defaultCompany: 'NHS' });
+    if (ldOut.length) return ldOut;
+    throw new Error('NHS XML feed returned invalid response');
+  }
+  const xmlOut = Array.from(doc.querySelectorAll('vacancyDetails, vacancy, item')).slice(0, 25).map((n, idx) => {
     const txt = (sel) => (n.querySelector(sel)?.textContent || '').trim();
     const title = txt('title') || txt('jobTitle');
     const company = txt('employer') || txt('employerName') || 'NHS';
     const locations = Array.from(n.querySelectorAll('location')).map(x => x.textContent.trim()).filter(Boolean).join(', ') || txt('town') || loc;
     const payText = txt('salary') || txt('salaryRange');
-    const contractType = txt('type');
+    const contractType = [txt('type'), txt('contractType'), txt('workingPattern'), txt('hours')].filter(Boolean).join(' · ');
+    const postedDate = txt('postDate') || txt('datePosted') || txt('pubDate');
     const closingDate = txt('closeDate') || txt('closingDate');
     const url = txt('url') || txt('link');
     const desc = stripHtmlTags(txt('description') || txt('summary') || '');
-    return { id: `nhs_${idx}_${Date.now()}`, source: 'NHS Jobs', title, company, location: locations, payText, closingDate, url, description: [title, company, locations ? `Location: ${locations}` : '', payText ? `Salary: ${payText}` : '', contractType ? `Contract: ${contractType}` : '', desc].filter(Boolean).join('\n') };
-  }).filter(x => x.title);
+    return normalizeScrapedJobItem({
+      id: `nhs_${idx}_${Date.now()}`,
+      source: 'NHS Jobs',
+      title,
+      company,
+      location: locations,
+      salary: payText,
+      jobType: contractType,
+      postedDate,
+      closingDate,
+      url,
+      description: desc
+    }, { source: 'NHS Jobs', fallbackLoc: loc, defaultCompany: 'NHS' });
+  }).filter(x => x.title && x.title !== 'Untitled role');
+  if (!xmlOut.length) {
+    const htmlDoc = new DOMParser().parseFromString(xmlText, 'text/html');
+    const ldOut = extractJsonLdJobPostings(xmlText, htmlDoc, { source: 'NHS Jobs', origin: 'https://www.jobs.nhs.uk', fallbackLoc: loc, defaultCompany: 'NHS' });
+    if (ldOut.length) return ldOut;
+  }
+  return xmlOut;
 }
 
 async function fetchReedJobs(kw, loc, rad, hrs, signal = null) {
@@ -1616,31 +2299,66 @@ async function fetchReedJobs(kw, loc, rad, hrs, signal = null) {
           const payText = String(j.salary || j.displaySalary || (j.minimumSalary ? `\u00a3${j.minimumSalary}${j.maximumSalary ? ' - \u00a3' + j.maximumSalary : ''}` : '')).trim();
           let url = String(j.jobUrl || (j.jobId ? `/jobs/job/${j.jobId}` : '')).trim();
           if (url && url.startsWith('/')) url = 'https://www.reed.co.uk' + url;
+          const jobType = cleanJobTypeText(j.contractType, j.fullTime ? 'Full-time' : '', j.partTime ? 'Part-time' : '', j.workFromHomeType);
+          const postedDate = j.datePosted || j.displayDate || '';
           const desc = stripHtmlTags(j.jobDescription || j.description || '');
-          return { id: `reed_${i}_${Date.now()}`, source: 'Reed', title, company, location: locationText, payText, closingDate: String(j.expirationDate || '').trim(), url, description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', j.contractType || '', desc].filter(Boolean).join('\n') };
-        }).filter(x => x.title);
+          return normalizeScrapedJobItem({
+            id: `reed_${i}_${Date.now()}`,
+            source: 'Reed',
+            title,
+            company,
+            location: locationText,
+            salary: payText,
+            jobType,
+            postedDate,
+            closingDate: String(j.expirationDate || '').trim(),
+            url,
+            description: desc
+          }, { source: 'Reed', fallbackLoc: loc, defaultCompany: 'Employer on Reed' });
+        }).filter(x => x.title && x.title !== 'Untitled role');
       }
     } catch {}
   }
 
-  const cards = Array.from(doc.querySelectorAll('article[data-qa="job-card"], article.job-result-card, article'));
+  const cards = Array.from(doc.querySelectorAll('article[data-qa="job-card"], article[data-testid="job-card"], article.job-result-card, article'));
   const out = [];
+  const seenUrls = new Set();
   for (let i = 0; i < cards.length && out.length < 20; i++) {
     const c = cards[i].cloneNode(true);
     c.querySelectorAll('[class*="hiddenContent"], [data-qa="UnhideJobBtn"], button, script, style').forEach(el => el.remove());
-    const linkEl = c.querySelector('a[data-qa="job-card-title"], h2 a, a[href*="/jobs/"]');
+    const linkEl = c.querySelector('a[data-qa="job-card-title"], h2 a, h3 a, a[href*="/jobs/"]');
     const title = (linkEl?.textContent || '').replace(/\s+/g, ' ').trim();
-    if (!title || title.length < 3) continue;
+    if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
     let href = linkEl?.getAttribute('href') || '';
     if (href && href.startsWith('/')) href = 'https://www.reed.co.uk' + href;
-    const company = (c.querySelector('[data-qa="job-posted-by"] a, [data-qa="job-posted-by"], .gtmJobListingPostedBy, .job-result-heading__posted-by a')?.textContent || '').replace(/\s+/g, ' ').trim() || 'Employer on Reed';
-    const metaItems = Array.from(c.querySelectorAll('li, [data-qa="job-card-options"] span')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    const payText = (c.querySelector('[data-qa="job-metadata-salary"], [data-qa*="salary"]')?.textContent || '').replace(/\s+/g, ' ').trim() || metaItems.find(m => /£|competitive|salary/i.test(m)) || '';
-    const locationText = (c.querySelector('[data-qa="job-metadata-location"], [data-qa*="location"]')?.textContent || '').replace(/\s+/g, ' ').trim() || metaItems.find(m => !/£|full-time|part-time|permanent|contract|posted/i.test(m) && m.length < 45) || loc;
-    const snippet = (c.querySelector('[data-qa="job-card-description"], p, .job-result-description__details')?.textContent || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 420);
-    out.push({ id: `reed_${i}_${Date.now()}`, source: 'Reed', title, company, location: locationText, payText, closingDate: '', url: href, description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', ...metaItems.slice(0, 4), snippet].filter(Boolean).join('\n') });
+    if (href && seenUrls.has(href.toLowerCase())) continue;
+    if (href) seenUrls.add(href.toLowerCase());
+    const rawPostedBy = (c.querySelector('[data-qa="job-posted-by"] a, .gtmJobListingPostedBy, .job-result-heading__posted-by a')?.textContent || c.querySelector('[data-qa="job-posted-by"]')?.textContent || '').replace(/\s+/g, ' ').trim();
+    const company = rawPostedBy.replace(/^(?:\d{1,2}\s+[A-Za-z]+(?:\s+20\d{2})?\s+)?by\s+/i, '').trim() || 'Employer on Reed';
+    const metaItems = Array.from(c.querySelectorAll('li, [data-qa="job-card-options"] span, [data-qa="job-metadata"] li')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const payText = (c.querySelector('[data-qa="job-metadata-salary"], [data-qa*="salary"]')?.textContent || '').replace(/\s+/g, ' ').trim() || metaItems.find(m => /\u00a3|competitive|salary/i.test(m)) || '';
+    const locationText = (c.querySelector('[data-qa="job-metadata-location"], [data-qa*="location"]')?.textContent || '').replace(/\s+/g, ' ').trim() || metaItems.find(m => !/\u00a3|posted/i.test(m) && !JOB_TYPE_TOKEN_RE.test(m) && m.length < 45) || loc;
+    const postedDate = (c.querySelector('time, [data-qa*="posted"]')?.textContent || '').replace(/\s+/g, ' ').trim()
+      || (rawPostedBy.match(/^(?:posted\s+)?(\d{1,2}\s+[A-Za-z]+(?:\s+20\d{2})?|\d+\s+\w+\s+ago)/i) || [])[1] || '';
+    const descNode = c.querySelector('[data-qa="job-card-description"], .job-result-description__details');
+    const snippet = descNode ? extractHtmlTextWithBreaks(descNode) : extractCleanCardBody(c, ['[data-qa="badges-container"]', '[data-qa="job-posted-by"]', '[data-qa="job-metadata"]', '[data-qa="job-card-options"]']);
+    out.push(normalizeScrapedJobItem({
+      id: `reed_${i}_${Date.now()}`,
+      source: 'Reed',
+      title,
+      company,
+      location: locationText,
+      salary: payText,
+      jobType: metaItems.join(' · '),
+      postedDate,
+      closingDate: '',
+      url: href,
+      description: snippet
+    }, { source: 'Reed', fallbackLoc: loc, defaultCompany: 'Employer on Reed' }));
   }
   if (!out.length) {
+    const ldOut = extractJsonLdJobPostings(html, doc, { source: 'Reed', origin: 'https://www.reed.co.uk', urlRe: /(?:reed\.co\.uk)?\/jobs\//i, fallbackLoc: loc, defaultCompany: 'Employer on Reed' });
+    if (ldOut.length) return ldOut;
     const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.reed\.co\.uk)?(\/jobs\/[a-z0-9-]+\/\d+)(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
     const seenIds = new Set();
     let am;
@@ -1651,7 +2369,16 @@ async function fetchReedJobs(kw, loc, rad, hrs, signal = null) {
       seenIds.add(jobId);
       const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
       if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
-      out.push({ id: `reed_${jobId}_${Date.now()}`, source: 'Reed', title, company: 'Employer on Reed', location: loc, payText: '', closingDate: '', url: 'https://www.reed.co.uk' + href, description: [title, 'Employer on Reed', `Location: ${loc}`].filter(Boolean).join('\n') });
+      const ctxSnippet = extractAnchorContextSnippet(html, am.index, am.index + am[0].length);
+      out.push(normalizeScrapedJobItem({
+        id: `reed_${jobId}_${Date.now()}`,
+        source: 'Reed',
+        title,
+        company: 'Employer on Reed',
+        location: loc,
+        url: 'https://www.reed.co.uk' + href,
+        description: ctxSnippet
+      }, { source: 'Reed', fallbackLoc: loc, defaultCompany: 'Employer on Reed' }));
     }
   }
   return out;
@@ -1662,25 +2389,69 @@ function parseCvLibraryListings(html, loc) {
     return parseMarkdownJobListings(html, { source: 'CV-Library', origin: 'https://www.cv-library.co.uk', urlRe: /(?:cv-library\.co\.uk)?\/job\/\d+/i, fallbackLoc: loc, defaultCompany: 'Employer on CV-Library' });
   }
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  const cards = Array.from(doc.querySelectorAll('li[data-job-id], article[data-job-id], article.job, article, div.job-jb, li.job'));
+  const cards = Array.from(doc.querySelectorAll('li.results__item, article.job__card, li[data-job-id], article[data-job-id], div.job[data-job-id], article.job, div.job-jb, li.job, [data-testid*="job-card"], article'));
   const out = [];
+  const seenUrls = new Set();
   for (let i = 0; i < cards.length && out.length < 20; i++) {
     const c = cards[i].cloneNode(true);
-    c.querySelectorAll('button, [class*="save-job"], script, style').forEach(el => el.remove());
-    const a = c.querySelector('[data-qa="job-title"], h2 a, h3 a, a[class*="title"], a[href*="/job/"]');
+    c.querySelectorAll('button, [class*="save-job"], [class*="saved"], script, style, svg, noscript').forEach(el => el.remove());
+    const a = c.querySelector('a[data-jd-link="title"], .job__title a, [data-qa="job-title"], h2 a, h3 a, a[class*="title"], a[href*="/job/"]');
     const title = (a?.textContent || '').replace(/\s+/g, ' ').trim();
     if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
     let href = a?.getAttribute('href') || '';
     if (href && href.startsWith('/')) href = 'https://www.cv-library.co.uk' + href;
+    if (href && !/\/job\/\d+/i.test(href)) continue;
+    if (href && seenUrls.has(href.toLowerCase())) continue;
+    if (href) seenUrls.add(href.toLowerCase());
+
     const pick = (sel) => (c.querySelector(sel)?.textContent || '').replace(/\s+/g, ' ').trim();
-    const company = pick('[class*="company"]') || 'Employer on CV-Library';
-    const locationText = pick('[class*="location"]') || loc;
-    const metaItems = Array.from(c.querySelectorAll('li, dd, [class*="salary"], [class*="meta"]')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    const payText = pick('[class*="salary"]') || metaItems.find(m => /\u00a3/.test(m) && m.length < 60) || '';
-    const snippet = (pick('p') || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 420);
-    out.push({ id: `cvlib_${i}_${Date.now()}`, source: 'CV-Library', title, company, location: locationText, payText, closingDate: '', url: href, description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', snippet].filter(Boolean).join('\n') });
+    let company = pick('a[data-jd-link="company"], .job__company a, .job__posted-by a, [class*="company"], [data-qa*="company"]') || '';
+    let locationText = pick('.job__location, [data-jd-link="location"], [class*="location"], [data-qa*="location"]') || '';
+    let payText = pick('.job__salary, [class*="salary"], [data-qa*="salary"]') || '';
+    let postedDate = pick('time, .job__posted-on, [class*="posted"]') || '';
+    const jobTypeParts = [];
+
+    // Pair definition-list metadata (<dt>Location</dt><dd>Leeds</dd> or .job__details-term/.job__details-value)
+    const terms = Array.from(c.querySelectorAll('dt, .job__details-term'));
+    for (const dt of terms) {
+      const lbl = (dt.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      const dd = dt.nextElementSibling;
+      const val = (dd?.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!val) continue;
+      if (/location|where/.test(lbl) && !locationText) locationText = val;
+      else if (/salary|pay|rate/.test(lbl) && !payText) payText = val;
+      else if (/type|contract|hours|term/.test(lbl)) jobTypeParts.push(val);
+      else if (/posted|date/.test(lbl) && !postedDate) postedDate = val;
+      else if (/company|employer|recruiter/.test(lbl) && !company) company = val;
+    }
+
+    const metaItems = Array.from(c.querySelectorAll('li, dd, [class*="salary"], [class*="meta"], .job__details-value')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    if (!payText) payText = metaItems.find(m => /\u00a3/.test(m) && m.length < 65) || '';
+    if (!locationText) locationText = metaItems.find(m => m !== company && !/\u00a3|posted|ago/i.test(m) && !JOB_TYPE_TOKEN_RE.test(m) && m.length >= 2 && m.length <= 45) || loc;
+    jobTypeParts.push(...metaItems.filter(m => JOB_TYPE_FIND_RE.test(m) && m.length <= 50));
+
+    const descParas = Array.from(c.querySelectorAll('.job__description, [class*="description"], [data-qa*="description"], p')).map(el => extractHtmlTextWithBreaks(el)).filter(Boolean).join('\n');
+    const snippet = descParas || extractCleanCardBody(c, ['.job__header', '.job__details', '.job__posted-on', '.job__actions', 'dl']);
+
+    out.push(normalizeScrapedJobItem({
+      id: `cvlib_${i}_${Date.now()}`,
+      source: 'CV-Library',
+      title,
+      company: company || 'Employer on CV-Library',
+      location: locationText || loc,
+      salary: payText,
+      jobType: jobTypeParts.join(' · '),
+      postedDate,
+      closingDate: '',
+      url: href,
+      description: snippet
+    }, { source: 'CV-Library', fallbackLoc: loc, defaultCompany: 'Employer on CV-Library' }));
   }
+
   if (!out.length) {
+    const ldOut = extractJsonLdJobPostings(html, doc, { source: 'CV-Library', origin: 'https://www.cv-library.co.uk', urlRe: /(?:cv-library\.co\.uk)?\/job\/\d+/i, fallbackLoc: loc, defaultCompany: 'Employer on CV-Library' });
+    if (ldOut.length) return ldOut;
+
     const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.cv-library\.co\.uk)?(\/job\/\d+(?:\/[a-z0-9-]+)?)(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
     const seenIds = new Set();
     let am;
@@ -1691,7 +2462,16 @@ function parseCvLibraryListings(html, loc) {
       seenIds.add(jobId);
       const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
       if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
-      out.push({ id: `cvlib_${jobId}_${Date.now()}`, source: 'CV-Library', title, company: 'Employer on CV-Library', location: loc, payText: '', closingDate: '', url: 'https://www.cv-library.co.uk' + href, description: [title, 'Employer on CV-Library', `Location: ${loc}`].filter(Boolean).join('\n') });
+      const ctxSnippet = extractAnchorContextSnippet(html, am.index, am.index + am[0].length);
+      out.push(normalizeScrapedJobItem({
+        id: `cvlib_${jobId}_${Date.now()}`,
+        source: 'CV-Library',
+        title,
+        company: 'Employer on CV-Library',
+        location: loc,
+        url: 'https://www.cv-library.co.uk' + href,
+        description: ctxSnippet
+      }, { source: 'CV-Library', fallbackLoc: loc, defaultCompany: 'Employer on CV-Library' }));
     }
   }
   return out;
@@ -1731,26 +2511,35 @@ function parseDwpWorkHubCard(a, loc) {
   if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title) || /^(?:read more|show more|view job|apply now|save to favou?rites|share this search)$/i.test(title)) return null;
   const jobId = (a.getAttribute('href') || '').split('?')[0].split('/').pop();
   if (!/^[0-9a-f]{12,}$/i.test(jobId || '')) return null;
-  const card = a.closest ? (a.closest('li, article') || a.closest('div')) : null;
-  const textLines = ((card?.textContent || a.textContent) || '').split(/\n+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const card = a.closest ? (a.closest('[data-testid^="searchResultCard-"], li, article') || a.closest('div')) : null;
+  const blockEls = card && typeof card.querySelectorAll === 'function' ? Array.from(card.querySelectorAll('h2, h3, p, li')) : [];
+  const textLines = blockEls.length
+    ? blockEls.map(el => (el.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean)
+    : ((card?.textContent || a.textContent) || '').split(/\n+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
   const comboLine = textLines.find(l => l !== title && /\s-\s/.test(l) && l.length <= 90) || '';
   const dashIdx = comboLine.indexOf(' - ');
   const company = (dashIdx > 0 ? comboLine.slice(0, dashIdx).trim() : '') || 'Employer on DWP Work Hub';
   const locationText = (dashIdx > 0 ? comboLine.slice(dashIdx + 3).trim() : '') || loc;
   const payText = textLines.find(l => /\u00a3[\d,.]+/.test(l) && l.length < 60 && l !== comboLine) || '';
   const addedLine = textLines.find(l => /^added on\b/i.test(l)) || '';
-  const snippet = textLines.filter(l => l !== title && l !== comboLine && !/^added on\b/i.test(l) && !/save to favou?rites|read more/i.test(l) && l !== payText).slice(0, 2).join(' ').slice(0, 420);
-  return {
+  const typeLines = textLines.filter(l => l !== title && l !== comboLine && l !== payText && l !== addedLine && JOB_TYPE_FIND_RE.test(l) && l.length <= 65);
+  const descEl = card && typeof card.querySelector === 'function' ? card.querySelector('[data-testid="searchResultCardJobDescription"]') : null;
+  const rawDesc = descEl ? extractHtmlTextWithBreaks(descEl) : '';
+  const extraLines = textLines.filter(l => l !== title && l !== comboLine && !/^added on\b/i.test(l) && !/save to favou?rites|read more/i.test(l) && l !== payText && !typeLines.includes(l));
+  const snippet = [rawDesc, ...extraLines.filter(l => !rawDesc || !rawDesc.includes(l))].filter(Boolean).join('\n');
+  return normalizeScrapedJobItem({
     id: `dwp_${jobId}_${Date.now()}`,
     source: 'DWP Work Hub',
     title,
     company,
     location: locationText,
-    payText,
+    salary: payText,
+    jobType: typeLines.join(' · '),
+    postedDate: addedLine,
     closingDate: '',
     url: 'https://www.jobs.service.gov.uk/jobs/' + jobId,
-    description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', addedLine, snippet].filter(Boolean).join('\n')
-  };
+    description: snippet
+  }, { source: 'DWP Work Hub', fallbackLoc: loc, defaultCompany: 'Employer on DWP Work Hub' });
 }
 
 async function fetchDwpJobs(kw, loc, rad, signal = null) {
@@ -1765,11 +2554,13 @@ async function fetchDwpJobs(kw, loc, rad, signal = null) {
   for (const a of anchors) {
     if (out.length >= 20) break;
     const item = parseDwpWorkHubCard(a, loc);
-    if (!item || seen.has(item.id)) continue;
-    seen.add(item.id);
+    if (!item || seen.has(item.url || item.id)) continue;
+    seen.add(item.url || item.id);
     out.push(item);
   }
   if (!out.length) {
+    const ldOut = extractJsonLdJobPostings(html, doc, { source: 'DWP Work Hub', origin: 'https://www.jobs.service.gov.uk', urlRe: /(?:jobs\.service\.gov\.uk)?\/jobs\/[0-9a-f]{12,}/i, fallbackLoc: loc, defaultCompany: 'Employer on DWP Work Hub' });
+    if (ldOut.length) return ldOut;
     const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.jobs\.service\.gov\.uk)?(\/jobs\/[0-9a-f]{12,})(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
     const seenIds = new Set();
     let am;
@@ -1780,7 +2571,16 @@ async function fetchDwpJobs(kw, loc, rad, signal = null) {
       seenIds.add(jobId);
       const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
       if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title) || /^(?:read more|show more|view job|apply now|save to favou?rites)$/i.test(title)) continue;
-      out.push({ id: `dwp_${jobId}_${Date.now()}`, source: 'DWP Work Hub', title, company: 'Employer on DWP Work Hub', location: loc, payText: '', closingDate: '', url: 'https://www.jobs.service.gov.uk' + href, description: [title, 'Employer on DWP Work Hub', `Location: ${loc}`].filter(Boolean).join('\n') });
+      const ctxSnippet = extractAnchorContextSnippet(html, am.index, am.index + am[0].length);
+      out.push(normalizeScrapedJobItem({
+        id: `dwp_${jobId}_${Date.now()}`,
+        source: 'DWP Work Hub',
+        title,
+        company: 'Employer on DWP Work Hub',
+        location: loc,
+        url: 'https://www.jobs.service.gov.uk' + href,
+        description: ctxSnippet
+      }, { source: 'DWP Work Hub', fallbackLoc: loc, defaultCompany: 'Employer on DWP Work Hub' }));
     }
   }
   return out;
@@ -1791,25 +2591,46 @@ function parseTotaljobsListings(html, loc) {
     return parseMarkdownJobListings(html, { source: 'Totaljobs', origin: 'https://www.totaljobs.com', urlRe: /(?:totaljobs\.com)?\/job\/[a-z0-9-]+\/[a-z0-9-]+-job\d+/i, fallbackLoc: loc, defaultCompany: 'Employer on Totaljobs' });
   }
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  const cards = Array.from(doc.querySelectorAll('article[data-qa="job"], li[data-qa="search-result-item"], article, div[data-qa^="result"]'));
+  const specificCards = Array.from(doc.querySelectorAll('article[data-testid="job-item"], article[data-at="job-item"], article[data-qa="job"], li[data-qa="search-result-item"]'));
+  const cards = specificCards.length ? specificCards : Array.from(doc.querySelectorAll('article, div[data-qa^="result"]'));
   const out = [];
+  const seenUrls = new Set();
   for (let i = 0; i < cards.length && out.length < 20; i++) {
     const c = cards[i].cloneNode(true);
-    c.querySelectorAll('button, script, style').forEach(el => el.remove());
-    const a = c.querySelector('a[data-qa="search-result-title"], h2 a, h3 a, a[href*="-job"]');
+    c.querySelectorAll('button, script, style, noscript, svg').forEach(el => el.remove());
+    const a = c.querySelector('a[data-at="job-item-title"], a[data-testid="job-item-title"], a[data-qa="search-result-title"], h2 a, h3 a, a[href*="-job"]');
     const title = (a?.textContent || '').replace(/\s+/g, ' ').trim();
     if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
     let href = a?.getAttribute('href') || '';
     if (href && href.startsWith('/')) href = 'https://www.totaljobs.com' + href;
+    if (href && seenUrls.has(href.toLowerCase())) continue;
+    if (href) seenUrls.add(href.toLowerCase());
     const pick = (sel) => (c.querySelector(sel)?.textContent || '').replace(/\s+/g, ' ').trim();
-    const company = pick('[data-qa="search-result-company"], [class*="company"]') || 'Employer on Totaljobs';
-    const locationText = pick('[data-qa="search-result-location"], [class*="location"]') || loc;
-    const metaItems = Array.from(c.querySelectorAll('li, [class*="salary"], [class*="meta"]')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    const payText = pick('[class*="salary"]') || metaItems.find(m => /\u00a3/.test(m) && m.length < 60) || '';
-    const snippet = (pick('p') || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 420);
-    out.push({ id: `totaljobs_${i}_${Date.now()}`, source: 'Totaljobs', title, company, location: locationText, payText, closingDate: '', url: href, description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', snippet].filter(Boolean).join('\n') });
+    const company = pick('[data-at="job-item-company-name"], [data-qa="search-result-company"], [class*="company"]') || 'Employer on Totaljobs';
+    const locationText = pick('[data-at="job-item-location"], [data-qa="search-result-location"], [class*="location"]') || loc;
+    const postedDate = pick('time, [data-at="job-item-timeago"], [class*="timeago"], [class*="posted"]') || '';
+    const metaItems = Array.from(c.querySelectorAll('li, [data-at="job-item-salary-info"], [data-at="job-item-work-type"], [class*="salary"], [class*="meta"]')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const payText = pick('[data-at="job-item-salary-info"], [class*="salary"]') || metaItems.find(m => /\u00a3/.test(m) && m.length < 65) || '';
+    const jobType = pick('[data-at="job-item-work-type"]') || metaItems.filter(m => JOB_TYPE_FIND_RE.test(m) && m.length <= 50).join(' · ');
+    const teaserEl = c.querySelector('[data-at="job-item-teaser"], [data-genesis-element="CARD_BODY"], [class*="teaser"], p');
+    const chunkText = teaserEl ? extractHtmlTextWithBreaks(teaserEl) : extractCleanCardBody(c);
+    out.push(normalizeScrapedJobItem({
+      id: `totaljobs_${i}_${Date.now()}`,
+      source: 'Totaljobs',
+      title,
+      company,
+      location: locationText,
+      salary: payText,
+      jobType,
+      postedDate,
+      closingDate: '',
+      url: href,
+      description: chunkText
+    }, { source: 'Totaljobs', fallbackLoc: loc, defaultCompany: 'Employer on Totaljobs' }));
   }
   if (!out.length) {
+    const ldOut = extractJsonLdJobPostings(html, doc, { source: 'Totaljobs', origin: 'https://www.totaljobs.com', urlRe: /(?:totaljobs\.com)?\/job\//i, fallbackLoc: loc, defaultCompany: 'Employer on Totaljobs' });
+    if (ldOut.length) return ldOut;
     const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.totaljobs\.com)?(\/job\/[a-z0-9-]+\/[a-z0-9-]+-job\d+)(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
     const seenIds = new Set();
     let am;
@@ -1820,7 +2641,16 @@ function parseTotaljobsListings(html, loc) {
       seenIds.add(jobId);
       const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
       if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
-      out.push({ id: `totaljobs_${jobId}_${Date.now()}`, source: 'Totaljobs', title, company: 'Employer on Totaljobs', location: loc, payText: '', closingDate: '', url: 'https://www.totaljobs.com' + href, description: [title, 'Employer on Totaljobs', `Location: ${loc}`].filter(Boolean).join('\n') });
+      const ctxSnippet = extractAnchorContextSnippet(html, am.index, am.index + am[0].length);
+      out.push(normalizeScrapedJobItem({
+        id: `totaljobs_${jobId}_${Date.now()}`,
+        source: 'Totaljobs',
+        title,
+        company: 'Employer on Totaljobs',
+        location: loc,
+        url: 'https://www.totaljobs.com' + href,
+        description: ctxSnippet
+      }, { source: 'Totaljobs', fallbackLoc: loc, defaultCompany: 'Employer on Totaljobs' }));
     }
   }
   return out;
@@ -1836,25 +2666,45 @@ function parseJobsiteListings(html, loc) {
     return parseMarkdownJobListings(html, { source: 'Jobsite', origin: 'https://www.jobsite.co.uk', urlRe: /(?:jobsite\.co\.uk)?\/job\/(?:[a-z0-9-]+\/)?\d+/i, fallbackLoc: loc, defaultCompany: 'Employer on Jobsite' });
   }
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  const cards = Array.from(doc.querySelectorAll('article[data-testid="search-result"], li[data-testid="search-result"], article, div.job-card'));
+  const cards = Array.from(doc.querySelectorAll('article[data-testid="search-result"], article[data-testid="job-item"], article[data-at="job-item"], li[data-testid="search-result"], article, div.job-card'));
   const out = [];
+  const seenUrls = new Set();
   for (let i = 0; i < cards.length && out.length < 20; i++) {
     const c = cards[i].cloneNode(true);
-    c.querySelectorAll('button, script, style').forEach(el => el.remove());
-    const a = c.querySelector('a[data-testid="job-title-link"], h2 a, h3 a, a[href*="/job/"]');
+    c.querySelectorAll('button, script, style, noscript, svg').forEach(el => el.remove());
+    const a = c.querySelector('a[data-testid="job-title-link"], a[data-at="job-item-title"], h2 a, h3 a, a[href*="/job/"]');
     const title = (a?.textContent || '').replace(/\s+/g, ' ').trim();
     if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
     let href = a?.getAttribute('href') || '';
     if (href && href.startsWith('/')) href = 'https://www.jobsite.co.uk' + href;
+    if (href && seenUrls.has(href.toLowerCase())) continue;
+    if (href) seenUrls.add(href.toLowerCase());
     const pick = (sel) => (c.querySelector(sel)?.textContent || '').replace(/\s+/g, ' ').trim();
-    const company = pick('[data-testid="company-name"], [class*="company"]') || 'Employer on Jobsite';
-    const locationText = pick('[data-testid="location"], [class*="location"]') || loc;
-    const metaItems = Array.from(c.querySelectorAll('li, [class*="salary"], [class*="meta"]')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    const payText = pick('[class*="salary"]') || metaItems.find(m => /\u00a3/.test(m) && m.length < 60) || '';
-    const snippet = (pick('p') || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 420);
-    out.push({ id: `jobsite_${i}_${Date.now()}`, source: 'Jobsite', title, company, location: locationText, payText, closingDate: '', url: href, description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', snippet].filter(Boolean).join('\n') });
+    const company = pick('[data-testid="company-name"], [data-at="job-item-company-name"], [class*="company"]') || 'Employer on Jobsite';
+    const locationText = pick('[data-testid="location"], [data-at="job-item-location"], [class*="location"]') || loc;
+    const postedDate = pick('time, [data-at="job-item-timeago"], [class*="posted"]') || '';
+    const metaItems = Array.from(c.querySelectorAll('li, [data-at="job-item-salary-info"], [class*="salary"], [class*="meta"]')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const payText = pick('[data-at="job-item-salary-info"], [class*="salary"]') || metaItems.find(m => /\u00a3/.test(m) && m.length < 65) || '';
+    const jobType = pick('[data-at="job-item-work-type"]') || metaItems.filter(m => JOB_TYPE_FIND_RE.test(m) && m.length <= 50).join(' · ');
+    const descParas = Array.from(c.querySelectorAll('[data-at="job-item-teaser"], p, [class*="description"], [class*="teaser"]')).map(el => extractHtmlTextWithBreaks(el)).filter(Boolean).join('\n');
+    const snippet = descParas || extractCleanCardBody(c);
+    out.push(normalizeScrapedJobItem({
+      id: `jobsite_${i}_${Date.now()}`,
+      source: 'Jobsite',
+      title,
+      company,
+      location: locationText,
+      salary: payText,
+      jobType,
+      postedDate,
+      closingDate: '',
+      url: href,
+      description: snippet
+    }, { source: 'Jobsite', fallbackLoc: loc, defaultCompany: 'Employer on Jobsite' }));
   }
   if (!out.length) {
+    const ldOut = extractJsonLdJobPostings(html, doc, { source: 'Jobsite', origin: 'https://www.jobsite.co.uk', urlRe: /(?:jobsite\.co\.uk)?\/job\//i, fallbackLoc: loc, defaultCompany: 'Employer on Jobsite' });
+    if (ldOut.length) return ldOut;
     const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.jobsite\.co\.uk)?(\/job\/(?:[a-z0-9-]+\/)?\d+)(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
     const seenIds = new Set();
     let am;
@@ -1865,7 +2715,16 @@ function parseJobsiteListings(html, loc) {
       seenIds.add(jobId);
       const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
       if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
-      out.push({ id: `jobsite_${jobId}_${Date.now()}`, source: 'Jobsite', title, company: 'Employer on Jobsite', location: loc, payText: '', closingDate: '', url: 'https://www.jobsite.co.uk' + href, description: [title, 'Employer on Jobsite', `Location: ${loc}`].filter(Boolean).join('\n') });
+      const ctxSnippet = extractAnchorContextSnippet(html, am.index, am.index + am[0].length);
+      out.push(normalizeScrapedJobItem({
+        id: `jobsite_${jobId}_${Date.now()}`,
+        source: 'Jobsite',
+        title,
+        company: 'Employer on Jobsite',
+        location: loc,
+        url: 'https://www.jobsite.co.uk' + href,
+        description: ctxSnippet
+      }, { source: 'Jobsite', fallbackLoc: loc, defaultCompany: 'Employer on Jobsite' }));
     }
   }
   return out;
@@ -1881,26 +2740,47 @@ function parseCharityJobListings(html, loc) {
     return parseMarkdownJobListings(html, { source: 'CharityJob', origin: 'https://www.charityjob.co.uk', urlRe: /(?:charityjob\.co\.uk)?\/jobs\/[a-z0-9-]+\/[a-z0-9-]+\/\d+/i, fallbackLoc: loc, defaultCompany: 'Employer on CharityJob' });
   }
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  const cards = Array.from(doc.querySelectorAll('article, li[data-job-id], div.job-card, div[class*="job-list"] article'));
+  const cards = Array.from(doc.querySelectorAll('article[data-job-id], li[data-job-id], article.job-card, div.job-card, div[class*="job-card"], div[class*="job-list"] article, article'));
   const out = [];
+  const seenUrls = new Set();
   for (let i = 0; i < cards.length && out.length < 20; i++) {
     const c = cards[i].cloneNode(true);
-    c.querySelectorAll('button, script, style').forEach(el => el.remove());
+    c.querySelectorAll('button, script, style, noscript, svg').forEach(el => el.remove());
     const a = c.querySelector('a[href*="/jobs/"]');
     const title = (a?.textContent || '').replace(/\s+/g, ' ').trim();
     if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
     let href = a?.getAttribute('href') || '';
     if (href && href.startsWith('/')) href = 'https://www.charityjob.co.uk' + href;
-    if (!/\/jobs\/[a-z0-9-]+\/[a-z0-9-]+\/\d+/.test(href)) continue;
+    if (!/\/jobs\/[a-z0-9-]+\/[a-z0-9-]+\/\d+/i.test(href)) continue;
+    if (seenUrls.has(href.toLowerCase())) continue;
+    seenUrls.add(href.toLowerCase());
     const pick = (sel) => (c.querySelector(sel)?.textContent || '').replace(/\s+/g, ' ').trim();
     const company = pick('[class*="organisation"], [class*="company"], [class*="employer"]') || 'Employer on CharityJob';
     const locationText = pick('[class*="location"]') || loc;
-    const metaItems = Array.from(c.querySelectorAll('li, [class*="salary"], [class*="meta"]')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    const payText = pick('[class*="salary"]') || metaItems.find(m => /\u00a3/.test(m) && m.length < 60) || '';
-    const snippet = (pick('p') || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 420);
-    out.push({ id: `charity_${i}_${Date.now()}`, source: 'CharityJob', title, company, location: locationText, payText, closingDate: '', url: href, description: [title, company, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', snippet].filter(Boolean).join('\n') });
+    const postedDate = pick('time, [class*="posted"]') || '';
+    const closingDate = pick('[class*="closing"]') || '';
+    const metaItems = Array.from(c.querySelectorAll('li, [class*="salary"], [class*="meta"], [class*="tag"]')).map(el => el.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const payText = pick('[class*="salary"]') || metaItems.find(m => /\u00a3/.test(m) && m.length < 65) || '';
+    const jobType = metaItems.filter(m => JOB_TYPE_FIND_RE.test(m) && m.length <= 50).join(' · ');
+    const descParas = Array.from(c.querySelectorAll('p, [class*="description"], [class*="summary"], [class*="snippet"]')).map(el => extractHtmlTextWithBreaks(el)).filter(Boolean).join('\n');
+    const snippet = descParas || extractCleanCardBody(c, ['[class*="closing"]', '[class*="organisation"]', '[class*="top-job"]']);
+    out.push(normalizeScrapedJobItem({
+      id: `charity_${i}_${Date.now()}`,
+      source: 'CharityJob',
+      title,
+      company,
+      location: locationText,
+      salary: payText,
+      jobType,
+      postedDate,
+      closingDate,
+      url: href,
+      description: snippet
+    }, { source: 'CharityJob', fallbackLoc: loc, defaultCompany: 'Employer on CharityJob' }));
   }
   if (!out.length) {
+    const ldOut = extractJsonLdJobPostings(html, doc, { source: 'CharityJob', origin: 'https://www.charityjob.co.uk', urlRe: /(?:charityjob\.co\.uk)?\/jobs\//i, fallbackLoc: loc, defaultCompany: 'Employer on CharityJob' });
+    if (ldOut.length) return ldOut;
     const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.charityjob\.co\.uk)?(\/jobs\/[a-z0-9-]+\/[a-z0-9-]+\/\d+)(?:\?[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
     const seenIds = new Set();
     let am;
@@ -1911,7 +2791,16 @@ function parseCharityJobListings(html, loc) {
       seenIds.add(jobId);
       const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
       if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
-      out.push({ id: `charity_${jobId}_${Date.now()}`, source: 'CharityJob', title, company: 'Employer on CharityJob', location: loc, payText: '', closingDate: '', url: 'https://www.charityjob.co.uk' + href, description: [title, 'Employer on CharityJob', `Location: ${loc}`].filter(Boolean).join('\n') });
+      const ctxSnippet = extractAnchorContextSnippet(html, am.index, am.index + am[0].length);
+      out.push(normalizeScrapedJobItem({
+        id: `charity_${jobId}_${Date.now()}`,
+        source: 'CharityJob',
+        title,
+        company: 'Employer on CharityJob',
+        location: loc,
+        url: 'https://www.charityjob.co.uk' + href,
+        description: ctxSnippet
+      }, { source: 'CharityJob', fallbackLoc: loc, defaultCompany: 'Employer on CharityJob' }));
     }
   }
   return out;
@@ -1950,14 +2839,7 @@ function interleaveBySource(items) {
 }
 
 function buildCardSnippet(description, title, company) {
-  let sn = String(description || '').replace(/\s+/g, ' ').trim();
-  if (!sn) return '';
-  const tl = String(title || '').trim().toLowerCase(), cl = String(company || '').trim().toLowerCase();
-  if (tl && sn.toLowerCase().startsWith(tl)) sn = sn.slice(tl.length).replace(/^[\s\u00b7\-|,]+/, '');
-  if (cl && sn.toLowerCase().startsWith(cl)) sn = sn.slice(cl.length).replace(/^[\s\u00b7\-|,]+/, '');
-  const metaHeadRe = /^(?:location|salary|pay)\s*:\s*[^\u00a3|]{0,40}[\u00a3][\d,.]*(?:\s*(?:to|-|\u2013)\s*[\u00a3]?[\d,.]+)?\s*(?:per\s+(?:hour|annum|year|day|week)|an\s+hour|a\s+year)?[^A-Za-z0-9]{0,3}\s*|^[\u00a3][\d,.]*(?:\s*(?:to|-|\u2013)\s*[\u00a3]?[\d,.]+)?\s*(?:per\s+(?:hour|annum|year|day|week)|an\s+hour|a\s+year)?[^A-Za-z0-9]{0,3}\s*|(?:full|part)[- ]?time(?:\s*,?\s*(?:permanent|temporary|contract|bank|apprenticeship))*\s*[|\u00b7,\-]?\s*|^posted\s+[^|\u00b7]{0,25}?\s*ago\s*[|\u00b7,\-]?\s*|^added\s+on\s+[^|\u00b7]{0,30}\s*[|\u00b7,\-]?\s*|^closing\s+in\s+\d+\s+days?\s*[|\u00b7,\-]?\s*|^(?:top\s+job|featured|apply\s+now|save\s+(?:this\s+)?job)\s*[|\u00b7,\-]?\s*/gi;
-  let prev;
-  do { prev = sn; sn = sn.replace(metaHeadRe, '').trim(); } while (sn && sn !== prev && sn.length < 400);
+  let sn = stripMetadataFromDescription(description, { title, company }).replace(/\s+/g, ' ').trim();
   if (!sn) return '';
   if (sn.length <= 150) return sn;
   const windowText = sn.slice(0, 165);
@@ -1967,6 +2849,161 @@ function buildCardSnippet(description, title, company) {
   })();
   if (sentenceEnd >= 60 && sentenceEnd <= 160) return sn.slice(0, sentenceEnd).trim();
   return sn.slice(0, sn.lastIndexOf(' ', 150)).trim() + '\u2026';
+}
+
+function structureJobDescription(description, title, company) {
+  let raw = stripMetadataFromDescription(description, { title, company });
+  if (!raw) return [];
+
+  const titleLow = String(title || '').trim().toLowerCase();
+  const compLow = String(company || '').trim().toLowerCase();
+  const bulletPrefixRe = /^(?:[•▪·●◦‣*\-–—]\s+|\d+[.)]\s+)/;
+  const chromeRe = /^(?:top job|featured|new|promoted|easy apply|apply now|save job|save this job|save to favou?rites|read more|show more|view job|share)$/i;
+
+  const headingToCat = (s) => {
+    const clean = s.replace(/^[#>*\s]+/, '').replace(/[*_:`]+$/g, '').replace(/:+$/, '').trim();
+    if (clean.length > 75) return null;
+    if (/^(?:job\s+(?:information|summary|purpose|description)|role\s+(?:overview|summary|purpose)|about\s+(?:the|this)\s+(?:role|job|position)|the\s+(?:role|position)|overview)$/i.test(clean)) return 'overview';
+    if (/^(?:main\s+duties(?:\s+(?:&|and)\s+responsibilities)?|duties(?:\s+(?:&|and)\s+responsibilities)?|key\s+(?:duties|responsibilities|tasks)|core\s+(?:duties|responsibilities)|role\s+responsibilities|your\s+(?:duties|responsibilities)|what\s+you(?:'ll|\s+will)\s+(?:be\s+)?doing|day[\s-]+to[\s-]+day|responsibilities|tasks)$/i.test(clean)) return 'duties';
+    if (/^(?:person\s+spec(?:ification)?|essential(?:\s+(?:criteria|requirements|skills))?|desirable(?:\s+(?:criteria|requirements|skills))?|requirements|minimum\s+requirements|what\s+you(?:'ll|\s+will)?\s+need|what\s+we(?:'re|\s+are)\s+looking\s+for|about\s+you|skills\s*(?:&|and)?\s*(?:experience|qualifications)|key\s+skills|qualifications(?:\s*(?:&|and)\s*experience)?|experience\s+required)$/i.test(clean)) return 'reqs';
+    if (/^(?:benefits|what\s+we\s+offer|perks|rewards(?:\s*(?:&|and)\s*benefits)?|employee\s+benefits)$/i.test(clean)) return 'benefits';
+    if (/^(?:equal\s+opportunit(?:y|ies)|diversity(?:\s*(?:&|and)\s*inclusion)?|disability\s+confident|reasonable\s+adjustments?|civil\s+service\s+(?:code|behaviours?\s+overview)|nationality\s+requirements?|selection\s+process|reserve\s+list|how\s+to\s+apply|application\s+process|feedback\s*(?:&|and)\s*complaints|privacy\s+notice)$/i.test(clean)) return 'skip';
+    return null;
+  };
+  const inlineSectionRe = /^(Job Information|Role Overview|About (?:the|this) Role|Main Duties|Key Duties|Duties (?:\&|and) Responsibilities|Key Responsibilities|Responsibilities|Person Specification|Essential Criteria|Requirements|Skills (?:\&|and) Experience|Qualifications|Benefits|What We Offer)\s*(?::|-|\u2013|\u2014)?\s+(.+)$/i;
+  const boilerplateRe = /\b(?:equal\s+opportunit(?:y|ies)\s+employer|committed\s+to\s+(?:promoting\s+)?equality|disability\s+confident(?:\s+(?:employer|scheme))?|guaranteed\s+interview\s+scheme|we\s+reserve\s+the\s+right\s+to\s+close|due\s+to\s+(?:the\s+)?high\s+volume\s+of\s+applications|thank\s+you\s+for\s+(?:your\s+)?interest|strictly\s+no\s+(?:recruitment\s+)?agencies|no\s+agencies\s+please|civil\s+service\s+code\b|save\s+to\s+favou?rites|privacy\s+(?:notice|policy)|terms\s+(?:&|and)\s+conditions)\b/i;
+
+  const actionVerbRe = /^(?:to\s+)?(?:undertake|deliver|manage|support|assist|prepare|clean|operate|pick|pack|load|unload|serve|process|maintain|inspect|record|update|coordinate|liaise|respond|resolve|handle|answer|supervise|lead|train|monitor|administer|conduct|provide|ensure|check|complete|carry\s+out|follow|comply|develop|plan|organise|organize|oversee|report|review|audit|book|schedule|greet|welcome|advise|stock|replenish|sort|scan|drive|transport|collect|repair|install|assemble|test|set\s+a\s+good|raise|have\s+a\s+full|work\s+within|adhere\s+to|always\s+maintain|supporting|delivering|assisting|preparing|cleaning|operating|picking|packing|loading|serving|processing|maintaining|inspecting|recording|updating|coordinating|liaising|responding|resolving|handling|answering|supervising|leading|training|monitoring|providing|ensuring|checking|completing)\b/i;
+  const dutyLeadRe = /\b(?:you(?:'ll|\s+will)\s+(?:be\s+)?|your\s+(?:duties|responsibilities)\s+include|responsible\s+for|duties\s+include|tasked\s+with)\b/i;
+  const reqSignalRe = /\b(?:essential|required|must\s+(?:have|hold|be)|minimum\s+\d+|experience\s+(?:of|in|with)|proven\s+(?:experience|ability)|knowledge\s+of|qualification|nvq|qcf|level\s*[1-6]|gcse|degree|diploma|certificate|certified|driving\s+licen[cs]e|dbs|cscs|sia|first\s+aid|food\s+hygiene|right\s+to\s+work)\b/i;
+  const benefitSignalRe = /\b(?:annual\s+leave|days?\s+holiday|pension|employee\s+discount|cycle\s+to\s+work|free\s+parking|refer\s+a\s+friend|health\s+cash\s+plan|mileage|overtime\s+rate|training\s+provided|career\s+progression)\b/i;
+
+  const buckets = { overview: [], duties: [], reqs: [], benefits: [] };
+  const seen = new Set();
+  const hasExplicitDuties = /\b(?:main\s+duties|duties\s+(?:&|and)\s+responsibilities|key\s+(?:duties|responsibilities)|responsibilities)\b/i.test(raw);
+  let curCat = 'overview';
+  let inExplicitOverview = false;
+
+  const pushItem = (cat, text) => {
+    if (!cat || cat === 'skip' || !buckets[cat]) return;
+    const clean = String(text || '').replace(bulletPrefixRe, '').replace(/\s+/g, ' ').trim().replace(/^[,\-–·|]+/, '').replace(/[;]+$/, '').trim();
+    if (!clean || clean.length < 3 || chromeRe.test(clean) || boilerplateRe.test(clean)) return;
+    const low = clean.toLowerCase();
+    if (low === titleLow || low === compLow || /^employer\s+on\s+/i.test(clean)) return;
+    const norm = low.replace(/[^a-z0-9]+/g, ' ').trim();
+    if (seen.has(norm)) return;
+    seen.add(norm);
+    buckets[cat].push({ text: clean });
+  };
+
+  const splitSentences = (line) => {
+    const trimmed = line.replace(bulletPrefixRe, '').trim();
+    if (!trimmed) return [];
+    const parts = trimmed.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g) || [trimmed];
+    return parts.map(s => s.trim()).filter(s => s.length >= 12 || (parts.length === 1 && s.length >= 3));
+  };
+
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  for (let line of lines) {
+    if (chromeRe.test(line)) continue;
+    const isBullet = bulletPrefixRe.test(line);
+    if (!isBullet) {
+      const cat = headingToCat(line);
+      if (cat) { curCat = cat; inExplicitOverview = (cat === 'overview'); continue; }
+      const inSec = line.match(inlineSectionRe);
+      if (inSec) {
+        const mapped = headingToCat(inSec[1]);
+        if (mapped) { curCat = mapped; inExplicitOverview = (mapped === 'overview'); }
+        line = inSec[2].trim();
+      }
+    }
+    if (curCat === 'skip') continue;
+
+    if (isBullet) {
+      const txt = line.replace(bulletPrefixRe, '').trim();
+      if (boilerplateRe.test(txt)) continue;
+      let target = curCat;
+      if (curCat === 'overview') {
+        if (reqSignalRe.test(txt) && !actionVerbRe.test(txt)) target = 'reqs';
+        else if (benefitSignalRe.test(txt)) target = 'benefits';
+        else if ((!inExplicitOverview || !hasExplicitDuties) && (actionVerbRe.test(txt) || dutyLeadRe.test(txt))) target = 'duties';
+      }
+      if (txt.length > 260) {
+        for (const s of splitSentences(txt)) pushItem(target, s);
+      } else {
+        pushItem(target, txt);
+      }
+    } else {
+      const sents = splitSentences(line);
+      for (const s of sents) {
+        if (boilerplateRe.test(s)) continue;
+        let target = curCat;
+        if (curCat === 'overview') {
+          if (reqSignalRe.test(s) && !actionVerbRe.test(s) && !dutyLeadRe.test(s)) target = 'reqs';
+          else if (benefitSignalRe.test(s) && !actionVerbRe.test(s)) target = 'benefits';
+          else if ((!inExplicitOverview || !hasExplicitDuties) && (actionVerbRe.test(s) || dutyLeadRe.test(s))) target = 'duties';
+        }
+        pushItem(target, s);
+      }
+    }
+  }
+
+  const meta = [
+    { key: 'overview', cls: 'jdesc-overview', title: '📝 Overview', renderMode: 'para' },
+    { key: 'duties', cls: 'jdesc-duties', title: '🔨 Main Duties', renderMode: 'list' },
+    { key: 'reqs', cls: 'jdesc-reqs', title: '✅ Requirements & Skills', renderMode: 'list' },
+    { key: 'benefits', cls: 'jdesc-benefits', title: '🎁 Benefits & Extras', renderMode: 'list' },
+  ];
+  return meta.filter(m => buckets[m.key].length).map(m => ({ ...m, items: buckets[m.key] }));
+}
+
+function formatJobCardDescriptionHtml(description, title, company) {
+  const sections = structureJobDescription(description, title, company);
+  if (!sections.length) {
+    return `<div class="jdesc-empty">No detailed summary provided on the search card &mdash; click card to load the full advert details.</div>`;
+  }
+  const escHtml = typeof esc === 'function'
+    ? esc
+    : (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const renderSec = (sec, items, subTitle = null) => {
+    const useParas = sec.renderMode === 'para' && items.length <= 2;
+    const body = useParas
+      ? items.map(it => `<p class="jdesc-para">${escHtml(it.text)}</p>`).join('')
+      : `<ul class="jdesc-list">${items.map(it => `<li>${escHtml(it.text)}</li>`).join('')}</ul>`;
+    return `<div class="jdesc-sec ${sec.cls}"><div class="jdesc-head">${subTitle || sec.title}</div>${body}</div>`;
+  };
+
+  const totalItems = sections.reduce((sum, s) => sum + s.items.length, 0);
+  const totalChars = sections.reduce((sum, s) => sum + s.items.reduce((a, it) => a + it.text.length, 0), 0);
+  if (totalItems <= 6 && totalChars <= 520) {
+    return `<div class="job-card-desc">${sections.map(sec => renderSec(sec, sec.items)).join('')}</div>`;
+  }
+
+  const limits = { overview: 2, duties: 4, reqs: 2, benefits: 1 };
+  const visibleSecs = [];
+  const hiddenSecs = [];
+  let hiddenCount = 0;
+
+  for (const sec of sections) {
+    const cap = limits[sec.key] ?? 2;
+    if (visibleSecs.length < 3 || sec.key === 'duties') {
+      const shown = sec.items.slice(0, cap);
+      const rest = sec.items.slice(cap);
+      if (shown.length) visibleSecs.push(renderSec(sec, shown));
+      if (rest.length) {
+        hiddenCount += rest.length;
+        hiddenSecs.push(renderSec(sec, rest, shown.length ? `${sec.title} (continued)` : sec.title));
+      }
+    } else {
+      hiddenCount += sec.items.length;
+      hiddenSecs.push(renderSec(sec, sec.items));
+    }
+  }
+
+  if (!hiddenSecs.length) {
+    return `<div class="job-card-desc">${visibleSecs.join('')}</div>`;
+  }
+  return `<div class="job-card-desc">${visibleSecs.join('')}<details class="jdesc-more" onclick="event.stopPropagation()"><summary>Show remaining ${hiddenCount} point${hiddenCount === 1 ? '' : 's'}</summary><div class="jdesc-more-body">${hiddenSecs.join('')}</div></details></div>`;
 }
 
 async function fetchCharityJobJobs(kw, loc, rad, signal = null) {
@@ -2010,14 +3047,29 @@ function parseCsjListings(html, loc) {
     const jobId = (href.match(/jcode=(\d+)/) || [])[1];
     if (!jobId || seen.has(jobId)) continue;
     seen.add(jobId);
-    const card = a.closest ? (a.closest('li, article, tr, div') || a) : a;
+    const card = a.closest ? (a.closest('li.search-results-job-box, li, article, tr, div') || a) : a;
     const textLines = ((card?.textContent || a.textContent) || '').split(/\n+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    const payText = textLines.find(l => /\u00a3[\d,.]+/.test(l) && l.length < 60 && l !== title) || '';
+    const payText = textLines.find(l => /\u00a3[\d,.]+/.test(l) && l.length < 65 && l !== title) || '';
     const locationText = textLines.find(l => l !== title && l !== payText && l.length >= 3 && l.length <= 55 && !csjMetaLineRe.test(l)) || loc;
-    const snippet = textLines.filter(l => l !== title && l !== payText && l !== locationText).slice(0, 2).join(' ').slice(0, 420);
-    out.push({ id: `csj_${jobId}_${Date.now()}`, source: 'Civil Service Jobs', title, company: 'Employer on Civil Service Jobs', location: locationText, payText, closingDate: '', url: 'https://www.civilservicejobs.service.gov.uk' + href, description: [title, `Location: ${locationText}`, payText ? `Salary: ${payText}` : '', snippet].filter(Boolean).join('\n') });
+    const closeLine = textLines.find(l => /closing/i.test(l) && l.length <= 50) || '';
+    const typeLines = textLines.filter(l => l !== title && l !== payText && l !== locationText && l !== closeLine && JOB_TYPE_FIND_RE.test(l) && l.length <= 55);
+    const snippet = textLines.filter(l => l !== title && l !== payText && l !== locationText && l !== closeLine && !typeLines.includes(l)).join('\n');
+    out.push(normalizeScrapedJobItem({
+      id: `csj_${jobId}_${Date.now()}`,
+      source: 'Civil Service Jobs',
+      title,
+      company: 'Employer on Civil Service Jobs',
+      location: locationText,
+      salary: payText,
+      jobType: typeLines.join(' · '),
+      closingDate: closeLine,
+      url: 'https://www.civilservicejobs.service.gov.uk' + href,
+      description: snippet
+    }, { source: 'Civil Service Jobs', fallbackLoc: loc, defaultCompany: 'Employer on Civil Service Jobs' }));
   }
   if (!out.length) {
+    const ldOut = extractJsonLdJobPostings(html, doc, { source: 'Civil Service Jobs', origin: 'https://www.civilservicejobs.service.gov.uk', urlRe: /jcode=\d+/i, fallbackLoc: loc, defaultCompany: 'Employer on Civil Service Jobs' });
+    if (ldOut.length) return ldOut;
     const anchorRe = /<a\b[^>]*href="(?:https?:\/\/www\.civilservicejobs\.service\.gov\.uk)?(\/csr\/jobs\.cgi\?jcode=\d+)(?:&[^"]*)?"[^>]*>([\s\S]*?)<\/a>/gi;
     const seenIds = new Set();
     let am;
@@ -2028,7 +3080,16 @@ function parseCsjListings(html, loc) {
       seenIds.add(jobId);
       const title = stripHtmlTags(am[2]).replace(/\s+/g, ' ').trim();
       if (!title || title.length < 3 || GENERIC_JOB_META_RE.test(title)) continue;
-      out.push({ id: `csj_${jobId}_${Date.now()}`, source: 'Civil Service Jobs', title, company: 'Employer on Civil Service Jobs', location: loc, payText: '', closingDate: '', url: 'https://www.civilservicejobs.service.gov.uk' + href, description: [title, 'Employer on Civil Service Jobs', `Location: ${loc}`].filter(Boolean).join('\n') });
+      const ctxSnippet = extractAnchorContextSnippet(html, am.index, am.index + am[0].length);
+      out.push(normalizeScrapedJobItem({
+        id: `csj_${jobId}_${Date.now()}`,
+        source: 'Civil Service Jobs',
+        title,
+        company: 'Employer on Civil Service Jobs',
+        location: loc,
+        url: 'https://www.civilservicejobs.service.gov.uk' + href,
+        description: ctxSnippet
+      }, { source: 'Civil Service Jobs', fallbackLoc: loc, defaultCompany: 'Employer on Civil Service Jobs' }));
     }
   }
   return out;
@@ -2037,6 +3098,21 @@ function parseCsjListings(html, loc) {
 async function fetchCsjJobs(kw, loc, rad, signal = null) {
   const html = await fetchWithFallback(buildExternalUrl('csj', kw, loc, rad, 'any'), signal);
   return parseCsjListings(html, loc);
+}
+
+function buildAdvertAnalysisText(item) {
+  if (!item) return '';
+  const pay = item.salary || item.payText || '';
+  return [
+    item.title || '',
+    item.company || '',
+    item.location && item.location !== 'Location TBC' ? `Location: ${item.location}` : '',
+    pay ? `Salary: ${pay}` : '',
+    item.jobType ? `Contract: ${item.jobType}` : '',
+    item.postedDate ? `Posted: ${item.postedDate}` : '',
+    item.closingDate ? `Closing date: ${item.closingDate}` : '',
+    item.description || ''
+  ].filter(Boolean).join('\n');
 }
 
 async function evaluateListingForCard(item, homeGeo, searchUpgradeCtx = null) {
@@ -2048,11 +3124,14 @@ async function evaluateListingForCard(item, homeGeo, searchUpgradeCtx = null) {
   const extraFull = [extra, gapExtraCard].filter(Boolean).join(' ');
   const c = readConstraintsFromUI();
   const radLimit = parseFloat(document.getElementById('searchRadius').value || '10');
-  const det = analyzeDeterministic(item.description || item.title, cv, extraFull, c);
+  const checkText = buildAdvertAnalysisText(item);
+  const det = analyzeDeterministic(checkText || item.title, cv, extraFull, c);
   let miles = null;
-  const locHint = (item.location || extractAdvertLocationHint(item.description || '') || '').trim();
-  if (homeGeo && locHint) {
-    const dGeo = await geocodeUK(locHint.split(',')[0].trim());
+  const locHint = cleanJobLocationText(item.location || extractAdvertLocationHint(checkText) || '', '');
+  if (homeGeo && locHint && locHint !== 'Location TBC') {
+    const pcM = locHint.match(UK_POSTCODE_RE);
+    const geoQuery = pcM ? `${pcM[1]} ${pcM[2]}`.toUpperCase() : locHint.split(',')[0].trim();
+    const dGeo = await geocodeUK(geoQuery);
     if (dGeo) miles = haversineMiles(homeGeo, dGeo);
   }
   if (miles !== null && miles > radLimit) det.findings.unshift({ level: 'red', kind: 'blocker', label: `Outside ${radLimit}-mile radius (≈ ${miles} miles from home)`, quote: `Location: ${locHint}` });
@@ -2082,31 +3161,73 @@ async function evaluateListingForCard(item, homeGeo, searchUpgradeCtx = null) {
   let fitPct = (det.proven.length + det.missing.length) ? Math.round((100 * det.proven.length) / (det.proven.length + det.missing.length)) : 0;
   if (jobLvl - cvLvl >= 2 && !careerUpgrade) { fitPct = Math.max(5, fitPct - 20); matchScore -= 15; }
   else if (careerUpgrade && !blockers.length) { matchScore += 6; }
-  return { ...item, careerUpgrade: careerUpgrade || null, appStatus: item.appStatus || '', appliedAt: item.appliedAt || '', appliedAtTs: item.appliedAtTs || '', location: locHint || 'Location TBC', miles, payLabel: item.payText || det.payLabel, hourlyEstimate: det.hourlyEstimate, proven: det.proven, missing: det.missing, blockers, checks, vLevel, matchScore, fitPct };
+  const safePayText = cleanJobSalaryText(item.salary || item.payText || '');
+  return {
+    ...item,
+    careerUpgrade: careerUpgrade || null,
+    appStatus: item.appStatus || '',
+    appliedAt: item.appliedAt || '',
+    appliedAtTs: item.appliedAtTs || '',
+    location: locHint || 'Location TBC',
+    salary: safePayText,
+    payText: safePayText,
+    jobType: cleanJobTypeText(item.jobType || ''),
+    postedDate: cleanJobDateText(item.postedDate || '', 'posted'),
+    miles,
+    payLabel: safePayText || det.payLabel,
+    hourlyEstimate: det.hourlyEstimate,
+    proven: det.proven,
+    missing: det.missing,
+    blockers,
+    checks,
+    vLevel,
+    matchScore,
+    fitPct
+  };
+}
+
+function sourceTagClass(source, origin) {
+  if (origin === 'uploaded') return 'source-tag uploaded';
+  const s = String(source || '').toLowerCase();
+  if (s.includes('nhs')) return 'source-tag src-nhs';
+  if (s.includes('dwp')) return 'source-tag src-dwp';
+  if (s.includes('reed')) return 'source-tag src-reed';
+  if (s.includes('totaljobs')) return 'source-tag src-totaljobs';
+  if (s.includes('charity')) return 'source-tag src-charityjob';
+  if (s.includes('cv-library') || s.includes('cvlibrary')) return 'source-tag src-cvlib';
+  if (s.includes('civil service')) return 'source-tag src-csj';
+  if (s.includes('jobsite')) return 'source-tag src-jobsite';
+  return 'source-tag';
 }
 
 function renderJobCardHtml(j, isSelected, origin) {
   const selClass = isSelected ? 'selected' : '';
   const fitClass = j.blockers.length ? 'blocked' : (j.vLevel === 'green' ? 'fit-green' : 'fit-amber');
   const upgradeClass = j.careerUpgrade ? 'career-upgrade' : '';
-  const distBadge = j.miles !== null ? `<span class="mini-badge neutral">📍 ${j.miles} mi</span>` : '';
-  const payBadge = j.payLabel && j.payLabel !== 'Pay not stated' ? `<span class="mini-badge neutral">💷 ${esc(j.payLabel)}</span>` : `<span class="mini-badge amber"><span class="emoji-bright">⚠️</span> Pay TBC</span>`;
+  const distBadge = j.miles !== null ? `<span class="mini-badge sky">📍 ${j.miles} mi</span>` : '';
+  const payBadge = j.payLabel && j.payLabel !== 'Pay not stated' ? `<span class="mini-badge pay">💷 ${esc(j.payLabel)}</span>` : `<span class="mini-badge amber"><span class="emoji-bright">⚠️</span> Pay TBC</span>`;
+  const typeBadge = j.jobType ? `<span class="mini-badge teal">🕒 ${esc(j.jobType)}</span>` : '';
   const matchBadge = j.proven.length ? `<span class="mini-badge green"><span class="emoji-bright">✅</span> ${j.proven.length} CV match${j.proven.length === 1 ? '' : 'es'}</span>` : `<span class="mini-badge neutral">0 keyword hits</span>`;
   const statusBadge = j.blockers.length ? `<span class="mini-badge red"><span class="emoji-bright">🚫</span> ${j.blockers.length} blocker${j.blockers.length === 1 ? '' : 's'}</span>` : (j.checks.some(c => c.level === 'amber') ? `<span class="mini-badge amber"><span class="emoji-bright">⚠️</span> Check details</span>` : `<span class="mini-badge green"><span class="emoji-bright">✅</span> Clear fit</span>`);
-  const fitBadge = typeof j.fitPct === 'number' && (j.proven.length || j.missing.length) ? `<span class="mini-badge ${j.fitPct >= 70 ? 'green' : j.fitPct >= 40 ? 'amber' : 'neutral'}">🎯 ${j.fitPct}% fit</span>` : '';
+  const fitBadge = typeof j.fitPct === 'number' && (j.proven.length || j.missing.length) ? `<span class="mini-badge ${j.fitPct >= 70 ? 'indigo' : j.fitPct >= 40 ? 'amber' : 'neutral'}">🎯 ${j.fitPct}% fit</span>` : '';
   const upgradeBadge = j.careerUpgrade ? `<span class="mini-badge upgrade" title="${esc(j.careerUpgrade.pathSummary)}">⬆ Next Step: ${esc(j.careerUpgrade.step)}</span>` : '';
   const appliedAge = (j.appStatus || '') === 'applied' ? (appliedTimestamp(j) ? ` ${Math.floor((Date.now() - appliedTimestamp(j)) / 86400000)}d ago` : '') : '';
-  const statusBadgeHtml = origin === 'uploaded' && j.appStatus ? `<span class="mini-badge ${j.appStatus === 'offer' ? 'green' : j.appStatus === 'rejected' ? 'red' : j.appStatus === 'interview' ? 'amber' : 'neutral'}">${j.appStatus === 'applied' ? `📤 Applied${appliedAge}` : j.appStatus === 'interview' ? '🎤 Interview' : j.appStatus === 'offer' ? '🎉 Offer' : '🚫 Rejected'}</span>` : '';
-  const nudgeBadge = origin === 'uploaded' && isFollowUpDue(j) ? `<span class="mini-badge amber">🔔 Chase due</span>` : '';
+  const statusBadgeHtml = origin === 'uploaded' && j.appStatus ? `<span class="mini-badge ${j.appStatus === 'offer' ? 'green' : j.appStatus === 'rejected' ? 'red' : j.appStatus === 'interview' ? 'plum' : 'sky'}">${j.appStatus === 'applied' ? `📤 Applied${appliedAge}` : j.appStatus === 'interview' ? '🎤 Interview' : j.appStatus === 'offer' ? '🎉 Offer' : '🚫 Rejected'}</span>` : '';
+  const nudgeBadge = origin === 'uploaded' && isFollowUpDue(j) ? `<span class="mini-badge copper">🔔 Chase due</span>` : '';
   const cvBadge = origin === 'uploaded' && j.cvUsed ? `<span class="mini-badge neutral">📄 ${esc(String(j.cvUsed).slice(0, 28))}</span>` : '';
   const newBadge = j.isNew ? `<span class="mini-badge green">🆕 New</span>` : '';
-  const closeBadge = j.closingDate ? `<span class="mini-badge amber">⏳ Closes ${esc(String(j.closingDate).replace(/\s+/g, ' ').trim().slice(0, 20))}</span>` : '';
-  const snippet = buildCardSnippet(j.description, j.title, j.company);
-  const snippetHtml = snippet ? `<div class="job-card-snippet">${esc(snippet)}</div>` : '';
+  const closeStr = j.closingDate ? (/^clos/i.test(j.closingDate) ? j.closingDate : `Closes ${j.closingDate}`) : '';
+  const closeBadge = closeStr ? `<span class="mini-badge rose">⏳ ${esc(String(closeStr).replace(/\s+/g, ' ').trim().slice(0, 26))}</span>` : '';
+  const descHtml = formatJobCardDescriptionHtml(j.description, j.title, j.company);
   const statusSel = origin === 'uploaded' ? `<select class="app-status" title="Track this application" onclick="event.stopPropagation()" onchange="setJobStatus('${esc(j.id)}', this.value, event)"><option value=""${!j.appStatus ? ' selected' : ''}>Track: New</option><option value="applied"${j.appStatus === 'applied' ? ' selected' : ''}>Applied</option><option value="interview"${j.appStatus === 'interview' ? ' selected' : ''}>Interview</option><option value="offer"${j.appStatus === 'offer' ? ' selected' : ''}>Offer</option><option value="rejected"${j.appStatus === 'rejected' ? ' selected' : ''}>Rejected</option></select>` : '';
   const clickFn = origin === 'uploaded' ? `selectUploadedJob('${esc(j.id)}')` : `selectLiveJob('${esc(j.id)}')`;
-  const removeBtn = origin === 'uploaded' ? `<button type="button" class="card-remove-btn" title="Remove advert" onclick="removeUploadedJob('${esc(j.id)}', event)">×</button>` : '';
-  return `<div class="job-card ${fitClass} ${upgradeClass} ${selClass}" onclick="${clickFn}"><div class="job-card-top"><div class="job-card-title">${esc(j.title)}</div><div class="job-card-tags"><span class="${origin === 'uploaded' ? 'source-tag uploaded' : 'source-tag'}">${esc(j.source)}</span>${statusSel}${removeBtn}</div></div><div class="job-card-meta">${esc(j.company)} · ${esc(j.location)}</div><div class="job-card-badges">${upgradeBadge}${statusBadge}${fitBadge}${matchBadge}${distBadge}${payBadge}${closeBadge}${statusBadgeHtml}${nudgeBadge}${cvBadge}${newBadge}</div>${snippetHtml}</div>`;
+  const removeBtn = origin === 'uploaded' ? `<button type="button" class="card-remove-btn" aria-label="Remove advert ${esc(j.title)}" title="Remove advert" onclick="removeUploadedJob('${esc(j.id)}', event)">×</button>` : '';
+  const metaItems = [
+    `<span class="job-card-meta-item">🏢 ${esc(j.company)}</span>`,
+    `<span class="job-card-meta-item">📍 ${esc(j.location)}</span>`,
+    j.postedDate ? `<span class="job-card-meta-item">🗓 ${esc(j.postedDate)}</span>` : ''
+  ].filter(Boolean).join('<span aria-hidden="true">·</span>');
+  return `<div class="job-card ${fitClass} ${upgradeClass} ${selClass}" onclick="${clickFn}"><div class="job-card-top"><div class="job-card-title">${esc(j.title)}</div><div class="job-card-tags"><span class="${sourceTagClass(j.source, origin)}">${esc(j.source)}</span>${statusSel}${removeBtn}</div></div><div class="job-card-meta">${metaItems}</div><div class="job-card-badges">${upgradeBadge}${statusBadge}${fitBadge}${matchBadge}${distBadge}${payBadge}${typeBadge}${closeBadge}${statusBadgeHtml}${nudgeBadge}${cvBadge}${newBadge}</div>${descHtml}</div>`;
 }
 
 async function searchBoard(board, overrideSearch = null) {
@@ -2273,10 +3394,11 @@ async function searchBoard(board, overrideSearch = null) {
     const upgradeSummaryBar = !expandEnabled
       ? `<div class="muted mt-6" style="font-size:0.84em">Career upgrade search is turned off &mdash; tick <strong>Include next-step career upgrades</strong> above to include achievable progression roles.</div>`
       : (expansionSteps.length || upgradeCount)
-        ? `<div class="muted mt-6" style="font-size:0.84em">${expansionSteps.length ? `Searched achievable next step(s): <strong>${esc(expansionSteps.map(s => s.title).join(', '))}</strong>` : 'Detected next-step career upgrades'}${upgradeCount ? ` &middot; <strong>${upgradeCount}</strong> Career Upgrade${upgradeCount === 1 ? '' : 's'} grouped below the standard matches` : ' &middot; <strong>0</strong> live vacancies matched those next-step titles on these boards'}${!upgradePlan.profile.hasCv ? ' &middot; Upload your CV to tailor readiness against your experience' : ' &middot; Common UK progression for similar roles &mdash; a guide, not a promise.'}</div>`
+        ? `<div class="muted mt-6" style="font-size:0.84em">${expansionSteps.length ? `Searched achievable next step(s): <strong>${esc(expansionSteps.map(s => s.title).join(', '))}</strong>` : 'Detected next-step career upgrades'}${upgradeCount ? ` &middot; <strong>${upgradeCount}</strong> Career Upgrade${upgradeCount === 1 ? '' : 's'} highlighted in teal` : ' &middot; <strong>0</strong> live vacancies matched those next-step titles on these boards'}${!upgradePlan.profile.hasCv ? ' &middot; Upload your CV to tailor readiness against your experience' : ' &middot; Common UK progression for similar roles &mdash; a guide, not a promise.'}</div>`
         : '';
     statusEl.innerHTML = `<div class="flex-wrap-row">${sourceNotes.join('')}</div>${upgradeSummaryBar}${relayTip}`;
     statsEl.textContent = LIVE_JOBS.length ? `${LIVE_JOBS.length} listings ranked against your CV${upgradeCount ? ` · ${upgradeCount} Career Upgrade${upgradeCount === 1 ? '' : 's'}` : ''}` : '0 live listings returned';
+    persistLiveJobsCache(statusEl.innerHTML, statsEl.textContent);
     renderLiveResults();
     if (LIVE_JOBS.length) { toast(`Pulled ${LIVE_JOBS.length} live job listings`); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     else if (!overrideSearch) toast('No live listings returned — use open site links or add a free Cloudflare proxy');
@@ -2286,22 +3408,73 @@ async function searchBoard(board, overrideSearch = null) {
   }
 }
 
+const LIVE_JOBS_SESSION_KEY = 'checkfirst_live_jobs_v1';
+function persistLiveJobsCache(statusHtml = null, statsText = null) {
+  try {
+    if (!LIVE_JOBS.length) { sessionStorage.removeItem(LIVE_JOBS_SESSION_KEY); return; }
+    const sHtml = statusHtml !== null ? statusHtml : (document.getElementById('liveJobsStatus')?.innerHTML || '');
+    const sTxt = statsText !== null ? statsText : (document.getElementById('liveJobsStats')?.textContent || '');
+    sessionStorage.setItem(LIVE_JOBS_SESSION_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      statusHtml: sHtml,
+      statsText: sTxt,
+      jobs: LIVE_JOBS.slice(0, 60)
+    }));
+  } catch {}
+}
+
+function restoreLiveJobsCache() {
+  try {
+    const raw = sessionStorage.getItem(LIVE_JOBS_SESSION_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.jobs) || !parsed.jobs.length) return false;
+    if (Date.now() - (parsed.savedAt || 0) > 6 * 3600 * 1000) { sessionStorage.removeItem(LIVE_JOBS_SESSION_KEY); return false; }
+    LIVE_JOBS = parsed.jobs.map(j => normalizeScrapedJobItem(j, { source: j.source || 'Job Board', fallbackLoc: 'Location TBC', defaultCompany: 'Employer' }));
+    const card = document.getElementById('liveJobsCard');
+    const statusEl = document.getElementById('liveJobsStatus');
+    const statsEl = document.getElementById('liveJobsStats');
+    if (card) card.style.display = 'block';
+    if (statusEl && parsed.statusHtml) statusEl.innerHTML = parsed.statusHtml;
+    if (statsEl && parsed.statsText) statsEl.textContent = parsed.statsText;
+    renderLiveResults();
+    return true;
+  } catch { return false; }
+}
+
 function renderLiveResults() {
   const listEl = document.getElementById('liveJobsList');
   const controlsEl = document.getElementById('liveJobsControls');
+  const boardSel = document.getElementById('liveJobsBoardFilter');
   if (controlsEl) controlsEl.style.display = LIVE_JOBS.length ? 'flex' : 'none';
   if (!LIVE_JOBS.length) { listEl.innerHTML = ''; return; }
 
+  if (boardSel) {
+    const prevBoard = boardSel.value;
+    const sources = Array.from(new Set(LIVE_JOBS.map(j => String(j.source || '').trim()).filter(Boolean))).sort();
+    boardSel.innerHTML = `<option value="">All boards (${sources.length})</option>` + sources.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    boardSel.value = sources.includes(prevBoard) ? prevBoard : '';
+  }
+
   const q = (document.getElementById('liveJobsFilter').value || '').trim().toLowerCase();
+  const boardFilter = boardSel ? boardSel.value : '';
   const sortBy = document.getElementById('liveJobsSort').value;
   const hideBlocked = document.getElementById('liveJobsHideBlocked').checked;
   const cvOnly = document.getElementById('liveJobsCvOnly').checked;
+  const payOnly = Boolean(document.getElementById('liveJobsPayOnly')?.checked);
   const upgradesOnly = Boolean(document.getElementById('liveJobsUpgradesOnly')?.checked);
   const allUpgradeCount = LIVE_JOBS.filter(j => j.careerUpgrade).length;
   const toggleLbl = document.getElementById('liveUpgradesToggleLabel');
   if (toggleLbl) toggleLbl.textContent = `Career upgrades only (${allUpgradeCount})`;
 
-  let items = LIVE_JOBS.filter(j => (!hideBlocked || j.blockers.length === 0) && (!cvOnly || j.proven.length > 0) && (!upgradesOnly || j.careerUpgrade) && (!q || `${j.title} ${j.company} ${j.location} ${j.proven.join(' ')} ${j.careerUpgrade?.step || ''}`.toLowerCase().includes(q)));
+  let items = LIVE_JOBS.filter(j =>
+    (!boardFilter || j.source === boardFilter)
+    && (!hideBlocked || j.blockers.length === 0)
+    && (!cvOnly || j.proven.length > 0)
+    && (!payOnly || (j.payLabel && j.payLabel !== 'Pay not stated'))
+    && (!upgradesOnly || j.careerUpgrade)
+    && (!q || `${j.title} ${j.company} ${j.location} ${j.proven.join(' ')} ${j.careerUpgrade?.step || ''}`.toLowerCase().includes(q))
+  );
   items.sort((a, b) => sortBy === 'distance' ? (a.miles ?? 9999) - (b.miles ?? 9999) || b.matchScore - a.matchScore : sortBy === 'pay' ? (b.hourlyEstimate ?? -1) - (a.hourlyEstimate ?? -1) || b.matchScore - a.matchScore : b.matchScore - a.matchScore || (a.miles ?? 999) - (b.miles ?? 999));
 
   if (!items.length) {
@@ -2309,41 +3482,9 @@ function renderLiveResults() {
     return;
   }
 
-  const upItems = items.filter(j => Boolean(j.careerUpgrade));
-  const stdItems = items.filter(j => !j.careerUpgrade);
   const renderCard = (j) => renderJobCardHtml(j, SELECTED_JOB_ORIGIN === 'live' && j.id === SELECTED_JOB_ID, 'live');
-  const activePlan = window._activeSearchUpgradePlan;
-  const searchedSteps = (activePlan?.steps || []).slice(0, 2).map(s => s.title);
-
-  let html = '';
-  if (stdItems.length) {
-    html += `<div class="live-list scroll-3rows" data-count="${Math.min(stdItems.length, 3)}">${interleaveBySource(stdItems).map(renderCard).join('')}</div>`;
-  }
-  if (upItems.length) {
-    html += `<div class="upgrade-section-box"><div class="upgrade-section-head"><span class="upgrade-section-title">⬆ Achievable Career Upgrades (${upItems.length})</span><span class="upgrade-section-sub">Next step up based on common UK progression — a guide, not a promise</span></div><div class="live-list scroll-3rows" data-count="${Math.min(upItems.length, 3)}">${interleaveBySource(upItems).map(renderCard).join('')}</div></div>`;
-  } else if (LIVE_JOBS.length && !upgradesOnly && searchedSteps.length) {
-    html += `<div class="upgrade-empty-note"><strong>No Career Upgrade vacancies matched right now</strong> — also searched for <em>${esc(searchedSteps.join(', '))}</em>, but no open listings returned for those step-up titles on these boards yet.</div>`;
-  }
-  listEl.innerHTML = html;
-  applyThreeRowScroll(listEl);
-}
-
-function applyThreeRowScroll(scope) {
-  (scope || document).querySelectorAll('.live-list.scroll-3rows').forEach(listEl => {
-    listEl.style.maxHeight = '';
-    listEl.style.overflowY = '';
-    const cards = listEl.querySelectorAll(':scope > .job-card');
-    if (cards.length < 4) return;
-    const tops = new Set();
-    let row4Top = null;
-    for (const c of cards) {
-      if (!tops.has(c.offsetTop)) tops.add(c.offsetTop);
-      if (tops.size === 4) { row4Top = c.offsetTop; break; }
-    }
-    if (!row4Top) return;
-    listEl.style.maxHeight = `${Math.round(row4Top)}px`;
-    listEl.style.overflowY = 'auto';
-  });
+  const interleaved = interleaveBySource(items);
+  listEl.innerHTML = `<div class="live-list" data-count="${Math.min(interleaved.length, 3)}">${interleaved.map(renderCard).join('')}</div>`;
 }
 
 function renderUploadedResults() {
@@ -2369,7 +3510,7 @@ function renderUploadedResults() {
 }
 
 function persistUploadedJobs() {
-  saveState({ uploadedJobs: UPLOADED_JOBS.slice(0, 15).map(j => ({ id: j.id, source: j.source, title: j.title, company: j.company, location: j.location, payText: j.payText || '', url: j.url || '', description: j.description || '', appStatus: j.appStatus || '', appliedAt: j.appliedAt || '', appliedAtTs: j.appliedAtTs || '', cvUsed: j.cvUsed || '' })) });
+  saveState({ uploadedJobs: UPLOADED_JOBS.slice(0, 15).map(j => ({ id: j.id, source: j.source, title: j.title, company: j.company, location: j.location, salary: j.salary || j.payText || '', payText: j.payText || j.salary || '', jobType: j.jobType || '', postedDate: j.postedDate || '', closingDate: j.closingDate || '', url: j.url || '', description: j.description || '', appStatus: j.appStatus || '', appliedAt: j.appliedAt || '', appliedAtTs: j.appliedAtTs || '', cvUsed: j.cvUsed || '' })) });
 }
 
 async function reEvaluateUploadedJobs() {
@@ -2377,7 +3518,18 @@ async function reEvaluateUploadedJobs() {
   const loc = document.getElementById('homeLocation').value.trim();
   const homeGeo = loc ? await geocodeUK(loc) : null;
   UPLOADED_JOBS = await Promise.all(UPLOADED_JOBS.map(item => evaluateListingForCard(item, homeGeo)));
+  persistUploadedJobs();
   renderUploadedResults();
+}
+
+async function reEvaluateLiveJobs() {
+  if (!LIVE_JOBS.length) return;
+  const loc = document.getElementById('homeLocation').value.trim();
+  const homeGeo = loc ? await geocodeUK(loc) : null;
+  const plan = window._activeSearchUpgradePlan || null;
+  LIVE_JOBS = await Promise.all(LIVE_JOBS.map(item => evaluateListingForCard(item, homeGeo, plan)));
+  persistLiveJobsCache();
+  renderLiveResults();
 }
 
 async function addUploadedJob({ source, title, company, url, text, fileName }) {
@@ -2386,16 +3538,17 @@ async function addUploadedJob({ source, title, company, url, text, fileName }) {
   const guessed = guessRoleAndCompany(cleaned);
   const homeLoc = document.getElementById('homeLocation').value.trim();
   const homeGeo = homeLoc ? await geocodeUK(homeLoc) : null;
-  const evaluated = await evaluateListingForCard({
+  const normalized = normalizeScrapedJobItem({
     id: `up_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     source: source || 'Uploaded Advert',
     title: (title || '').trim() || guessed.title || fileName || 'Uploaded Job Advert',
     company: (company || '').trim() || guessed.company || 'Employer not named',
-    location: extractAdvertLocationHint(cleaned) || 'Location TBC',
+    location: extractAdvertLocationHint(unglueJobText(cleaned)) || 'Location TBC',
     payText: '',
     url: (url || '').trim() || extractUrlFromText(text || ''),
     description: cleaned
-  }, homeGeo);
+  }, { source: source || 'Uploaded Advert', defaultCompany: 'Employer not named', fallbackLoc: 'Location TBC' });
+  const evaluated = await evaluateListingForCard(normalized, homeGeo);
   UPLOADED_JOBS.unshift(evaluated);
   UPLOADED_JOBS = UPLOADED_JOBS.slice(0, 15);
   persistUploadedJobs(); renderUploadedResults();
@@ -2411,11 +3564,12 @@ async function selectUploadedJob(jobId) {
   renderLiveResults(); renderUploadedResults();
   document.getElementById('jobTitle').value = (job.title === 'Uploaded Job Advert' || GENERIC_JOB_META_RE.test(job.title || '')) ? '' : job.title;
   document.getElementById('companyName').value = (job.company === 'Employer not named' || GENERIC_JOB_META_RE.test(job.company || '')) ? '' : job.company;
-  document.getElementById('advertText').value = job.description || '';
+  document.getElementById('advertText').value = job._rawText || buildAdvertAnalysisText(job) || job.description || '';
   document.getElementById('advertUrlInput').value = job.url || '';
   document.getElementById('adFileStatus').textContent = `✅ Selected: ${job.title} (${job.source})`;
   document.getElementById('adSyncStatus').textContent = '';
   window._currentAdvertUrl = job.url || '';
+  updateFetchFullAdButton();
   await runCheck(true);
   document.getElementById('resultsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -2481,45 +3635,140 @@ function exportTrackerCsv() {
   triggerBlobDownload(blob, `checkfirst-applications-${new Date().toISOString().slice(0, 10)}.csv`);
   toast(`Exported ${UPLOADED_JOBS.length} tracked advert${UPLOADED_JOBS.length === 1 ? '' : 's'}`);
 }
-function extractMainDuties(advertText) {
-  const lines = String(advertText || '').split('\n').map(l => l.trim()).filter(Boolean);
-  if (!lines.length) return [];
-  const duties = []; const seen = new Set();
-  const bulletRe = /^(?:[•▪·*\-–]\s+|\d+[.)]\s+)/;
-  const sectionRe = /\b(?:main\s+duties|duties\s+(?:and|&)\s+responsibilities|key\s+responsibilities|your\s+(?:duties|responsibilities)|what\s+you(?:'ll|\s+will)\s+(?:be\s+)?doing|role\s+responsibilities|about\s+the\s+role)\b/i;
-  const stopRe = /^(?:person\s+spec|essential|desirable|skills\b|qualifications|benefits|what\s+we\s+offer|how\s+to\s+apply|about\s+us|requirements|key\s+skills|salary|hours\b|location\b|closing\s+date)/i;
-  const dutyVerbRe = /\b(?:you(?:'ll|\s+will)|your\s+(?:duties|role)|responsible\s+for)\b/i;
-  const junkRe = /\b(?:sign in|log in|post a job|career advice|shortlisted|saved jobs|my account|cookie|privacy policy|terms (?:&|and) conditions|view all|similar jobs|report this job|apply now)\b|https?:\/\/|\]\(|^\[/i;
-  const junkShortRe = /^(?:share|hide|save|register|log ?in|sign in|new|promoted|apply)\s*[.!?]*$/i;
-  const pushDuty = (raw) => {
-    const t = String(raw).replace(bulletRe, '').replace(/\s+/g, ' ').trim().replace(/[.;]+$/, '').trim();
-    if (!t || t.length < 8 || t.length > 700 || junkRe.test(t) || junkShortRe.test(t) || GENERIC_JOB_META_RE.test(t)) return;
-    const key = t.toLowerCase();
-    if (seen.has(key)) return;
-    seen.add(key);
-    duties.push(t);
+function extractAdvertDigest(advertText) {
+  const rawLines = String(advertText || '').replace(/\r/g, '').split('\n').map(l => l.trim()).filter(Boolean);
+  if (!rawLines.length) return { duties: [], requirements: [] };
+
+  const bulletRe = /^(?:[•▪·●◦‣*\-–—]\s+|\d+[.)]\s+)/;
+  const stripHeadingDecor = s => s.replace(/^[#>*\s]+/, '').replace(/[*_:`]+$/g, '').replace(/:+$/, '').trim();
+
+  const dutiesHeadRe = /^(?:main\s+duties(?:\s+(?:&|and)\s+responsibilities)?|duties(?:\s+(?:&|and)\s+responsibilities)?|key\s+(?:duties|responsibilities|tasks|accountabilities)|core\s+(?:duties|responsibilities)|role\s+(?:responsibilities|overview|purpose|summary|duties)|your\s+(?:duties|responsibilities|role|day)|what\s+you(?:'ll|\s+will)\s+(?:be\s+)?doing|what\s+the\s+role\s+involves|day[\s-]+to[\s-]+day(?:\s+(?:duties|tasks|responsibilities))?|in\s+this\s+role|the\s+(?:role|position)|job\s+(?:description|purpose|summary|duties)|about\s+(?:the|this)\s+(?:role|job|position)|responsibilities|tasks|accountabilities|overview)$/i;
+  const inlineDutiesHeadRe = /^(?:main\s+duties(?:\s+(?:&|and)\s+responsibilities)?|duties(?:\s+(?:&|and)\s+responsibilities)?|key\s+(?:duties|responsibilities|tasks)|role\s+responsibilities|your\s+(?:duties|responsibilities)|what\s+you(?:'ll|\s+will)\s+(?:be\s+)?doing|day[\s-]+to[\s-]+day|about\s+the\s+role|the\s+role|job\s+purpose|responsibilities)\s*[:\-–—]\s*(.+)$/i;
+
+  const reqHeadRe = /^(?:person\s+spec(?:ification)?|essential(?:\s+(?:criteria|requirements|skills))?|desirable(?:\s+(?:criteria|requirements|skills))?|requirements|minimum\s+requirements|what\s+you(?:'ll|\s+will)?\s+need|what\s+we(?:'re|\s+are)\s+looking\s+for|who\s+we(?:'re|\s+are)\s+looking\s+for|about\s+you|skills\s*(?:&|and)?\s*(?:experience|knowledge|qualifications)|key\s+skills|qualifications(?:\s*(?:&|and)\s*experience)?|experience\s+required|criteria|must\s+have)$/i;
+  const inlineReqHeadRe = /^(?:essential(?:\s+(?:criteria|requirements))?|requirements|what\s+you(?:'ll|\s+will)?\s+need|skills\s*(?:&|and)?\s*experience|qualifications|about\s+you)\s*[:\-–—]\s*(.+)$/i;
+
+  const skipHeadRe = /^(?:benefits|what\s+we\s+offer|why\s+(?:join|work\s+(?:for|with))\s+us|about\s+(?:us|the\s+company|our\s+company)|company\s+(?:overview|profile)|who\s+we\s+are|how\s+to\s+apply|application\s+process|equal\s+opportunit(?:y|ies)|diversity(?:\s*(?:&|and)\s*inclusion)?|our\s+values|perks|rewards(?:\s*(?:&|and)\s*benefits)?|employee\s+benefits|salary\s*(?:&|and)\s*benefits|contact(?:\s+us)?|closing\s+date|interview\s+dates?)$/i;
+
+  const junkRe = /\b(?:sign in|log in|post a job|career advice|shortlisted|saved jobs|my account|cookie|privacy policy|terms (?:&|and) conditions|view all|similar jobs|report this job|apply now|apply today|click apply|equal opportunities employer|disability confident|we are an equal|no agencies)\b|https?:\/\/|\]\(|^\[/i;
+  const junkShortRe = /^(?:share|hide|save|register|log ?in|sign in|new|promoted|apply|read more|see more)\s*[.!?]*$/i;
+  const metaOnlyRe = /^(?:salary|pay|hourly rate|location|postcode|contract|job type|posted|reference|ref|closing date|employer|company|department)\s*[:\-]/i;
+  const fluffRe = /\b(?:exciting opportunity|fantastic opportunity|great opportunity|delighted to announce|looking for a (?:passionate|motivated|enthusiastic|dynamic|driven)|join our (?:friendly|growing|supportive|vibrant|dedicated)|make a real difference|competitive (?:salary|pay|rates?|package)|generous holiday|annual leave|pension scheme|employee discount|cycle to work|free parking|refer a friend|progression opportunities|training and development provided|we pride ourselves|market[- ]leading)\b/i;
+
+  const actionVerbRe = /^(?:to\s+)?(?:manage|deliver|support|assist|prepare|clean|operate|pick|pack|load|unload|serve|process|maintain|inspect|record|update|coordinate|liaise|respond|resolve|handle|answer|supervise|lead|train|monitor|administer|conduct|provide|ensure|check|complete|carry\s+out|follow|comply|develop|plan|organise|organize|oversee|report|review|audit|book|schedule|greet|welcome|advise|stock|replenish|sort|scan|drive|transport|collect|repair|install|assemble|test|troubleshoot|escalate|reconcile|verify|safeguard|dispense|cook|bake|wash|sanitise|sanitize|supporting|delivering|assisting|preparing|cleaning|operating|picking|packing|loading|serving|processing|maintaining|inspecting|recording|updating|coordinating|liaising|responding|resolving|handling|answering|supervising|leading|training|monitoring|administering|conducting|providing|ensuring|checking|completing|carrying\s+out|following|complying|managing|planning|organising|organizing|overseeing|reporting|reviewing|booking|scheduling|greeting|advising|stocking|sorting|scanning|driving|repairing|installing|testing|safeguarding)\b/i;
+  const dutyLeadRe = /\b(?:you(?:'ll|\s+will)\s+(?:be\s+)?|your\s+(?:duties|responsibilities|role)\s+(?:will\s+)?include|responsible\s+for|duties\s+include|tasked\s+with|working\s+(?:closely\s+)?with|reporting\s+to)\b/i;
+  const domainSpecificRe = /\b(?:customers?|clients?|patients?|residents?|service\s+users?|children|pupils?|students?|visitors?|passengers?|orders?|stock|inventory|deliver(?:y|ies)|parcels?|equipment|machinery|tools?|vehicles?|van|forklift|flt|till|pos|epos|cash|invoices?|records?|notes?|rota|schedule|shifts?|nights?|weekends?|targets?|kpi|quality|safety|health\s+(?:&|and)\s+safety|h&s|hygiene|food\s+safety|coshh|safeguarding|gdpr|compliance|audit|emis|systmone|excel|sap|crm|calls?|emails?|enquiries|complaints?|cleaning|ward|kitchen|warehouse|site|premises|medication|personal\s+care|manual\s+handling)\b/gi;
+  const reqSignalRe = /\b(?:essential|required|must\s+(?:have|hold|be)|minimum\s+\d+|experience\s+(?:of|in|with)|proven\s+(?:experience|ability|track)|knowledge\s+of|understanding\s+of|ability\s+to|qualification|nvq|qcf|level\s*[1-6]|gcse|degree|diploma|certificate|certified|licence|license|driving\s+licen[cs]e|dbs|cscs|sia|first\s+aid|food\s+hygiene|fluent|proficient|competent|comfortable\s+(?:with|working)|eligible\s+to\s+work|right\s+to\s+work|hours?\s+per\s+week|full[- ]?time|part[- ]?time|shift\s+pattern)\b/i;
+  const concreteNumRe = /\b\d+(?:\.\d+)?\s*(?:hours?|hrs?|days?|shifts?|kg|beds?|calls?|sites?|miles?|%)\b/i;
+
+  const dutyCandidates = [];
+  const reqCandidates = [];
+  let section = 'intro';
+  let order = 0;
+
+  const addCandidate = (raw, isBullet, ctxSection) => {
+    const t = String(raw || '').replace(bulletRe, '').replace(/\*\*|__|`/g, '').replace(/\s+/g, ' ').trim().replace(/[.;]+$/, '').trim();
+    if (!t || t.length < 18 || t.length > 420 || junkRe.test(t) || junkShortRe.test(t) || GENERIC_JOB_META_RE.test(t)) return;
+    if (metaOnlyRe.test(t) && !reqSignalRe.test(t)) return;
+
+    const hasAction = actionVerbRe.test(t);
+    const hasLead = dutyLeadRe.test(t);
+    const hasReq = reqSignalRe.test(t);
+    const hasFluff = fluffRe.test(t);
+    const domainMatches = new Set((t.toLowerCase().match(domainSpecificRe) || []));
+    const domainBonus = Math.min(6, domainMatches.size * 2);
+    const metricBonus = concreteNumRe.test(t) ? 2 : 0;
+
+    if (hasFluff && !hasAction && !hasReq && domainMatches.size === 0) return;
+
+    let dutyScore = (ctxSection === 'duties' ? 6 : ctxSection === 'intro' ? 1 : 0)
+      + (isBullet ? 2 : 0)
+      + (hasAction ? 4 : 0)
+      + (hasLead ? 3 : 0)
+      + domainBonus
+      + metricBonus
+      - (hasFluff ? 4 : 0);
+
+    let reqScore = (ctxSection === 'reqs' ? 6 : 0)
+      + (isBullet ? 2 : 0)
+      + (hasReq ? 5 : 0)
+      + domainBonus
+      + metricBonus
+      - (hasFluff ? 4 : 0);
+
+    if (ctxSection === 'reqs' || (hasReq && !hasAction && !hasLead)) {
+      if (reqScore >= 4) reqCandidates.push({ text: t, score: reqScore, idx: order++ });
+    } else if (ctxSection === 'duties' || dutyScore >= 4) {
+      if (dutyScore >= 2) dutyCandidates.push({ text: t, score: dutyScore, idx: order++ });
+    }
   };
-  let secStart = -1;
-  for (let i = 0; i < lines.length; i++) if (lines[i].length < 120 && sectionRe.test(lines[i])) { secStart = i + 1; break; }
-  if (secStart > 0) {
-    for (let i = secStart; i < lines.length && duties.length < 8; i++) {
-      const line = lines[i];
-      if (duties.length && stopRe.test(line) && !bulletRe.test(line)) break;
-      if (bulletRe.test(line)) { pushDuty(line); continue; }
-      if (line.length > 20) {
-        const sents = line.match(/[^.!?]+[.!?]/g) || [line];
-        for (const s of sents) { if (duties.length >= 8) break; if (dutyVerbRe.test(s)) pushDuty(s); }
+
+  for (const line of rawLines) {
+    const isBullet = bulletRe.test(line);
+    if (!isBullet) {
+      const stripped = stripHeadingDecor(line);
+      if (stripped.length <= 85) {
+        if (dutiesHeadRe.test(stripped)) { section = 'duties'; continue; }
+        if (reqHeadRe.test(stripped)) { section = 'reqs'; continue; }
+        if (skipHeadRe.test(stripped)) { section = 'skip'; continue; }
+      }
+      const inDuty = line.match(inlineDutiesHeadRe);
+      if (inDuty) {
+        section = 'duties';
+        const rest = inDuty[1].trim();
+        const parts = rest.match(/[^.!?]+(?:[.!?]+|$)/g) || [rest];
+        for (const p of parts) addCandidate(p, false, 'duties');
         continue;
       }
-      break;
+      const inReq = line.match(inlineReqHeadRe);
+      if (inReq) {
+        section = 'reqs';
+        const rest = inReq[1].trim();
+        const parts = rest.match(/[^.!?]+(?:[.!?]+|$)/g) || [rest];
+        for (const p of parts) addCandidate(p, false, 'reqs');
+        continue;
+      }
+    }
+
+    if (section === 'skip') continue;
+
+    if (isBullet) {
+      if (line.length > 340) {
+        const sents = line.replace(bulletRe, '').match(/[^.!?]+(?:[.!?]+|$)/g) || [line];
+        for (const s of sents) addCandidate(s, true, section);
+      } else {
+        addCandidate(line, true, section);
+      }
+    } else {
+      const sents = line.match(/[^.!?]+(?:[.!?]+|$)/g) || [line];
+      for (const s of sents) addCandidate(s, false, section);
     }
   }
-  if (!duties.length) for (const line of lines) { if (duties.length >= 8) break; if (bulletRe.test(line)) pushDuty(line); }
-  if (!duties.length) {
-    const sents = lines.join(' ').match(/[^.!?]+[.!?]/g) || [];
-    for (const s of sents) { if (duties.length >= 5) break; const t = s.trim(); if (dutyVerbRe.test(t) && t.length > 20 && t.length < 280) pushDuty(t); }
-  }
-  return duties;
+
+  const pickTop = (list, maxCount, seen) => {
+    const sorted = [...list].sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
+    const chosen = [];
+    for (const item of sorted) {
+      const norm = item.text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      let dup = false;
+      for (const prev of seen) {
+        if (prev === norm || (norm.length > 32 && (prev.includes(norm) || norm.includes(prev)))) { dup = true; break; }
+      }
+      if (dup) continue;
+      seen.add(norm);
+      chosen.push(item.text);
+      if (chosen.length >= maxCount) break;
+    }
+    return chosen;
+  };
+
+  const seen = new Set();
+  const duties = pickTop(dutyCandidates, 10, seen);
+  const requirements = pickTop(reqCandidates, 6, seen);
+  return { duties, requirements };
+}
+function extractMainDuties(advertText) {
+  return extractAdvertDigest(advertText).duties;
 }
 function removeUploadedJob(jobId, ev) {
   if (ev) ev.stopPropagation();
@@ -2542,6 +3791,61 @@ function clearUploadedJobs() {
   renderUploadedResults(); toast('Cleared uploaded job adverts');
 }
 
+async function fetchFullSelectedAdvert(forceFetch = true) {
+  const url = (document.getElementById('advertUrlInput')?.value || window._currentAdvertUrl || '').trim();
+  if (!/^https?:\/\//i.test(url)) { toast('No job URL available to fetch'); return; }
+  const reqId = ++INSPECT_REQ_ID;
+  const adStatusEl = document.getElementById('adFileStatus');
+  const fetchBtn = document.getElementById('fetchFullAdBtn');
+  if (fetchBtn) fetchBtn.disabled = true;
+  if (adStatusEl) adStatusEl.innerHTML = `<span class="loading-pill">Fetching full advert details...</span>`;
+  try {
+    const html = await fetchWithFallback(url);
+    if (reqId !== INSPECT_REQ_ID) return;
+    const extracted = extractHtmlAdvert(html);
+    const curText = document.getElementById('advertText').value || '';
+    if (extracted.text && (extracted.text.length > curText.length + 80 || (forceFetch && extracted.text.length >= 220))) {
+      document.getElementById('advertText').value = extracted.text;
+      const loc = document.getElementById('homeLocation').value.trim();
+      const homeGeo = loc ? await geocodeUK(loc) : null;
+      if (SELECTED_JOB_ORIGIN === 'live' && SELECTED_JOB_ID) {
+        const idx = LIVE_JOBS.findIndex(j => j.id === SELECTED_JOB_ID);
+        if (idx >= 0) {
+          const enriched = normalizeScrapedJobItem({ ...LIVE_JOBS[idx], description: extracted.text, _rawText: extracted.text, _fullFetched: true }, { source: LIVE_JOBS[idx].source, fallbackLoc: LIVE_JOBS[idx].location || 'Location TBC' });
+          LIVE_JOBS[idx] = await evaluateListingForCard(enriched, homeGeo, window._activeSearchUpgradePlan || null);
+          persistLiveJobsCache();
+          renderLiveResults();
+        }
+      } else if (SELECTED_JOB_ORIGIN === 'uploaded' && SELECTED_JOB_ID) {
+        const idx = UPLOADED_JOBS.findIndex(j => j.id === SELECTED_JOB_ID);
+        if (idx >= 0) {
+          const enriched = normalizeScrapedJobItem({ ...UPLOADED_JOBS[idx], description: extracted.text, _rawText: extracted.text }, { source: UPLOADED_JOBS[idx].source, defaultCompany: 'Employer not named', fallbackLoc: UPLOADED_JOBS[idx].location || 'Location TBC' });
+          UPLOADED_JOBS[idx] = await evaluateListingForCard(enriched, homeGeo);
+          persistUploadedJobs();
+          renderUploadedResults();
+        }
+      }
+      if (adStatusEl) adStatusEl.textContent = '✅ Full advert loaded';
+      if (!window._studioUserEdited) {
+        await runCheck(SELECTED_JOB_ORIGIN === 'live');
+        toast('Loaded full advert details and re-tailored documents');
+      } else {
+        toast('Full advert loaded above (kept your manual studio edits intact)');
+      }
+    } else {
+      if (adStatusEl) adStatusEl.textContent = '✅ Advert is already complete';
+      toast('Full advert already matches the loaded text');
+    }
+  } catch (err) {
+    if (reqId === INSPECT_REQ_ID) {
+      if (adStatusEl) adStatusEl.textContent = '⚠️ Could not fetch full page (try Paste & Check or extension)';
+      toast(err?.message || 'Could not fetch full advert page');
+    }
+  } finally {
+    if (fetchBtn) fetchBtn.disabled = false;
+  }
+}
+
 async function selectLiveJob(jobId) {
   const job = LIVE_JOBS.find(j => j.id === jobId);
   if (!job) return;
@@ -2552,23 +3856,33 @@ async function selectLiveJob(jobId) {
   const reqId = ++INSPECT_REQ_ID;
   document.getElementById('jobTitle').value = job.title;
   document.getElementById('companyName').value = job.company;
-  document.getElementById('advertText').value = job.description || `${job.title}\n${job.company}\nLocation: ${job.location}\n${job.payText || ''}`;
+  document.getElementById('advertText').value = job._rawText || buildAdvertAnalysisText(job) || `${job.title}\n${job.company}\nLocation: ${job.location}\n${job.payText || ''}`;
   document.getElementById('advertUrlInput').value = job.url || '';
   const adStatusEl = document.getElementById('adFileStatus');
   adStatusEl.textContent = `✅ Selected from ${job.source}`;
   document.getElementById('adSyncStatus').textContent = '';
   window._currentAdvertUrl = job.url || '';
+  updateFetchFullAdButton();
   await runCheck(true);
   document.getElementById('resultsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  if (job.url && (job.description || '').length < 450) {
+  if (job.url && !job._fullFetched && (job.description || '').length < 1200) {
     adStatusEl.innerHTML = `<span class="loading-pill">Fetching full advert details from ${esc(job.source)}...</span>`;
     try {
       const html = await fetchWithFallback(job.url);
       if (reqId !== INSPECT_REQ_ID) return;
       const extracted = extractHtmlAdvert(html);
+      job._fullFetched = true;
       if (extracted.text && extracted.text.length > (job.description || '').length + 120) {
-        job.description = extracted.text;
         document.getElementById('advertText').value = extracted.text;
+        const loc = document.getElementById('homeLocation').value.trim();
+        const homeGeo = loc ? await geocodeUK(loc) : null;
+        const idx = LIVE_JOBS.findIndex(j => j.id === jobId);
+        if (idx >= 0) {
+          const enriched = normalizeScrapedJobItem({ ...LIVE_JOBS[idx], description: extracted.text, _rawText: extracted.text, _fullFetched: true }, { source: LIVE_JOBS[idx].source, fallbackLoc: LIVE_JOBS[idx].location || 'Location TBC' });
+          LIVE_JOBS[idx] = await evaluateListingForCard(enriched, homeGeo, window._activeSearchUpgradePlan || null);
+        }
+        persistLiveJobsCache();
+        renderLiveResults();
         adStatusEl.textContent = `✅ Full advert loaded from ${job.source}`;
         if (!window._studioUserEdited) {
           await runCheck(true);
@@ -3272,7 +4586,7 @@ function repairJobMeta(job) {
     if (badTitle) job.title = g.title || job.title || 'Untitled role';
     if (badCompany) job.company = g.company || 'Employer not named';
   }
-  return job;
+  return normalizeScrapedJobItem(job, { source: job.source || 'Uploaded Advert', defaultCompany: 'Employer not named', fallbackLoc: job.location || 'Location TBC' });
 }
 
 function isLocationOnlySegment(seg) {
@@ -4183,7 +5497,8 @@ async function runCheck(skipCreateUploadedCard = false) {
       const idx = UPLOADED_JOBS.findIndex(j => j.id === SELECTED_JOB_ID);
       if (idx >= 0) {
         const homeLoc = document.getElementById('homeLocation').value.trim();
-        UPLOADED_JOBS[idx] = await evaluateListingForCard({ ...UPLOADED_JOBS[idx], title: title || UPLOADED_JOBS[idx].title, company: company || UPLOADED_JOBS[idx].company, url: advertUrl || UPLOADED_JOBS[idx].url || '', description: advert }, homeLoc ? await geocodeUK(homeLoc) : null);
+        const normalized = normalizeScrapedJobItem({ ...UPLOADED_JOBS[idx], title: title || UPLOADED_JOBS[idx].title, company: company || UPLOADED_JOBS[idx].company, url: advertUrl || UPLOADED_JOBS[idx].url || '', description: advert, _rawText: advert }, { source: UPLOADED_JOBS[idx].source, defaultCompany: 'Employer not named', fallbackLoc: UPLOADED_JOBS[idx].location || 'Location TBC' });
+        UPLOADED_JOBS[idx] = await evaluateListingForCard(normalized, homeLoc ? await geocodeUK(homeLoc) : null);
         UPLOADED_JOBS[idx].cvUsed = !hasCv ? 'No CV uploaded' : (CV_DOCS.length ? CV_DOCS.map(d => d.name).join(', ') : 'Pasted CV');
         persistUploadedJobs(); renderUploadedResults();
       }
@@ -4296,6 +5611,7 @@ function setGapAnswer(idx, ans) {
   } catch {}
   renderGapPanel();
   reEvaluateUploadedJobs();
+  reEvaluateLiveJobs();
   const rebuildRow = document.getElementById('gapRebuildRow');
   const rebuildHint = document.getElementById('gapRebuildHint');
   if (rebuildRow) rebuildRow.classList.add('pending');
@@ -4675,10 +5991,13 @@ function renderResults(p) {
   document.getElementById('titleHint').style.display = titleMissing ? 'flex' : 'none';
   const advertBody = cleanAdvertForDisplay(sanitizeDocText(document.getElementById('advertText').value));
   document.getElementById('advertReadoutTitle').textContent = p.title && p.title !== 'Untitled role' ? `· ${p.title}${p.company && p.company !== 'Employer not named' ? ` at ${p.company}` : ''}` : '';
-  const mainDuties = extractMainDuties(advertBody);
+  const digest = extractAdvertDigest(advertBody);
   const dutiesEl = document.getElementById('advertDuties');
-  if (mainDuties.length) {
-    dutiesEl.innerHTML = `<strong>🔨 Main duties at a glance</strong><ul>${mainDuties.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`;
+  if (digest.duties.length || digest.requirements.length) {
+    let html = '';
+    if (digest.duties.length) html += `<div class="digest-block"><strong>🔨 Main duties &amp; responsibilities</strong><ul>${digest.duties.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>`;
+    if (digest.requirements.length) html += `<div class="digest-block"><strong>📌 Key requirements &amp; role essentials</strong><ul>${digest.requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>`;
+    dutiesEl.innerHTML = html;
     dutiesEl.style.display = 'block';
   } else { dutiesEl.innerHTML = ''; dutiesEl.style.display = 'none'; }
   const careerEl = document.getElementById('careerPath');
@@ -5039,8 +6358,10 @@ async function checkIncomingHashJob() {
   if (Array.isArray(st.uploadedJobs) && st.uploadedJobs.length) {
     const loc = document.getElementById('homeLocation').value.trim();
     UPLOADED_JOBS = await Promise.all(st.uploadedJobs.map(async item => evaluateListingForCard(item, loc ? await geocodeUK(loc) : null)));
+    persistUploadedJobs();
     renderUploadedResults();
   }
+  restoreLiveJobsCache();
 
   setTimeout(() => { autoCheckSavedSearches().catch(() => {}); }, 2500);
 
@@ -5126,7 +6447,7 @@ async function checkIncomingHashJob() {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('input', () => {
-      if (id === 'advertUrlInput') window._currentAdvertUrl = el.value.trim();
+      if (id === 'advertUrlInput') { window._currentAdvertUrl = el.value.trim(); updateFetchFullAdButton(); }
       if (SELECTED_JOB_ORIGIN === 'uploaded' && SELECTED_JOB_ID) scheduleAdvertSync();
     });
   });

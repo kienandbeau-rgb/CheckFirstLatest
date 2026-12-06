@@ -46,6 +46,7 @@ function segment(startMarker, endMarker) {
 const metaLine = lines.find(l => l.startsWith('const GENERIC_JOB_META_RE ='));
 const queryBlock = segment('const QUERY_FLUFF_RE', 'const DEFAULT_PROXY_URL');
 const parserBlock = segment('function isMarkdownRelayText', 'async function evaluateListingForCard');
+const digestBlock = segment('function extractAdvertDigest', 'function removeUploadedJob');
 
 const sandbox = {
   URL,
@@ -61,7 +62,7 @@ const sandbox = {
   fetchWithFallback: async () => '',
 };
 vm.createContext(sandbox);
-vm.runInContext(`${metaLine}\n${queryBlock}\n${parserBlock}`, sandbox);
+vm.runInContext(`${metaLine}\n${queryBlock}\n${parserBlock}\n${digestBlock}`, sandbox);
 
 const {
   normalizeSearchKeywords,
@@ -71,6 +72,9 @@ const {
   isServiceDownHtml,
   isMarkdownRelayText,
   parseMarkdownJobListings,
+  normalizeScrapedJobItem,
+  buildAdvertAnalysisText,
+  fetchNhsJobs,
   fetchReedJobs,
   fetchCvLibraryJobs,
   fetchDwpJobs,
@@ -81,6 +85,10 @@ const {
   filterListingsByRoleFit,
   interleaveBySource,
   buildCardSnippet,
+  structureJobDescription,
+  formatJobCardDescriptionHtml,
+  extractAdvertDigest,
+  extractMainDuties,
 } = sandbox;
 
 // 3. normalizeSearchKeywords: raw/weird role strings -> core 1-3 word keywords.
@@ -232,9 +240,11 @@ const dwpMdJobs = parseMarkdownJobListings(dwpMd, {
 });
 check('dwp markdown: 1 listing parsed', dwpMdJobs.length, 1);
 check('dwp markdown: title extracted', dwpMdJobs[0]?.title, 'Care Assistant \u2013 Bradford & Surrounding Areas');
-check('dwp markdown: company extracted', dwpMdJobs[0]?.company, 'Mash Care - Bradford');
+check('dwp markdown: company split cleanly', dwpMdJobs[0]?.company, 'Mash Care');
 check('dwp markdown: pay extracted', dwpMdJobs[0]?.payText, '\u00a313 to \u00a313 an hour');
-check('dwp markdown: type-badges line not used as location', dwpMdJobs[0]?.location, 'Leeds');
+check('dwp markdown: location split cleanly (not type badges)', dwpMdJobs[0]?.location, 'Bradford');
+check('dwp markdown: jobType extracted separately', dwpMdJobs[0]?.jobType, 'Field-based \u00b7 Permanent \u00b7 Full-time');
+check('dwp markdown: metadata stripped from description', /Mash Care|\u00a313|Field-based/.test(dwpMdJobs[0]?.description || ''), false);
 
 // 12. New boards: URL builders.
 check('csj: quick search URL', buildExternalUrl('csj', 'Senior Care Assistant (Nights)', 'Leeds', '10', 'any'),
@@ -262,14 +272,14 @@ check('bot: akamai edgesuite denial detected', isBotBlockHtml('You don\'t have p
 
 // 14. New boards: generic raw-HTML anchor fallbacks.
 const totaljobsHtml = `<html><body><div class="results">
-<a class="new-class" href="/job/care-assistant/routes-healthcare-north-job108401292">Care Assistant</a>
+<a class="new-class" href="/job/care-assistant/routes-healthcare-north-job108401292"><style data-emotion="res xrpel9">.res-xrpel9{display:flex;}</style>Care Assistant</a>
 <a href="https://www.totaljobs.com/job/care-assistant-days/care-uk-job108340336">Care Assistant days</a>
 <a href="/job/care-assistant/routes-healthcare-north-job108401292">Care Assistant</a>
 </div></body></html>`;
 sandbox.fetchWithFallback = async () => totaljobsHtml;
 const totaljobsJobs = await fetchTotaljobsJobs('care assistant', 'Leeds', '10');
 check('totaljobs fallback: 2 unique listings', totaljobsJobs.length, 2);
-check('totaljobs fallback: title', totaljobsJobs[0]?.title, 'Care Assistant');
+check('totaljobs fallback: title (style stripped)', totaljobsJobs[0]?.title, 'Care Assistant');
 check('totaljobs fallback: absolute URL', totaljobsJobs[1]?.url, 'https://www.totaljobs.com/job/care-assistant-days/care-uk-job108340336');
 
 const jobsiteHtml = `<html><body><div class="results">
@@ -409,6 +419,212 @@ check('snippet: cuts at sentence boundary', buildCardSnippet('x'.repeat(120) + '
 check('snippet: word boundary + ellipsis when no sentence', /\u2026$/.test(buildCardSnippet('a '.repeat(120), 'J', 'C')), true);
 check('snippet: short description untouched', buildCardSnippet('Great care team role.', 'J', 'C'), 'Great care team role.');
 check('snippet: empty description', buildCardSnippet('', 'J', 'C'), '');
+
+// 21. Main duties & advert digest extraction: importance ranking, more info, fluff filtering.
+const sampleAdvert = [
+  'Join our friendly team for an exciting opportunity with great benefits and free parking!',
+  'Main Duties & Responsibilities:',
+  'Daily tasks',
+  '- Supporting residents with personal care, mobility, and meal preparation in a 40-bed home',
+  '- Recording daily care notes accurately and administering medication safely under supervision',
+  '- Liaising with nurses, families, and GP surgeries regarding resident wellbeing',
+  '- Answering incoming phone calls and welcoming visitors to the care home',
+  '- Maintaining high standards of infection control, hygiene, and COSHH compliance',
+  '- Preparing hot drinks and snacks during morning and afternoon shifts',
+  '- Assisting with laundry, linen changes, and keeping resident rooms tidy',
+  '- Completing mandatory manual handling and safeguarding checks on every shift',
+  '- Coordinating social activities and outings for residents',
+  '- Reporting any equipment faults or safety hazards to the shift supervisor',
+  'Person Specification:',
+  '- Enhanced DBS check required for this role',
+  '- Full UK driving licence and access to a vehicle is essential',
+  '- NVQ Level 2 in Health and Social Care or equivalent experience',
+  'Benefits:',
+  '- Generous holiday allowance and cycle to work scheme',
+].join('\n');
+const digestRes = extractAdvertDigest(sampleAdvert);
+check('digest: keeps up to 10 duties despite short subheading', digestRes.duties.length, 10);
+check('digest: excludes marketing fluff', digestRes.duties.some(d => /exciting opportunity|cycle to work/i.test(d)), false);
+check('digest: extracts key requirements separately', digestRes.requirements.length, 3);
+check('digest: requirement includes DBS or driving licence', digestRes.requirements.some(r => /DBS|driving licence/i.test(r)), true);
+const proseAdvert = 'About the role: Delivering parcels to residential customers across Leeds using a company van. Completing daily vehicle safety checks and maintaining handheld scanner records. Previous multi-drop delivery experience and a full UK driving licence required.';
+const proseDigest = extractAdvertDigest(proseAdvert);
+check('digest prose: captures unbulleted action duties', proseDigest.duties.length >= 2, true);
+check('digest prose: captures inline requirement', proseDigest.requirements.some(r => /driving licence/i.test(r)), true);
+check('extractMainDuties: returns duties array', extractMainDuties(proseAdvert).length >= 2, true);
+
+// 22. Job description structuring & clean field separation (DWP wall-of-text + short cards + payText guard).
+const dwpWallText = 'Job Title: Cleaning SupervisorRate of Pay: £13.52 Per HourContract: Permanent Type of Employment: Part TimeHours: 15 Hours Per WeekLocation: Hugh Christie School, White Cottage Road, Tonbridge, Kent, England, TN10 4PU Job Information Deliver excellent service standards for the delivery of routine planned and periodic cleaning for a Mitie customer. Ensure the contract service delivery is of a high standard, meeting all SLA agreements whilst adhering to the cleaning schedules. Main Duties -Undertake successfully all training required to deliver the cleaning role. -Work within a team and under their own initiative. -Adhere to all Mitie Quality, Safety, Health and Environmental policies and procedures.';
+const dwpNormalized = normalizeScrapedJobItem({
+  source: 'DWP Work Hub',
+  title: 'Cleaning supervisor',
+  company: 'Mitie',
+  location: 'TN9 2BN',
+  description: dwpWallText,
+});
+check('job desc norm: extracts full address into location field', /Hugh Christie School.*TN10 4PU/.test(dwpNormalized.location), true);
+check('job desc norm: extracts salary cleanly', dwpNormalized.salary, '£13.52 Per Hour');
+check('job desc norm: extracts contract & hours into jobType', /Permanent/.test(dwpNormalized.jobType) && /Part-time/.test(dwpNormalized.jobType) && /15 hrs\/wk/.test(dwpNormalized.jobType), true);
+check('job desc norm: strips Location/Rate of Pay/Hours from description', /Location:|Rate of Pay:|Job Title:|15 Hours Per Week|TN10 4PU/.test(dwpNormalized.description), false);
+const dwpSecs = structureJobDescription(dwpNormalized.description, dwpNormalized.title, dwpNormalized.company);
+check('job desc: renders clean Overview + Main Duties without Role Details box', dwpSecs.map(s => s.key).join(','), 'overview,duties');
+check('job desc: splits inline -Undertake/-Work/-Adhere bullets', dwpSecs.find(s => s.key === 'duties')?.items.length, 3);
+const dwpHtmlOut = formatJobCardDescriptionHtml(dwpNormalized.description, dwpNormalized.title, dwpNormalized.company);
+check('job desc html: renders bullet lists (<ul><li>) and overview paragraph', dwpHtmlOut.includes('<ul class="jdesc-list"><li>') && dwpHtmlOut.includes('jdesc-para'), true);
+
+const shortCharityText = 'Location: TN9 2BN Top job Closing in 2 days Mental Health Advisor South East London Mind, Bromley (On-site) Supporting clients with mental health recovery across Bromley. Enhanced DBS check required.';
+const charityNorm = normalizeScrapedJobItem({
+  source: 'CharityJob',
+  title: 'Mental Health Advisor',
+  company: 'South East London Mind, Bromley (On-site)',
+  location: 'TN9 2BN',
+  description: shortCharityText,
+});
+check('short job norm: splits company, location, jobType, closingDate cleanly', charityNorm.company === 'South East London Mind' && charityNorm.location === 'Bromley' && charityNorm.jobType === 'On-site' && /Closing in 2 days/i.test(charityNorm.closingDate), true);
+check('short job norm: removes Location:/Top job/Closing prefix from description', /^Supporting clients with mental health recovery/i.test(charityNorm.description), true);
+const charitySecs = structureJobDescription(charityNorm.description, charityNorm.title, charityNorm.company);
+check('short job desc: extracts clean duties + reqs without details box', !charitySecs.some(s => s.key === 'details') && charitySecs.some(s => s.key === 'duties') && charitySecs.some(s => s.key === 'reqs'), true);
+
+const dwpLongMd = [
+  '## [Cleaning supervisor](https://www.jobs.service.gov.uk/jobs/6b001aef834a07ae16fbf0c6)',
+  'Mitie - TN9 2BN',
+  dwpWallText,
+].join('\n');
+const dwpLongMdJobs = parseMarkdownJobListings(dwpLongMd, {
+  source: 'DWP Work Hub', origin: 'https://www.jobs.service.gov.uk',
+  urlRe: /(?:jobs\.service\.gov\.uk)?\/jobs\/[0-9a-f]{12,}/i, fallbackLoc: 'TN9 2BN',
+});
+check('markdown pay guard: payText does not swallow whole description', (dwpLongMdJobs[0]?.payText || '').length <= 70, true);
+check('markdown pay guard: concise pay extracted', /£13\.52/.test(dwpLongMdJobs[0]?.payText || ''), true);
+
+// 23. DWP boilerplate filtering & non-destructive overflow collapse on long cards.
+const dwpBoilerplateAndLongText = [
+  'Job Title: Administrative Officer',
+  'Rate of Pay: £26,500 per annum',
+  'Contract: Permanent',
+  'Hours: 37 Hours Per Week',
+  'Location: Leeds Hub, 7-8 Wellington Place, Leeds, LS1 4AP',
+  'Job Information',
+  'Provide front-line administrative and customer casework support within a busy public service team.',
+  'We are an Equal Opportunities Employer and Disability Confident Employer committed to diversity.',
+  'Main Duties',
+  '- Process customer applications accurately using internal case management systems.',
+  '- Respond to telephone and written enquiries within agreed SLA targets.',
+  '- Maintain accurate electronic records and escalate complex compliance cases.',
+  '- Prepare weekly performance summaries and team rota spreadsheets.',
+  '- Support onboarding and training of new administrative staff.',
+  'Requirements',
+  '- Strong written communication and MS Excel skills required.',
+  '- Basic DBS check required before appointment.',
+  'Civil Service Code',
+  'All civil servants are expected to uphold honesty, integrity, objectivity and impartiality.',
+  'Guaranteed Interview Scheme applies for eligible disabled applicants.',
+  'Strictly no recruitment agencies please.',
+].join('\n');
+const longSecs = structureJobDescription(dwpBoilerplateAndLongText, 'Administrative Officer', 'DWP');
+const longAllText = longSecs.flatMap(s => s.items.map(i => i.text)).join(' ');
+check('boilerplate strip: removes equal-ops, agency & Civil Service Code section', /Equal Opportunities|Disability Confident|Strictly no recruitment|Civil Service Code|honesty, integrity/i.test(longAllText), false);
+check('boilerplate strip: keeps real duties & DBS requirement', longSecs.find(s => s.key === 'duties')?.items.length === 5 && /Basic DBS check/i.test(longAllText), true);
+
+const longCardHtml = formatJobCardDescriptionHtml(dwpBoilerplateAndLongText, 'Administrative Officer', 'DWP');
+check('overflow collapse: renders expandable jdesc-more on long cards', longCardHtml.includes('<details class="jdesc-more" onclick="event.stopPropagation()">'), true);
+check('overflow collapse: preserves all duties & reqs without truncation', longCardHtml.includes('Support onboarding and training') && longCardHtml.includes('Basic DBS check required'), true);
+
+const shortOnlyCardHtml = formatJobCardDescriptionHtml(shortCharityText, 'Mental Health Advisor', 'South East London Mind');
+check('overflow collapse: omits toggle on concise cards', shortOnlyCardHtml.includes('jdesc-more'), false);
+
+// 24. Proxy allowlist parity, manual redirect enforcement, extension parity & live triage wiring.
+const serverSrc = readFileSync(path.join(root, 'server.ts'), 'utf8');
+const workerSrc = readFileSync(path.join(root, 'cloudflare-worker/worker.js'), 'utf8');
+const extManifest = readFileSync(path.join(root, 'checkfirst-extension/manifest.json'), 'utf8');
+const extExtractor = readFileSync(path.join(root, 'checkfirst-extension/extractor.js'), 'utf8');
+
+const extractHosts = (src, pattern) => {
+  const m = src.match(pattern);
+  if (!m) return [];
+  return Array.from(m[1].matchAll(/'([^']+)'/g), x => x[1]).sort();
+};
+const serverHosts = extractHosts(serverSrc, /ALLOWED_PROXY_HOSTS\s*=\s*new Set<string>\(\[([\s\S]*?)\]\)/);
+const workerHosts = extractHosts(workerSrc, /ALLOWED_HOSTS\s*=\s*new Set\(\[([\s\S]*?)\]\)/);
+const guideWorkerMatch = html.match(/id="workerCodePre">([\s\S]*?)<\/pre>/);
+const guideHosts = guideWorkerMatch ? extractHosts(guideWorkerMatch[1], /ALLOWED_HOSTS\s*=\s*new Set\(\[([\s\S]*?)\]\)/) : [];
+
+check('proxy security: server and worker share identical host allowlist', serverHosts.length > 10 && JSON.stringify(serverHosts) === JSON.stringify(workerHosts), true);
+check('proxy security: inline worker guide snippet matches server allowlist', JSON.stringify(serverHosts) === JSON.stringify(guideHosts), true);
+check('proxy security: manual redirect enforcement in server, worker, and guide', /redirect:\s*'manual'/.test(serverSrc) && /redirect:\s*'manual'/.test(workerSrc) && /redirect:\s*'manual'/.test(guideWorkerMatch?.[1] || ''), true);
+
+const extMetaLine = (extExtractor.split('\n').find(l => l.trim().startsWith('const GENERIC_JOB_META_RE =')) || '').trim();
+check('extension parity: GENERIC_JOB_META_RE matches index.html', Boolean(metaLine) && extMetaLine === metaLine.trim(), true);
+check('extension parity: retired findajob.dwp.gov.uk removed from manifest and extractor', !extManifest.includes('findajob.dwp.gov.uk') && !extExtractor.includes('findajob.dwp.gov.uk'), true);
+check('live UX wiring: session cache, board/pay filters, full fetch & live gap re-eval present', /LIVE_JOBS_SESSION_KEY/.test(inlineScript) && /liveJobsBoardFilter/.test(html) && /liveJobsPayOnly/.test(html) && /function fetchFullSelectedAdvert/.test(inlineScript) && /function reEvaluateLiveJobs/.test(inlineScript), true);
+
+// 25. Strict field mapping, JSON-LD fallback (CV-Library & multi-board), zero location bleed, empty description placeholder.
+const cvJsonLdHtml = `<html><head><script type="application/ld+json">${JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      item: {
+        '@type': 'JobPosting',
+        title: 'Warehouse Operative',
+        url: 'https://www.cv-library.co.uk/job/99887766/warehouse-operative',
+        datePosted: '2026-12-01',
+        validThrough: '2026-12-30',
+        employmentType: ['FULL_TIME', 'PERMANENT'],
+        hiringOrganization: { '@type': 'Organization', name: 'Apex Logistics Ltd' },
+        jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Tonbridge', addressRegion: 'Kent', postalCode: 'TN9 1AA' } },
+        baseSalary: { '@type': 'MonetaryAmount', value: { minValue: 13.25, maxValue: 14.5, unitText: 'HOUR' } },
+        description: '<p>Picking and packing customer orders accurately in our Tonbridge distribution hub.</p><ul><li>Operate handheld scanners safely</li><li>Maintain a clean warehouse floor</li></ul><p>Valid forklift licence is desirable.</p>'
+      }
+    }
+  ]
+})}</script></head><body></body></html>`;
+sandbox.fetchWithFallback = async () => cvJsonLdHtml;
+const cvLdJobs = await fetchCvLibraryJobs('warehouse', 'Tonbridge', '10');
+check('cvlib JSON-LD: 1 listing recovered when DOM selectors absent', cvLdJobs.length, 1);
+check('cvlib JSON-LD: maps title', cvLdJobs[0]?.title, 'Warehouse Operative');
+check('cvlib JSON-LD: maps company', cvLdJobs[0]?.company, 'Apex Logistics Ltd');
+check('cvlib JSON-LD: maps location cleanly', cvLdJobs[0]?.location, 'Tonbridge, Kent, TN9 1AA');
+check('cvlib JSON-LD: maps salary cleanly', cvLdJobs[0]?.salary, '\u00a313.25 - \u00a314.5 per hour');
+check('cvlib JSON-LD: maps jobType cleanly', cvLdJobs[0]?.jobType, 'Full-time \u00b7 Permanent');
+check('cvlib JSON-LD: maps postedDate & closingDate', cvLdJobs[0]?.postedDate === '1 Dec 2026' && cvLdJobs[0]?.closingDate === '30 Dec 2026', true);
+check('cvlib JSON-LD: formats body without HTML tags', /Picking and packing customer orders/.test(cvLdJobs[0]?.description || '') && !/<p>|<li>/.test(cvLdJobs[0]?.description || ''), true);
+
+const nhsJsonLdHtml = `<html><head><script type="application/ld+json">${JSON.stringify({
+  '@type': 'JobPosting',
+  title: 'Healthcare Assistant',
+  url: '/candidate/jobadvert/C9999-26-1001',
+  datePosted: '2026-12-03',
+  employmentType: 'PART_TIME',
+  hiringOrganization: { name: 'Maidstone & Tunbridge Wells NHS Trust' },
+  jobLocation: { address: { addressLocality: 'Tunbridge Wells', postalCode: 'TN2 4QJ' } },
+  baseSalary: { value: { minValue: 24500, unitText: 'YEAR' } },
+  description: '<p>Delivering compassionate bedside patient care on acute medical wards.</p>'
+})}</script></head><body></body></html>`;
+sandbox.fetchWithFallback = async () => nhsJsonLdHtml;
+const nhsLdJobs = await fetchNhsJobs('healthcare', 'Tunbridge Wells', '10');
+check('nhs JSON-LD fallback: recovers full JobPosting', nhsLdJobs.length === 1 && nhsLdJobs[0]?.company === 'Maidstone & Tunbridge Wells NHS Trust' && nhsLdJobs[0]?.location === 'Tunbridge Wells, TN2 4QJ', true);
+check('nhs JSON-LD fallback: salary formatted per annum', nhsLdJobs[0]?.salary, '\u00a324,500 per annum');
+
+const anchorContextHtml = `<html><body><ul>
+  <li>
+    <h3><a href="/job/55443322">Customer Service Coordinator</a></h3>
+    <div>Employer: Oakwood Care · Location: Sevenoaks, TN13 1AB · £13.80 per hour · Permanent · Posted 2 days ago</div>
+    <p>Handling incoming family enquiries, scheduling care visits, and keeping CRM records up to date.</p>
+  </li>
+</ul></body></html>`;
+sandbox.fetchWithFallback = async () => anchorContextHtml;
+const cvAnchorJobs = await fetchCvLibraryJobs('customer service', 'Sevenoaks', '10');
+check('cvlib anchor fallback: extracts company, location, salary, jobType, postedDate', cvAnchorJobs.length === 1 && cvAnchorJobs[0]?.company === 'Oakwood Care' && cvAnchorJobs[0]?.location === 'Sevenoaks, TN13 1AB' && cvAnchorJobs[0]?.salary === '\u00a313.80 per hour' && /Permanent/.test(cvAnchorJobs[0]?.jobType) && /2 days ago/i.test(cvAnchorJobs[0]?.postedDate), true);
+check('cvlib anchor fallback: description excludes location/salary/posted metadata lines', /Handling incoming family enquiries/.test(cvAnchorJobs[0]?.description || '') && !/Location:|Sevenoaks, TN13 1AB|Employer:|Posted 2 days ago/.test(cvAnchorJobs[0]?.description || ''), true);
+
+const emptyCardHtml = formatJobCardDescriptionHtml('', 'Administrative Assistant', 'Kent County Council');
+check('empty card html: renders clean muted fallback notice', emptyCardHtml.includes('jdesc-empty') && emptyCardHtml.includes('full advert details'), true);
+
+const analysisTxt = buildAdvertAnalysisText(dwpNormalized);
+check('analysis text: preserves extracted location/salary/jobType for runCheck even though description is clean', /Location:\s*Hugh Christie School/.test(analysisTxt) && /Salary:\s*\u00a313\.52 Per Hour/.test(analysisTxt) && /Contract:\s*Permanent/.test(analysisTxt), true);
 
 console.log(failures === 0 ? '\nAll smoke tests passed.' : `\n${failures} smoke test(s) failed.`);
 process.exit(failures === 0 ? 0 : 1);

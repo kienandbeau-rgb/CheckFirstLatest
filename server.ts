@@ -1,5 +1,6 @@
 import express from 'express';
 import type { Request, Response } from 'express';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -96,7 +97,7 @@ async function fetchWithAllowlistedRedirects(initialUrl: URL): Promise<{
   };
 }
 
-export async function createApp(): Promise<express.Express> {
+export async function createApp(httpServer?: http.Server): Promise<express.Express> {
   const app = express();
 
   app.get('/api/health', (_req: Request, res: Response) => {
@@ -126,7 +127,10 @@ export async function createApp(): Promise<express.Express> {
   if (process.env.NODE_ENV !== 'production') {
     const { createServer } = await import('vite');
     const vite = await createServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        ...(httpServer ? { ws: { server: httpServer } } : {}),
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -144,8 +148,10 @@ export async function createApp(): Promise<express.Express> {
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
 if (isMain) {
   const port = Number(process.env.PORT || 3000);
-  createApp().then((app) => {
-    app.listen(port, '0.0.0.0', () => {
+  const httpServer = http.createServer();
+  createApp(httpServer).then((app) => {
+    httpServer.on('request', app);
+    httpServer.listen(port, '0.0.0.0', () => {
       console.log(`CheckFirst server listening on http://0.0.0.0:${port}`);
     });
   });

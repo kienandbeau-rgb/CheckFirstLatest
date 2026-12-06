@@ -46,7 +46,11 @@
     if (fm && fm.index >= 200) text = text.slice(0, fm.index);
 
     const dropLineRe = /^(?:skip to (?:main )?content|accept (?:all )?cookies|reject (?:all )?cookies|manage cookies|cookie policy|privacy policy|sign in|log in|register|upload cv|post a job|save job|report this job|apply now|easy apply|back to search|find jobs|company reviews|salary guide|menu|search(?:\.\.\.)?|search jobs|browse jobs|search results|help centre|terms & conditions|reed\.co\.uk|indeed|nhs jobs|cv-library|totaljobs|cwjobs|monster|refresh|what|where|home|new|share|hide|save|view all|promoted|session expired|\d+\s+(?:hrs?|hours?|mins?|minutes?|days?|weeks?|months?)\s+ago\b.*)$/i;
-    return text.split('\n').map(l => l.trimEnd()).filter(l => !dropLineRe.test(l.trim())).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    const boilerplateLineRe = /\b(?:equal\s+opportunit(?:y|ies)\s+employer|disability\s+confident(?:\s+(?:employer|scheme))?|guaranteed\s+interview\s+scheme|strictly\s+no\s+(?:recruitment\s+)?agencies|no\s+agencies\s+please|civil\s+service\s+code\b|save\s+to\s+favou?rites)\b/i;
+    text = text
+      .replace(/([^\n])\s*(?=(?:Job Title|Rate of Pay|Contract Type|Type of Employment|Working Hours|Job Information|Main Duties|Key Duties|Key Responsibilities|Person Specification|Essential Criteria|Requirements)\b\s*:?)/gi, '$1\n')
+      .replace(/(^|\s)-(?=[A-Z][a-z]{2,})/g, '$1\n- ');
+    return text.split('\n').map(l => l.trimEnd()).filter(l => !dropLineRe.test(l.trim()) && !boilerplateLineRe.test(l.trim())).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   }
 
   function nodeToStructuredText(node) {
@@ -125,10 +129,6 @@
       title = cleanJobTitle(pickText('h1'));
       company = cleanCompany(pickText('[class*="company"], [class*="employer"]') || pickGovSummaryEmployer());
       text = pickDescription(['[class*="description"]', 'article', 'main']);
-    } else if (host.includes('findajob.dwp.gov.uk')) {
-      title = cleanJobTitle(pickText('h1'));
-      company = cleanCompany(pickText('.company-name, [data-qa="employer"], [itemprop="hiringOrganization"]') || pickGovSummaryEmployer());
-      text = pickDescription(['#job_description', '.job-details', '#job-details', '.govuk-grid-column-two-thirds', 'main']);
     } else if (host.includes('cv-library.co.uk')) {
       title = cleanJobTitle(pickText('h1'));
       company = cleanCompany(pickText('.job__company a, [class*="job-header"] [class*="company"], [itemprop="hiringOrganization"]'));
