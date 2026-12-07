@@ -55,7 +55,7 @@ sandbox.globalThis = sandbox;
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(code + `
-globalThis.__doc = {buildDeterministicDrafts, buildInterviewPrep, formatSingleDocumentHtml, sanitizeDocText, normalizeProse, cleanPastedAdvert, analyzeDeterministic, inferSkillsFromExperience, cfAdvertFacts, extractCvAndAdvertContext, buildDocumentCss, DEFAULT_CV_THEME, SAMPLE_DATA};
+globalThis.__doc = {buildDeterministicDrafts, buildInterviewPrep, formatSingleDocumentHtml, sanitizeDocText, normalizeProse, cleanPastedAdvert, analyzeDeterministic, inferSkillsFromExperience, cfAdvertFacts, extractCvAndAdvertContext, buildDocumentCss, DEFAULT_CV_THEME, SAMPLE_DATA, analyzeCvHealth, buildImprovedCv, tidyCvLine, buildPivotSuggestions, pivotAdvertGaps, heldTicketsSentence, UK_TICKETS, SKILL_BANK};
 `, sandbox, {timeout: 30000});
 
 const api = sandbox.__doc;
@@ -280,6 +280,152 @@ const inferAll = `${inferDrafts.cvSummary} ${inferDrafts.whyGoodFit} ${inferDraf
 const inferClaims = inferAll.split(/(?<=[.!?])\s+/).filter(s => /dbs|cscs|\bsia\b|driving licen/i.test(s) && !/\b(?:do not|don't|does not|no|not)\b/i.test(s));
 ok('inference: no licence or check claimed in the documents', inferClaims.length === 0, inferClaims[0] || '');
 ok('inference: documents stay dash and semicolon free', !/[\u2013\u2014;]/.test(`${inferDrafts.cvSummary} ${inferDrafts.whyGoodFit} ${inferDrafts.coverLetter}`));
+
+// --- CV health check: reviews the CV on its own, no advert involved ---
+const weakCv = `my cv
+I was responsible for loading vans and helping customers.
+• Duties included: stock.
+• I helped with date checks.
+References available on request.`;
+const weakReview = api.analyzeCvHealth(weakCv);
+ok('cv health: missing email is a red finding', weakReview.findings.some(f => f.level === 'red' && /email/i.test(f.label)));
+ok('cv health: missing phone is a red finding', weakReview.findings.some(f => f.level === 'red' && /phone/i.test(f.label)));
+ok('cv health: weak bullet openings are flagged', weakReview.findings.some(f => /open weakly/i.test(f.label)));
+ok('cv health: references line is flagged', weakReview.findings.some(f => /References available/i.test(f.label)));
+ok('cv health: a poor CV scores below 60', weakReview.score < 60, String(weakReview.score));
+ok('cv health: every finding carries a fix', weakReview.findings.every(f => f.fix && f.fix.length > 10));
+ok('cv health: empty CV is reported honestly', api.analyzeCvHealth('').score === 0);
+
+const strongCv = `Jordan Blake
+Leeds, West Yorkshire, LS1 4AP · 07700 900123 · jordan.blake@example.com
+
+PROFILE
+Customer service advisor with three years on a busy council contact line and a further three years on a trade counter. Calm with complaints, accurate with records, and quick to learn a new system.
+
+KEY SKILLS
+- Customer service: handled 40 to 60 calls a day, resolving queries at the first point of contact.
+- Complaint handling: owned escalations to resolution and wrote up the outcome for the case log.
+- Stock control: counted 120 product lines weekly and reconciled deliveries against the paperwork.
+- Cash handling: balanced tills holding 500 pounds at close and prepared the banking.
+- Training: trained 4 new starters on the phone system and the refunds procedure.
+- IT: Microsoft 365, Excel records, and a customer relationship database.
+
+EXPERIENCE
+Customer Service Advisor · Aire Valley Council | 2022 - 2025
+- Handled 40 to 60 inbound calls a day on housing repairs, resolving most at first contact.
+- Logged every contact accurately and passed 15 weekly cases to the right team with the notes complete.
+- Talked frustrated callers through the process step by step and followed up until the job was booked.
+- Trained 4 new starters and wrote the one-page refunds guide they still use.
+
+Trade Counter Assistant · Kirkgate Supplies | 2019 - 2022
+- Served 80 trade customers a week at the counter and on the phone.
+- Counted 120 product lines weekly, checked dates, and kept the stock file accurate.
+- Balanced tills holding 500 pounds at close and prepared the banking.
+
+EDUCATION AND TRAINING
+BA (Hons) Business Studies · Leeds Beckett University | 2016 - 2019
+Level 2 Food Safety in Catering · 2021`;
+const strongReview = api.analyzeCvHealth(strongCv);
+ok('cv health: a strong CV has no red findings', strongReview.findings.every(f => f.level !== 'red'), strongReview.findings.filter(f => f.level === 'red').map(f => f.label).join('; '));
+ok('cv health: a strong CV scores 80 or more', strongReview.score >= 80, String(strongReview.score));
+ok('cv health: numeric evidence is recognised', strongReview.findings.some(f => f.level === 'green' && /number/i.test(f.label)));
+ok('cv health: dated roles and bullets are counted', strongReview.stats.roles === 2 && strongReview.stats.bullets >= 8, `${strongReview.stats.roles} roles, ${strongReview.stats.bullets} bullets`);
+
+// --- CV rebuild: tightens the candidate's own wording, never adds facts ---
+const messyCv = `Sam Okafor
+Leeds, West Yorkshire, LS1 4AP | 07700 900123 | sam.okafor@example.com
+
+EXPERIENCE
+Shop Operations · Valley Supplies Ltd | 2013 - 2018
+• I was responsible for loading transport vans.
+• Loading transport vans.
+• Duties included: date checks and temperature records.
+References available on request.
+
+EDUCATION
+GCSEs: 8 at grades A* - C`;
+const rebuilt = api.buildImprovedCv(messyCv);
+ok('cv rebuild: keeps the name line first', /^Sam Okafor/.test(rebuilt.text));
+ok('cv rebuild: strips first-person framing', /^- Loading transport vans\.?$/m.test(rebuilt.text), rebuilt.text);
+ok('cv rebuild: removes the duplicate bullet', (rebuilt.text.match(/loading transport vans/gi) || []).length === 1);
+ok('cv rebuild: removes the duties-included framing', /^- Date checks and temperature records\.?$/m.test(rebuilt.text));
+ok('cv rebuild: drops the references line', !/references/i.test(rebuilt.text));
+ok('cv rebuild: keeps role dates and employer', /2013 to 2018/.test(rebuilt.text) && /Valley Supplies Ltd/.test(rebuilt.text));
+ok('cv rebuild: reports what it changed', rebuilt.changes.improved >= 2 && rebuilt.changes.removed >= 2, JSON.stringify(rebuilt.changes));
+const nums = s => (s.match(/\b\d+\b/g) || []).sort().join(',');
+ok('cv rebuild: invents no numbers', nums(rebuilt.text).split(',').every(n => nums(messyCv).split(',').includes(n)));
+ok('cv rebuild: invents no years', (rebuilt.text.match(/\b(?:19|20)\d{2}\b/g) || []).every(y => messyCv.includes(y)));
+ok('cv rebuild: never grows the document', rebuilt.text.split(/\s+/).length <= messyCv.split(/\s+/).length);
+ok('cv rebuild: empty bullet residue is dropped', api.tidyCvLine('• • •').text === '');
+ok('cv rebuild: common misspellings are corrected', api.tidyCvLine('- protyping and testing').text === 'Prototyping and testing');
+ok('cv rebuild: headings are only emitted when the section exists', !/ADDITIONAL INFORMATION/.test(api.buildImprovedCv('Sam Lee\nEXPERIENCE\nShop Assistant | 2020 - 2021').text));
+
+// --- outreach emails: plain, short, evidence-led, never inventing ---
+const outreach = sample.drafts.outreach || '';
+const firstEmail = outreach.split(/Follow-up email/i)[0];
+ok('outreach: starts with a subject line for the role', /^Subject:\s*Application/i.test(outreach.trim()));
+ok('outreach: includes a follow-up with its own subject', /Follow-up email/i.test(outreach) && /Subject:\s*Following up/i.test(outreach));
+ok('outreach: first email stays under 90 words', firstEmail.split(/\s+/).filter(Boolean).length <= 90, String(firstEmail.split(/\s+/).filter(Boolean).length));
+ok('outreach: asks for a conversation', /short conversation|any questions/i.test(firstEmail));
+ok('outreach: greeting and sign-off present', /Hello,/.test(firstEmail) && /Thank you for your time/.test(firstEmail));
+ok('outreach: no recruitment buzzwords', !/\b(?:passionate|thrilled|excited|dynamic|go-getter|perfect fit|dream job|delighted)\b/i.test(outreach));
+ok('outreach: dash and semicolon free', !/[\u2013\u2014;]/.test(outreach));
+ok('outreach: invents no years', (outreach.match(/\b(?:19|20)\d{2}\b/g) || []).every(y => S.cvText.includes(y) || S.advertText.includes(y)));
+ok('outreach: claims no unheld licence', !/driving\s+licen[cs]e/i.test(outreach) || /driving\s+licen[cs]e/i.test(S.cvText));
+ok('outreach: renders as its own document', /Subject:/.test(api.formatSingleDocumentHtml('outreach', outreach)));
+
+// --- pivot suggestions: only roles the skill bank/career ladders already define ---
+const officePivot = api.buildPivotSuggestions(officeCv);
+const carePivot = api.buildPivotSuggestions(careCv);
+const bankRoles = new Set(api.SKILL_BANK.flatMap(s => s.roles || []));
+ok('pivot: an office CV gets role suggestions', officePivot.adjacent.length + officePivot.oneStep.length > 0);
+ok('pivot: a care CV gets role suggestions', carePivot.adjacent.length + carePivot.oneStep.length > 0);
+ok('pivot: every suggested role comes from the skill bank', [...officePivot.adjacent, ...officePivot.oneStep, ...carePivot.adjacent, ...carePivot.oneStep].every(r => bankRoles.has(r.role)));
+ok('pivot: adjacent roles cite at least two proven skills', [...officePivot.adjacent, ...carePivot.adjacent].every(r => r.why.split(',').length >= 2));
+ok('pivot: no suggestions without a CV', api.buildPivotSuggestions('').adjacent.length === 0 && api.buildPivotSuggestions('').oneStep.length === 0);
+ok('pivot: next-step roles are real ladder titles', officePivot.nextStep.concat(carePivot.nextStep).every(r => /^[A-Z]/.test(r.role)));
+const bankLabels = new Set(api.SKILL_BANK.map(s => s.label));
+const allPivotItems = [officePivot, carePivot].flatMap(p => [...p.adjacent, ...p.oneStep, ...p.nextStep]);
+ok('pivot: gaps are named only from the skill bank', allPivotItems.every(r => Array.isArray(r.missing) && r.missing.every(m => bankLabels.has(m))));
+ok('pivot: a role never lists a proven skill as a gap', [...officePivot.adjacent, ...officePivot.oneStep, ...carePivot.adjacent, ...carePivot.oneStep].every(r => r.missing.every(m => !r.why.split(', ').includes(m))));
+ok('pivot: gaps are capped at three per role', allPivotItems.every(r => r.missing.length <= 3));
+
+// --- advert gaps: counts only what the retrieved adverts actually repeated ---
+const gapCv = 'Warehouse Operative. Customer service, stock control and a full UK driving licence.';
+const gapJobs = [
+  { title: 'Warehouse Operative', company: 'A Ltd', description: 'Driving licence required. Forklift licence essential. '.repeat(4) },
+  { title: 'Warehouse Operative', company: 'B Ltd', description: 'Forklift licence needed. Own transport helpful. '.repeat(4) },
+];
+const gapResult = api.pivotAdvertGaps(gapCv, gapJobs);
+ok('advert gaps: ignores a requirement the CV already shows', !gapResult.gaps.some(g => /driving licence/i.test(g.label)));
+ok('advert gaps: names a requirement both adverts repeat', gapResult.gaps.some(g => /forklift/i.test(g.label) && g.n === 2));
+ok('advert gaps: needs at least two adverts before naming anything', api.pivotAdvertGaps(gapCv, gapJobs.slice(0, 1)).gaps.length === 0);
+ok('advert gaps: ignores adverts with no usable text', api.pivotAdvertGaps(gapCv, [{ title: 'Warehouse Operative' }]).checked === 0);
+ok('advert gaps: no jobs means no claims', api.pivotAdvertGaps(gapCv, []).checked === 0 && api.pivotAdvertGaps(gapCv, []).gaps.length === 0);
+const licenceJobs = [
+  { title: 'Driver', description: 'Full UK driving licence required. '.repeat(4) },
+  { title: 'Driver', description: 'Full UK driving licence needed. '.repeat(4) },
+  { title: 'Driver', description: 'Clean UK driving licence required. '.repeat(4) },
+];
+const licenceGaps = api.pivotAdvertGaps('Warehouse Operative with customer service experience.', licenceJobs);
+ok('advert gaps: one requirement is reported once, not once per ticket', licenceGaps.gaps.filter(g => /licence/i.test(g.label)).length === 1);
+ok('advert gaps: the merged label is the one the adverts used', licenceGaps.gaps.find(g => /licence/i.test(g.label))?.label === 'Full UK driving licence');
+
+// --- qualifications the CV never mentions: asked once, never assumed ---
+const ticket = id => api.UK_TICKETS.find(t => t.id === id);
+ok('tickets: GCSE maths and English is recognised', ticket('gcse-maths-english').re.test('GCSEs including English and Maths'));
+ok('tickets: driving licence is recognised', ticket('driving-licence').re.test('Full UK driving licence held since 2015'));
+ok('tickets: CSCS does not match unrelated text', !ticket('cscs').re.test('customer service advisor with stock experience'));
+ok('tickets: nothing is claimed before the user answers', api.heldTicketsSentence() === '');
+
+// --- glued paste: sections are rebuilt, and no rebuild download is offered ---
+const gluedCv = `Sam Okafor Leeds, West Yorkshire, LS1 4AP 07700 900123 sam.okafor@example.com PROFILE I am a reliable local worker with several years of experience across warehouse work, stock control and busy retail operations. KEY SKILLS Stock control Tracking stock in and out and keeping accurate levels and records. Customer service Advising customers and resolving queries by phone, email and in person. EXPERIENCE Warehouse Operative Valley Supplies Ltd, Leeds 2023 - 2025 Worked on goods in, order picking, packing and stock checks. EDUCATION BA (Hons) Business Studies Leeds Beckett University 2020 - 2023`;
+const gluedReview = api.analyzeCvHealth(gluedCv);
+ok('cv health: glued text is reported as a paste problem', gluedReview.findings.some(f => /one block/i.test(f.label)));
+ok('cv health: glued text still finds its sections', gluedReview.stats.sections.includes('experience') && gluedReview.stats.roles === 1, JSON.stringify(gluedReview.stats));
+ok('cv health: glued text is not blamed for missing sections', !gluedReview.findings.some(f => /No experience section|No profile or summary|No key skills/i.test(f.label)));
+ok('cv rebuild: flags glued input so no mangled download is offered', api.buildImprovedCv(gluedCv).glued === true);
+ok('cv rebuild: normal line-broken input is not flagged', api.buildImprovedCv(messyCv).glued === false);
 
 // --- interview prep still grounded ---
 ok('interview prep names the role', /INTERVIEW PREP/i.test(care.drafts.interviewPrep) && /Night Care Assistant/.test(care.drafts.interviewPrep));

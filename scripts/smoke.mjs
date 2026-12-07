@@ -113,7 +113,7 @@ check('normal: comma + postcode stripped', normalizeSearchKeywords('Kitchen Port
 check('normal: slash alternatives keep first', normalizeSearchKeywords('office admin / receptionist'), 'office admin');
 check('normal: pipe separators keep first', normalizeSearchKeywords('Warehouse Operative | Nights | ASDA'), 'Warehouse Operative');
 check('normal: digits dropped, 3-word cap', normalizeSearchKeywords('HGV Class 2 Driver'), 'HGV Class Driver');
-check('normal: trailing "in <town>" stripped', normalizeSearchKeywords('Care Assistant in Tonbridge'), 'Care Assistant');
+check('normal: trailing "in <town>" stripped', normalizeSearchKeywords('Care Assistant in Leeds'), 'Care Assistant');
 check('normal: apostrophes kept', normalizeSearchKeywords("Driver's Mate"), "Driver's Mate");
 check('normal: empty input -> empty', normalizeSearchKeywords(''), '');
 check('normal: junk input falls back cleanly', normalizeSearchKeywords('!!! ???'), '');
@@ -415,8 +415,8 @@ sandbox.fetchWithFallback = async (url) => {
 <a href="https://www.charityjob.co.uk/jobs/oxfam/finance-lead/1093000">Finance Lead</a>
 </div></body></html>`;
 };
-const charityNoMatchJobs = await fetchCharityJobJobs('customer service advisor', 'TN9 2BN', '20');
-check('charity no-match fallback: postcode pool uses the Locations filter', charityNoMatchCalls[0], 'https://www.charityjob.co.uk/jobs?Locations=TN9+2BN');
+const charityNoMatchJobs = await fetchCharityJobJobs('customer service advisor', 'LS1 4AP', '20');
+check('charity no-match fallback: postcode pool uses the Locations filter', charityNoMatchCalls[0], 'https://www.charityjob.co.uk/jobs?Locations=LS1+4AP');
 const charityNoMatchSearchCalls = charityNoMatchCalls.filter(u => u.startsWith('https://www.charityjob.co.uk/jobs?'));
 check('charity no-match fallback: never falls back to a nationwide keyword-only list', charityNoMatchSearchCalls.filter(u => u.includes('Keywords=') && !u.includes('Locations=')).length, 0);
 check('charity no-match fallback: unrelated local jobs come back flagged, never as matches', charityNoMatchJobs.length > 0 && charityNoMatchJobs.every(j => j._poolOnly === true), true);
@@ -457,10 +457,10 @@ sandbox.fetchWithFallback = async (url) => {
 <a class="title" href="/jobs/muslim-aid/support-worker-care/1092927">Support Worker - care team</a>
 </div></body></html>`;
 };
-const charityAtsJobs = await fetchCharityJobJobs('care assistant', 'Tonbridge', '10');
+const charityAtsJobs = await fetchCharityJobJobs('care assistant', 'Leeds', '10');
 const charityAtsSearchCalls = charityAtsCalls.filter(u => u.startsWith('https://www.charityjob.co.uk/jobs?'));
 check('charity ats fallback: differently titled local role answers the search', charityAtsJobs.map(j => j.title).join('|'), 'Support Worker - care team');
-check('charity ats fallback: town pool uses the jobs-in-<town> list', charityAtsCalls[0], 'https://www.charityjob.co.uk/jobs-in-tonbridge');
+check('charity ats fallback: town pool uses the jobs-in-<town> list', charityAtsCalls[0], 'https://www.charityjob.co.uk/jobs-in-leeds');
 check('charity ats fallback: no nationwide keyword-only call', charityAtsSearchCalls.filter(u => !u.includes('Locations=') && !u.includes('/jobs-in-')).length, 0);
 
 // 17b4. A real pool with no keyword match is answered, not emptied: the local jobs come back
@@ -473,7 +473,7 @@ sandbox.fetchWithFallback = async (url) => {
 <a href="/jobs/oxfam/marketing-officer/1093001">Marketing Officer</a>
 </div></body></html>`;
 };
-const charityPoolOnly = await fetchCharityJobJobs('care assistant', 'Tonbridge', '10');
+const charityPoolOnly = await fetchCharityJobJobs('care assistant', 'Leeds', '10');
 check('charity pool: unrelated local jobs still come back', charityPoolOnly.length > 0, true);
 check('charity pool: they are flagged as nearby listings, not matches', charityPoolOnly.every(j => j._poolOnly === true), true);
 
@@ -549,15 +549,15 @@ check('schools: adverts naming the searched town come first', preferLocalListing
 check('schools: no location keeps the original order', preferLocalListings([{ title: 'A', location: 'Croydon' }, { title: 'B', location: 'Leeds' }], '')[0].title, 'A');
 
 // 21. Reed official API behind the local key field (Adzuna ruled out on cost).
-const reedApiJson = JSON.stringify({ results: [{ jobId: 51234567, employerName: 'Bluebird Care', jobTitle: 'Care Assistant', locationName: 'Tonbridge', minimumSalary: 12.5, maximumSalary: 14, salaryType: 'per hour', fullTime: true, partTime: true, permanent: true, contract: false, temp: false, date: '2026-12-05T10:00:00Z', expirationDate: '2027-01-04T00:00:00Z', jobUrl: 'https://www.reed.co.uk/jobs/care-assistant/51234567', jobDescription: '<p>Personal care and medication</p>' }] });
-const reedApiJobs = parseReedApiJson(reedApiJson, 'Tonbridge');
+const reedApiJson = JSON.stringify({ results: [{ jobId: 51234567, employerName: 'Bluebird Care', jobTitle: 'Care Assistant', locationName: 'Leeds', minimumSalary: 12.5, maximumSalary: 14, salaryType: 'per hour', fullTime: true, partTime: true, permanent: true, contract: false, temp: false, date: '2026-12-05T10:00:00Z', expirationDate: '2027-01-04T00:00:00Z', jobUrl: 'https://www.reed.co.uk/jobs/care-assistant/51234567', jobDescription: '<p>Personal care and medication</p>' }] });
+const reedApiJobs = parseReedApiJson(reedApiJson, 'Leeds');
 check('reed api: parses a result', reedApiJobs.length, 1);
-check('reed api: keeps employer and place', `${reedApiJobs[0].company}|${reedApiJobs[0].location}`, 'Bluebird Care|Tonbridge');
+check('reed api: keeps employer and place', `${reedApiJobs[0].company}|${reedApiJobs[0].location}`, 'Bluebird Care|Leeds');
 check('reed api: formats the salary band', /£12\.50 - £14\.00 per hour/.test(reedApiJobs[0].salary), true);
 check('reed api: keeps contract types', /Full-time/.test(reedApiJobs[0].jobType) && /Permanent/.test(reedApiJobs[0].jobType), true);
 check('reed api: keeps the closing date', Boolean(reedApiJobs[0].closingDate), true);
 check('reed api: strips HTML from the advert', /<p>/.test(reedApiJobs[0].description), false);
-check('reed api: ignores a bad response', parseReedApiJson('<html>401</html>', 'Tonbridge').length, 0);
+check('reed api: ignores a bad response', parseReedApiJson('<html>401</html>', 'Leeds').length, 0);
 check('reed api: key needs a proxy and never goes to a third-party relay', /if \(!key \|\| !base\) return \[\];/.test(html) && /'x-reed-key': key/.test(html) && /id=\x22reedApiKey\x22/.test(html), true);
 
 check('schools: registered as a search source and a board button', /'schools'\]/.test(html) && /id=\x22btnSchools\x22/.test(html) && /fetchTeachingVacanciesJobs/.test(html), true);
@@ -674,30 +674,30 @@ check('digest: pay line stays out of the requirements list', payDigest.requireme
 check('digest: decimal pay is not truncated to "50 per hour"', [...payDigest.duties, ...payDigest.requirements].some(t => /(?:^|\s)50 per hour/i.test(t)), false);
 
 // 22. Job description structuring & clean field separation (DWP wall-of-text + short cards + payText guard).
-const dwpWallText = 'Job Title: Cleaning SupervisorRate of Pay: £13.52 Per HourContract: Permanent Type of Employment: Part TimeHours: 15 Hours Per WeekLocation: Hugh Christie School, White Cottage Road, Tonbridge, Kent, England, TN10 4PU Job Information Deliver excellent service standards for the delivery of routine planned and periodic cleaning for a Mitie customer. Ensure the contract service delivery is of a high standard, meeting all SLA agreements whilst adhering to the cleaning schedules. Main Duties -Undertake successfully all training required to deliver the cleaning role. -Work within a team and under their own initiative. -Adhere to all Mitie Quality, Safety, Health and Environmental policies and procedures.';
+const dwpWallText = 'Job Title: Cleaning SupervisorRate of Pay: £13.52 Per HourContract: Permanent Type of Employment: Part TimeHours: 15 Hours Per WeekLocation: Riverside Primary School, Mill Lane, Leeds, West Yorkshire, England, LS10 4PU Job Information Deliver excellent service standards for the delivery of routine planned and periodic cleaning for a Mitie customer. Ensure the contract service delivery is of a high standard, meeting all SLA agreements whilst adhering to the cleaning schedules. Main Duties -Undertake successfully all training required to deliver the cleaning role. -Work within a team and under their own initiative. -Adhere to all Mitie Quality, Safety, Health and Environmental policies and procedures.';
 const dwpNormalized = normalizeScrapedJobItem({
   source: 'DWP Work Hub',
   title: 'Cleaning supervisor',
   company: 'Mitie',
-  location: 'TN9 2BN',
+  location: 'LS1 4AP',
   description: dwpWallText,
 });
-check('job desc norm: extracts full address into location field', /Hugh Christie School.*TN10 4PU/.test(dwpNormalized.location), true);
+check('job desc norm: extracts full address into location field', /Riverside Primary School.*LS10 4PU/.test(dwpNormalized.location), true);
 check('job desc norm: extracts salary cleanly', dwpNormalized.salary, '£13.52 Per Hour');
 check('job desc norm: extracts contract & hours into jobType', /Permanent/.test(dwpNormalized.jobType) && /Part-time/.test(dwpNormalized.jobType) && /15 hrs\/wk/.test(dwpNormalized.jobType), true);
-check('job desc norm: strips Location/Rate of Pay/Hours from description', /Location:|Rate of Pay:|Job Title:|15 Hours Per Week|TN10 4PU/.test(dwpNormalized.description), false);
+check('job desc norm: strips Location/Rate of Pay/Hours from description', /Location:|Rate of Pay:|Job Title:|15 Hours Per Week|LS10 4PU/.test(dwpNormalized.description), false);
 const dwpSecs = structureJobDescription(dwpNormalized.description, dwpNormalized.title, dwpNormalized.company);
 check('job desc: renders clean Overview + Main Duties without Role Details box', dwpSecs.map(s => s.key).join(','), 'overview,duties');
 check('job desc: splits inline -Undertake/-Work/-Adhere bullets', dwpSecs.find(s => s.key === 'duties')?.items.length, 3);
 const dwpHtmlOut = formatJobCardDescriptionHtml(dwpNormalized.description, dwpNormalized.title, dwpNormalized.company);
 check('job desc html: renders bullet lists (<ul><li>) and overview paragraph', dwpHtmlOut.includes('<ul class="jdesc-list"><li>') && dwpHtmlOut.includes('jdesc-para'), true);
 
-const shortCharityText = 'Location: TN9 2BN Top job Closing in 2 days Mental Health Advisor South East London Mind, Bromley (On-site) Supporting clients with mental health recovery across Bromley. Enhanced DBS check required.';
+const shortCharityText = 'Location: LS1 4AP Top job Closing in 2 days Mental Health Advisor South East London Mind, Bromley (On-site) Supporting clients with mental health recovery across Bromley. Enhanced DBS check required.';
 const charityNorm = normalizeScrapedJobItem({
   source: 'CharityJob',
   title: 'Mental Health Advisor',
   company: 'South East London Mind, Bromley (On-site)',
-  location: 'TN9 2BN',
+  location: 'LS1 4AP',
   description: shortCharityText,
 });
 check('short job norm: splits company, location, jobType, closingDate cleanly', charityNorm.company === 'South East London Mind' && charityNorm.location === 'Bromley' && charityNorm.jobType === 'On-site' && /Closing in 2 days/i.test(charityNorm.closingDate), true);
@@ -707,12 +707,12 @@ check('short job desc: extracts clean duties + reqs without details box', !chari
 
 const dwpLongMd = [
   '## [Cleaning supervisor](https://www.jobs.service.gov.uk/jobs/6b001aef834a07ae16fbf0c6)',
-  'Mitie - TN9 2BN',
+  'Mitie - LS1 4AP',
   dwpWallText,
 ].join('\n');
 const dwpLongMdJobs = parseMarkdownJobListings(dwpLongMd, {
   source: 'DWP Work Hub', origin: 'https://www.jobs.service.gov.uk',
-  urlRe: /(?:jobs\.service\.gov\.uk)?\/jobs\/[0-9a-f]{12,}/i, fallbackLoc: 'TN9 2BN',
+  urlRe: /(?:jobs\.service\.gov\.uk)?\/jobs\/[0-9a-f]{12,}/i, fallbackLoc: 'LS1 4AP',
 });
 check('markdown pay guard: payText does not swallow whole description', (dwpLongMdJobs[0]?.payText || '').length <= 70, true);
 check('markdown pay guard: concise pay extracted', /£13\.52/.test(dwpLongMdJobs[0]?.payText || ''), true);
@@ -812,19 +812,19 @@ const cvJsonLdHtml = `<html><head><script type="application/ld+json">${JSON.stri
         validThrough: '2026-12-30',
         employmentType: ['FULL_TIME', 'PERMANENT'],
         hiringOrganization: { '@type': 'Organization', name: 'Apex Logistics Ltd' },
-        jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Tonbridge', addressRegion: 'Kent', postalCode: 'TN9 1AA' } },
+        jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Leeds', addressRegion: 'West Yorkshire', postalCode: 'LS1 1AA' } },
         baseSalary: { '@type': 'MonetaryAmount', value: { minValue: 13.25, maxValue: 14.5, unitText: 'HOUR' } },
-        description: '<p>Picking and packing customer orders accurately in our Tonbridge distribution hub.</p><ul><li>Operate handheld scanners safely</li><li>Maintain a clean warehouse floor</li></ul><p>Valid forklift licence is desirable.</p>'
+        description: '<p>Picking and packing customer orders accurately in our Leeds distribution hub.</p><ul><li>Operate handheld scanners safely</li><li>Maintain a clean warehouse floor</li></ul><p>Valid forklift licence is desirable.</p>'
       }
     }
   ]
 })}</script></head><body></body></html>`;
 sandbox.fetchWithFallback = async () => cvJsonLdHtml;
-const cvLdJobs = await fetchCvLibraryJobs('warehouse', 'Tonbridge', '10');
+const cvLdJobs = await fetchCvLibraryJobs('warehouse', 'Leeds', '10');
 check('cvlib JSON-LD: 1 listing recovered when DOM selectors absent', cvLdJobs.length, 1);
 check('cvlib JSON-LD: maps title', cvLdJobs[0]?.title, 'Warehouse Operative');
 check('cvlib JSON-LD: maps company', cvLdJobs[0]?.company, 'Apex Logistics Ltd');
-check('cvlib JSON-LD: maps location cleanly', cvLdJobs[0]?.location, 'Tonbridge, Kent, TN9 1AA');
+check('cvlib JSON-LD: maps location cleanly', cvLdJobs[0]?.location, 'Leeds, West Yorkshire, LS1 1AA');
 check('cvlib JSON-LD: maps salary cleanly', cvLdJobs[0]?.salary, '\u00a313.25 - \u00a314.5 per hour');
 check('cvlib JSON-LD: maps jobType cleanly', cvLdJobs[0]?.jobType, 'Full-time \u00b7 Permanent');
 check('cvlib JSON-LD: maps postedDate & closingDate', cvLdJobs[0]?.postedDate === '1 Dec 2026' && cvLdJobs[0]?.closingDate === '30 Dec 2026', true);
@@ -836,14 +836,14 @@ const nhsJsonLdHtml = `<html><head><script type="application/ld+json">${JSON.str
   url: '/candidate/jobadvert/C9999-26-1001',
   datePosted: '2026-12-03',
   employmentType: 'PART_TIME',
-  hiringOrganization: { name: 'Maidstone & Tunbridge Wells NHS Trust' },
-  jobLocation: { address: { addressLocality: 'Tunbridge Wells', postalCode: 'TN2 4QJ' } },
+  hiringOrganization: { name: 'Leeds Teaching Hospitals NHS Trust' },
+  jobLocation: { address: { addressLocality: 'Leeds', postalCode: 'LS1 3EX' } },
   baseSalary: { value: { minValue: 24500, unitText: 'YEAR' } },
   description: '<p>Delivering compassionate bedside patient care on acute medical wards.</p>'
 })}</script></head><body></body></html>`;
 sandbox.fetchWithFallback = async () => nhsJsonLdHtml;
-const nhsLdJobs = await fetchNhsJobs('healthcare', 'Tunbridge Wells', '10');
-check('nhs JSON-LD fallback: recovers full JobPosting', nhsLdJobs.length === 1 && nhsLdJobs[0]?.company === 'Maidstone & Tunbridge Wells NHS Trust' && nhsLdJobs[0]?.location === 'Tunbridge Wells, TN2 4QJ', true);
+const nhsLdJobs = await fetchNhsJobs('healthcare', 'Leeds', '10');
+check('nhs JSON-LD fallback: recovers full JobPosting', nhsLdJobs.length === 1 && nhsLdJobs[0]?.company === 'Leeds Teaching Hospitals NHS Trust' && nhsLdJobs[0]?.location === 'Leeds, LS1 3EX', true);
 check('nhs JSON-LD fallback: salary formatted per annum', nhsLdJobs[0]?.salary, '\u00a324,500 per annum');
 
 const anchorContextHtml = `<html><body><ul>
@@ -863,7 +863,7 @@ check('empty card html: renders clean muted fallback notice', emptyCardHtml.incl
 check('empty card html: keeps the expand control', emptyCardHtml.includes('class="job-card-more"'), true);
 
 const analysisTxt = buildAdvertAnalysisText(dwpNormalized);
-check('analysis text: preserves extracted location/salary/jobType for runCheck even though description is clean', /Location:\s*Hugh Christie School/.test(analysisTxt) && /Salary:\s*\u00a313\.52 Per Hour/.test(analysisTxt) && /Contract:\s*Permanent/.test(analysisTxt), true);
+check('analysis text: preserves extracted location/salary/jobType for runCheck even though description is clean', /Location:\s*Riverside Primary School/.test(analysisTxt) && /Salary:\s*\u00a313\.52 Per Hour/.test(analysisTxt) && /Contract:\s*Permanent/.test(analysisTxt), true);
 
 console.log(failures === 0 ? '\nAll smoke tests passed.' : `\n${failures} smoke test(s) failed.`);
 process.exit(failures === 0 ? 0 : 1);

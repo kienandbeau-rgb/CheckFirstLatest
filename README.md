@@ -1,6 +1,6 @@
 # CheckFirst — UK Job Finder & Honest CV Tailor
 
-A £0-budget UK job finder, advert dealbreaker/scam checker, and zero-fabrication CV, supporting statement, cover letter, and interview prep builder. All user data (CV, extras, tracker, saved searches) stays in the browser's `localStorage` — nothing is uploaded.
+A £0-budget UK job finder, advert dealbreaker/scam checker, CV health check, and zero-fabrication CV, supporting statement, cover letter, and interview prep builder. All user data (CV, extras, tracker, saved searches) stays in the browser's `localStorage` — nothing is uploaded.
 
 ## What's in the repo
 
@@ -13,7 +13,7 @@ A £0-budget UK job finder, advert dealbreaker/scam checker, and zero-fabricatio
 | `scripts/smoke.mjs` | Automated Node smoke suite: syntax-checks the inline script and tests query normalization, URL builders, bot-wall detection, board parsers, role-fit filtering, interleaving, advert structuring, proxy allowlist parity, and extension sync |
 | `scripts/docquality.mjs` | Document-quality suite: runs the real CV/statement/letter generator against warehouse, care and office fixtures and asserts the writing rules (no duplicated or run-on sentences, duty grammar, credentials never overstated, honest gap lines, length budgets, document typography CSS) |
 | `.github/workflows/ci.yml` | CI: `npm run lint` + `npm test` on every push/PR |
-| `docs/` | `HANDOVER_CHECKFIRST.md` (engineering session log) and `BUSINESS_CHECKFIRST.md` (business notes) |
+| `docs/` | `HANDOVER_CHECKFIRST.md` (engineering session log), `BUSINESS_CHECKFIRST.md` (business notes), `PILOT_CHECKFIRST.md` (the 8-week provider pilot offer, safe to send) and `PLAYBOOK_CHECKFIRST.md` (internal, one-person operating plan) |
 
 ## Running it
 
@@ -28,12 +28,26 @@ npm run build    # vite build -> dist/
 
 `npm start` is the recommended way to run: the same-origin `/api/proxy` gives the most reliable live listings. Opening `index.html` directly (or from GitHub Pages) works too — live searches then use the baked-in Cloudflare Worker proxy and public CORS relays as fallbacks.
 
+## CV health check
+
+The CV card has **Review & improve my CV**, which needs no advert. It scores the CV out of 100, shows the three checks that cost interviews first and folds the rest behind "show all", quoting the offending line with a fix: contact details, dated roles, no numbers, weak bullet openings ("I was responsible for"), 40-word lines, generic adjectives, spelling, unexplained gaps, "references available on request".
+
+Underneath it:
+
+- **Worth checking** — qualifications UK adverts ask for constantly and CVs often omit (GCSE Maths and English, driving licence, own vehicle, CSCS, DBS, SIA, food hygiene, first aid, forklift, manual handling, health and safety, right to work). Answering "I have this" once stores the fact and writes it into every later advert check and document; "I don't" is remembered so it is never claimed. Nothing is assumed.
+- **Where your evidence points** — pivot suggestions assembled only from the app's own skill bank and career ladders: roles the CV already supports, roles it partly supports (with the skills it does not show yet), and the next step up from the current title. Each role is a button that runs the live search for that title in your own location, so the decision and the adverts come from the same evidence. After the search, a note above the results counts what those adverts kept asking for that your CV never shows — only requirements repeated in at least two adverts, never a requirement your CV already proves. Nothing is ever described as a skill you lack — only as "not shown in your CV".
+- **Improved CV** — rebuilt from the candidate's own wording (bullets tightened, first-person and "responsible for" framing stripped, duplicates and clutter dropped), downloadable as `.doc` or copyable. It never adds a section, fact or number, and when a paste arrived glued into one line the download is withheld rather than handing over a mangled CV.
+
+## Outreach email
+
+The Tailored Application Kit has a fifth document: a short application email plus a follow-up email for 5–7 days later, built from the same evidence pool as the cover letter. It states the role, quotes one real CV line, asks for a conversation, and bans recruitment adjectives; the follow-up adds one further CV line and nothing else. **Open in email app** builds a `mailto:` with the subject and body prefilled, because a browser page cannot send mail on the user's behalf.
+
 ## Live job-board search
 
 - **Live-fetched boards:** NHS Jobs (official XML API), Reed, DWP Work Hub (`jobs.service.gov.uk`), CV-Library, Totaljobs, and CharityJob.
 - **Link + extension boards:** Civil Service Jobs, Jobsite, Indeed UK, and LinkedIn Jobs (open pre-filtered searches and pull adverts back in 1 click with `checkfirst-extension/`).
-- Search terms are normalized to clean 1–3 word keywords; fetches race `/api/proxy`, `DEFAULT_PROXY_URL` (`cloudflare-worker/worker.js`), and public relays including `r.jina.ai` markdown fallback; parsers include raw-HTML fallbacks and non-destructive card overflow toggles for long DWP adverts.
+- Search terms are normalized to clean 1–3 word keywords; fetches race `/api/proxy`, the user's own proxy URL from Settings (the repo ships `DEFAULT_PROXY_URL` blank — deploy `cloudflare-worker/worker.js` and paste its URL), and public relays including `r.jina.ai` markdown fallback; parsers include raw-HTML fallbacks and non-destructive card overflow toggles for long DWP adverts.
 
 ## Privacy
 
-Zero-friction, local-first: CV text, constraints, tracker, saved searches, and recent checks stay in the browser (`localStorage`, with current live search results cached temporarily in `sessionStorage`). The only optional external service is a user-supplied client-side Gemini API key (Settings) for screenshot OCR and AI prose polish. Both `server.ts` and `cloudflare-worker/worker.js` restrict proxied fetches to explicitly allowlisted UK job-board and geocoding hosts.
+Zero-friction, local-first: CV text, constraints, tracker, saved searches, and recent checks stay in the browser (`localStorage`, with current live search results cached temporarily in `sessionStorage`). The demo CV and advert used by the sample button are invented (`Alex Taylor`, fictional employers and an Ofcom reserved phone number); no real person's details ship with the app. The only optional external service is a user-supplied client-side Gemini API key (Settings) for screenshot OCR and AI prose polish. Both `server.ts` and `cloudflare-worker/worker.js` restrict proxied fetches to explicitly allowlisted UK job-board and geocoding hosts.
