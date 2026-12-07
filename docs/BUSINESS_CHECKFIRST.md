@@ -61,7 +61,7 @@ The same engine inverted — "screen this candidate honestly against this role" 
 
 ## 5. Growth plan
 
-1. **Host it + publish the extension to the Chrome Web Store** — turns "project Beau uses" into "link I can send someone."
+1. **Host it + publish the extension to the Chrome Web Store** — turns "a project on one laptop" into "a link anyone can open."
 2. **Make live search legitimate** — switch to official APIs (Reed key at minimum) and lean on the extension as the primary data source (user's own browser fetches the advert: no server scraping, no ToS problem).
 3. **Mobile-first pass** — UK job hunting is phone-heavy; the check → documents flow must work with thumbs.
 4. **Saved-search alerts** — the one feature that makes the tool a daily habit; also the natural paid hook.

@@ -4,5 +4,8 @@ dist/
 .env.*
 .wrangler/
 .cloud-attachments/
+# Editor and desktop caches that appear when the folder is opened locally
+.vite/
+.directory
 *.log
 .DS_Store

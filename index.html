@@ -67,6 +67,34 @@
   .cv-card label.dropzone:hover, .cv-card label.dropzone.drag { border-color: var(--emerald); background: #d1fae5; }
   .cv-card .dropzone-title { color: var(--emerald); }
   .cv-card .doc-chip { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-bd); }
+  .cv-health-card { border-top: 3.5px solid var(--teal); }
+  .cv-health-card h2 { color: var(--teal); }
+  .cv-health-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 12px; }
+  .cv-health-score { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 5px 7px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-soft); }
+  .cv-health-score.green { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-ink); }
+  .cv-health-score.amber { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber-ink); }
+  .cv-health-score.red { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-ink); }
+  .cv-health-num { font-size: 1.9em; font-weight: 850; line-height: 1; font-variant-numeric: tabular-nums; }
+  .cv-health-of { font-size: 0.82em; font-weight: 700; opacity: 0.7; }
+  .cv-health-band { font-size: 0.95em; font-weight: 800; }
+  .cv-health-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cv-health-stat { font-size: 0.84em; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted); }
+  .cv-health-fix { margin-top: 4px; font-size: 0.88em; color: var(--navy); }
+  .cv-health-sub { margin: 16px 0 8px; font-size: 1.02em; font-weight: 800; color: var(--navy); text-decoration: underline; text-decoration-color: rgba(20, 45, 76, 0.28); text-underline-offset: 3px; }
+  .cv-health-more { margin-top: 10px; border: 1px dashed var(--border); border-radius: 8px; padding: 8px 11px; background: var(--surface-soft); }
+  .cv-health-more > summary { font-weight: 750; color: var(--blue); }
+  .ticket-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; background: var(--surface-soft); }
+  .ticket-row .ticket-label { flex: 1 1 230px; font-weight: 600; font-size: 0.9em; }
+  .ticket-row.held { background: var(--green-bg); border-color: var(--green-bd); }
+  .ticket-row .gap-btn { padding: 4px 10px; }
+  .cv-pivot-group { margin-bottom: 10px; }
+  .cv-pivot-group > strong { display: block; font-size: 0.78em; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+  .cv-pivot-role { display: inline-flex; flex-direction: column; gap: 1px; padding: 6px 10px; margin: 0 6px 6px 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 0.88em; vertical-align: top; }
+  .cv-pivot-role b { color: var(--navy); }
+  .cv-pivot-role span { color: var(--muted); font-size: 0.92em; }
+  button.cv-pivot-role { cursor: pointer; text-align: left; font: inherit; }
+  button.cv-pivot-role:hover { border-color: var(--accent); background: #fff; }
+  .cv-pivot-role small { color: var(--accent); font-size: 0.82em; font-weight: 600; }
   .constraints-card { border-top: 3.5px solid var(--ochre); }
   .constraints-card h2 { color: var(--ochre); }
   .constraints-card .step-num { background: var(--ochre); }
@@ -548,7 +576,7 @@
       </div>
       <div>
         <label class="field-label mt-0" for="homeLocation">Your UK postcode or town</label>
-        <input type="text" id="homeLocation" placeholder="e.g. TN9 1AA or Tonbridge">
+        <input type="text" id="homeLocation" placeholder="e.g. LS1 4AA or Leeds">
         <div id="locationAutoHint" class="muted mt-6" style="font-size:0.78em;display:none"></div>
       </div>
       <div>
@@ -617,6 +645,7 @@
       <span class="muted" id="liveJobsStats"></span>
     </h2>
     <div id="liveJobsStatus" class="mb-10"></div>
+    <div id="pivotGapNote" class="mb-10" style="display:none"></div>
     <div id="savedSearchesStrip" style="display:none"></div>
     <div class="live-controls" id="liveJobsControls">
       <div class="live-controls-group">
@@ -732,6 +761,10 @@
           </label>
           <div id="cvDocList" class="doc-list" style="display:none"></div>
           <div id="cvFileError" class="finding amber mb-10" style="display:none"></div>
+          <div class="btn-row mt-0 mb-8">
+            <button type="button" class="primary" id="cvHealthBtn" onclick="runCvHealthCheck()">Review &amp; improve my CV</button>
+            <span class="muted">No advert needed &mdash; checks the CV itself and tightens your own wording.</span>
+          </div>
           <details id="cvTextDetails">
             <summary class="muted">View or edit combined CV text manually</summary>
             <textarea id="cvText" rows="6" class="mt-6" placeholder="Your uploaded CV text appears here — or paste directly."></textarea>
@@ -865,6 +898,26 @@ export default {
         </div>
       </div>
 
+      <div id="cvHealthPanel" class="card cv-health-card no-print" style="display:none">
+        <h2><span class="h-title">&#129658; CV Health Check</span><button type="button" class="subtle" onclick="closeCvHealth()">Hide</button></h2>
+        <div class="cv-health-top">
+          <div id="cvHealthScore" class="cv-health-score" aria-live="polite"></div>
+          <div id="cvHealthStats" class="cv-health-stats"></div>
+        </div>
+        <ul id="cvHealthFindings" class="finding-list"></ul>
+        <div id="cvHealthTickets"></div>
+        <div id="cvHealthPivot"></div>
+        <p id="cvHealthGluedNote" class="muted" style="display:none;margin:0 0 4px">Your CV arrived as one block of text with the line breaks lost. Fix the findings below, then upload the .pdf or .docx so bullets and role headings survive before rebuilding.</p>
+        <div class="btn-row mt-12" id="cvHealthActions">
+          <button type="button" class="subtle" onclick="toggleCvHealthPreview()">Preview improved CV</button>
+          <button type="button" class="primary" onclick="downloadImprovedCv()">Download improved CV (.doc)</button>
+          <button type="button" class="subtle" onclick="copyImprovedCv()">Copy improved CV</button>
+        </div>
+        <div id="cvHealthPreviewWrap" style="display:none">
+          <div id="cvHealthPreview" class="doc-preview"></div>
+        </div>
+      </div>
+
       <div id="resultsPanel" style="display:none">
         <div class="results-tabs no-print" role="tablist">
           <button type="button" class="results-tab active" data-pane="paneResults" onclick="switchResultsTab('paneResults')">&#128269; Verdict &amp; Fit</button>
@@ -946,7 +999,7 @@ export default {
             <span class="h-title">Tailored Application Kit</span>
             <span class="mini-badge green" id="draftModePill">Zero Fabrication</span>
           </h2>
-          <p class="muted" style="margin:-4px 0 10px">Four tailored documents generated purely from your verified CV experience &mdash; ready to preview, download cleanly formatted, or copy.</p>
+          <p class="muted" style="margin:-4px 0 10px">Five tailored documents generated purely from your verified CV experience &mdash; ready to preview, download cleanly formatted, or copy.</p>
 
           <div class="theme-bar no-print">
             <div id="themeSummaryText">Export style: Classic CheckFirst</div>
@@ -969,6 +1022,7 @@ export default {
             <button type="button" class="kit-tab" data-pane="paneWhy" onclick="switchKitTab('paneWhy')">Supporting Statement</button>
             <button type="button" class="kit-tab" data-pane="paneLetter" onclick="switchKitTab('paneLetter')">Full Cover Letter</button>
             <button type="button" class="kit-tab" data-pane="panePrep" onclick="switchKitTab('panePrep')">Interview Prep</button>
+            <button type="button" class="kit-tab" data-pane="paneOutreach" onclick="switchKitTab('paneOutreach')">Outreach Email</button>
           </div>
 
           <div id="paneSummary" class="kit-pane active">
@@ -1021,6 +1075,21 @@ export default {
             </div>
             <textarea id="outPrep" rows="15"></textarea>
             <div id="outPrepPreview" class="doc-preview" style="display:none"></div>
+          </div>
+
+          <div id="paneOutreach" class="kit-pane">
+            <div class="draft-head">
+              <label class="field-label" for="outOutreach" style="margin:0">Application email &amp; follow-up (plain, evidence-led)</label>
+              <div class="live-controls-group no-print">
+                <button type="button" class="subtle" onclick="downloadSingleDoc('outreach')">Download (.doc)</button>
+                <button type="button" class="subtle" onclick="copyField('outOutreach', 'Outreach email')">Copy email</button>
+                <button type="button" class="subtle" id="outOutreachPreviewBtn" onclick="toggleDocPreview('outreach')">Preview</button>
+                <button type="button" class="subtle" onclick="mailtoOutreach()">Open in email app</button>
+              </div>
+            </div>
+            <textarea id="outOutreach" rows="14"></textarea>
+            <div id="outOutreachPreview" class="doc-preview" style="display:none"></div>
+            <p class="muted">Say the role, one thing from your CV, and ask. The follow-up goes out 5 to 7 days later if there is no reply.</p>
           </div>
 
           <div id="printMirrorSheet" class="print-only-sheet"></div>
@@ -1076,11 +1145,11 @@ const DEFAULT_CV_THEME = { sourceName: 'CheckFirst Classic', fontStack: "Calibri
 let CV_THEME = { ...DEFAULT_CV_THEME };
 
 const SAMPLE_DATA = {
-  homeLocation: 'TN9 2BN',
-  cvText: `Alex Taylor — Warehouse & Customer Service Assistant (Tonbridge, Kent)\nRight to work in the UK · Available immediately for full-time daytime shifts.\n\nSUMMARY\nReliable warehouse and customer-facing worker with 4 years of experience in stock control, order picking, goods in/out, and counter support. Known for accurate data entry, calm customer service, and punctual attendance.\n\nEXPERIENCE\nStores & Despatch Assistant · Valley Supplies Ltd (2022–2025)\n- Handled daily goods-in checking, order picking, packing, and stock control counts.\n- Operated handheld barcode scanners and updated stock spreadsheets in Microsoft Excel.\n- Helped trade and retail customers at the collection counter and processed cash/card payments.\n- Followed manual handling and warehouse health and safety procedures daily.\n\nCustomer Service & Reception Assistant · High Street Hardware (2020–2022)\n- Answered phone and email enquiries, booked deliveries, and maintained reception logs.\n- Replenished shop floor stock and kept back-of-house areas tidy and safe.\n\nEDUCATION & TRAINING\nGCSEs including English and Maths · Level 2 Health and Safety in the Workplace.`,
-  extraInfo: 'Right to work in the UK · Available immediately · Public transport commute from Tonbridge',
+  homeLocation: 'LS1 4AP',
+  cvText: `Alex Taylor\nWarehouse & Customer Service Assistant · Leeds, West Yorkshire, LS1 4AP · 07700 900123 · alex.taylor@example.com\nRight to work in the UK · Available immediately for full-time daytime shifts.\n\nSUMMARY\nReliable warehouse and customer-facing worker with 4 years of experience in stock control, order picking, goods in/out, and counter support. Known for accurate data entry, calm customer service, and punctual attendance.\n\nEXPERIENCE\nStores & Despatch Assistant · Valley Supplies Ltd (2022–2025)\n- Handled daily goods-in checking, order picking, packing, and stock control counts.\n- Operated handheld barcode scanners and updated stock spreadsheets in Microsoft Excel.\n- Helped trade and retail customers at the collection counter and processed cash/card payments.\n- Followed manual handling and warehouse health and safety procedures daily.\n\nCustomer Service & Reception Assistant · High Street Hardware (2020–2022)\n- Answered phone and email enquiries, booked deliveries, and maintained reception logs.\n- Replenished shop floor stock and kept back-of-house areas tidy and safe.\n\nEDUCATION & TRAINING\nGCSEs including English and Maths · Level 2 Health and Safety in the Workplace.`,
+  extraInfo: 'Right to work in the UK · Available immediately · Public transport commute from Leeds',
   constraints: { noDrive: true, noCar: true, transit: true, noCscs: true, noSia: false, noDbs: false, noWeekends: true, minPay: '12.50', shiftPreset: 'daytime', shiftStart: '08:00', shiftEnd: '18:00' },
-  advertText: `Stores & Customer Counter Assistant\nWeald Trade Supplies — Tunbridge Wells (TN1 1QG)\nSalary: £23,500 per annum (37.5 hours per week, Monday to Friday 08:30 - 17:00)\n\nAbout the role:\nWe are looking for a dependable Stores & Customer Counter Assistant to join our busy trade counter near Tunbridge Wells station.\n\nKey duties:\n- Goods in, order picking, packing, and daily stock control checks\n- Serving trade and walk-in customers at the counter with friendly customer service\n- Updating stock logs using Microsoft Excel and basic data entry\n- Manual handling and keeping the stores area safe\n\nRequirements:\n- Proven experience in warehouse/stores work and customer service\n- Clean UK driving licence essential for occasional van cover and branch deliveries\n- Zero-hours overtime available during peak months`
+  advertText: `Stores & Customer Counter Assistant\nWeald Trade Supplies — Leeds (LS1 4AP)\nSalary: £23,500 per annum (37.5 hours per week, Monday to Friday 08:30 - 17:00)\n\nAbout the role:\nWe are looking for a dependable Stores & Customer Counter Assistant to join our busy trade counter near Leeds city centre.\n\nKey duties:\n- Goods in, order picking, packing, and daily stock control checks\n- Serving trade and walk-in customers at the counter with friendly customer service\n- Updating stock logs using Microsoft Excel and basic data entry\n- Manual handling and keeping the stores area safe\n\nRequirements:\n- Proven experience in warehouse/stores work and customer service\n- Clean UK driving licence essential for occasional van cover and branch deliveries\n- Zero-hours overtime available during peak months`
 };
 
 const SKILL_BANK = [
@@ -1860,7 +1929,9 @@ async function fetchViaRelay(relayUrl, unwrapJson = false, timeoutMs = 15000, ou
   }
 }
 
-const DEFAULT_PROXY_URL = 'https://checkfirst-proxy.kienandbeau.workers.dev';
+// Left blank on purpose: this repo ships no shared proxy, so every deployment supplies its own
+// Cloudflare Worker URL in Settings (or runs `npm start` and uses the same-origin /api/proxy).
+const DEFAULT_PROXY_URL = '';
 
 async function fetchWithFallback(targetUrl, outerSignal = null) {
   const customProxy = (document.getElementById('proxyUrl').value || '').trim().replace(/\/$/, '') || DEFAULT_PROXY_URL;
@@ -2269,7 +2340,7 @@ function stripMetadataFromDescription(rawText, meta = {}) {
     if (!bare || chromeLineRe.test(bare)) continue;
 
     // Strip composite search-card header prefix echoes like:
-    // "Location: TN9 2BN Top job Closing in 2 days Mental Health Advisor South East London Mind, Bromley (On-site) Supporting clients..."
+    // "Location: LS1 4AP Top job Closing in 2 days Mental Health Advisor South East London Mind, Bromley (On-site) Supporting clients..."
     if (/^(?:Location|Workplace)\s*:/i.test(bare) && (
       (titleLow && bare.toLowerCase().includes(titleLow))
       || /\b(?:top\s+job|featured|closing\s+in\s+\d+\s+days?)\b/i.test(bare)
@@ -4039,7 +4110,7 @@ async function evaluateListingForCard(item, homeGeo, searchUpgradeCtx = null) {
   const gapKey = item._gapKey || (item.id ? `${UPLOADED_JOBS.some(u => u.id === item.id) ? 'uploaded' : 'live'}:${item.id}` : null);
   const gapAnswersCard = confirmedGapAnswers(gapKey);
   const gapExtraCard = buildGapHaveSentence(Object.keys(gapAnswersCard).filter(t => gapAnswersCard[t] === 'have'));
-  const extraFull = [extra, gapExtraCard].filter(Boolean).join(' ');
+  const extraFull = [extra, gapExtraCard, heldTicketsSentence()].filter(Boolean).join(' ');
   const c = readConstraintsFromUI();
   const radLimit = parseFloat(document.getElementById('searchRadius').value || '10');
   const checkText = buildAdvertAnalysisText(item);
@@ -4185,6 +4256,8 @@ async function searchBoard(board, overrideSearch = null) {
   if (!overrideSearch) { window._userSearched = true; persistInputs(); }
 
   const card = document.getElementById('liveJobsCard');
+  const gapNoteEl = document.getElementById('pivotGapNote');
+  if (gapNoteEl) { gapNoteEl.innerHTML = ''; gapNoteEl.style.display = 'none'; }
   const statusEl = document.getElementById('liveJobsStatus');
   const statsEl = document.getElementById('liveJobsStats');
   const listEl = document.getElementById('liveJobsList');
@@ -5459,7 +5532,7 @@ async function renameCvDoc(id) {
 }
 
 async function copyApplicationPack() {
-  const parts = [['FULL TAILORED CV', 'outSummary'], ['SUPPORTING STATEMENT', 'outWhy'], ['COVER LETTER', 'outLetter']]
+  const parts = [['FULL TAILORED CV', 'outSummary'], ['SUPPORTING STATEMENT', 'outWhy'], ['COVER LETTER', 'outLetter'], ['OUTREACH EMAIL', 'outOutreach']]
     .map(([h, id]) => ({ h, body: (document.getElementById(id).value || '').trim() }))
     .filter(p => p.body)
     .map(p => `=== ${p.h} ===\n${p.body}`);
@@ -5701,7 +5774,7 @@ function isLocationOnlySegment(seg) {
   if (!s) return true;
   if (/^(?:£|\d+\s*(?:per|\/|p\.?a|hrs?|hours?))/i.test(s)) return true;
   if (UK_POSTCODE_RE.test(s) && s.replace(UK_POSTCODE_RE, '').replace(/[\s,.-]+/g, '').length < 22) return true;
-  if (/^(?:uk|united kingdom|england|scotland|wales|northern ireland|london|kent|surrey|sussex|essex|manchester|birmingham|leeds|liverpool|bristol|sheffield|glasgow|edinburgh|cardiff|belfast|nottingham|newcastle|southampton|reading|oxford|cambridge|brighton|tonbridge|tunbridge wells|maidstone|sevenoaks|ashford|remote|hybrid|on-site)(?:\s*,\s*[a-z\s]+)?$/i.test(s)) return true;
+  if (/^(?:uk|united kingdom|england|scotland|wales|northern ireland|london|kent|surrey|sussex|essex|manchester|birmingham|leeds|liverpool|bristol|sheffield|glasgow|edinburgh|cardiff|belfast|nottingham|newcastle|southampton|reading|oxford|cambridge|brighton|swansea|derby|leicester|coventry|hull|stoke|plymouth|remote|hybrid|on-site)(?:\s*,\s*[a-z\s]+)?$/i.test(s)) return true;
   return false;
 }
 
@@ -5765,7 +5838,8 @@ async function geocodeUK(query) {
       const d = await getJson(`https://api.postcodes.io/outcodes/${encodeURIComponent(oc)}`);
       if (d?.result?.latitude != null) return (GEO_CACHE[key] = { lat: d.result.latitude, lng: d.result.longitude, label: oc });
     }
-    // "Tonbridge, Kent" comes back empty from the places endpoint while "Tonbridge" resolves, so try
+    // A "<town>, <county>" string can come back empty from the places endpoint while "<town>"
+    // resolves on its own, so try
     // the whole text and then the town on its own.
     const names = [q, q.split(',')[0].trim()].filter((v, i, a) => v && a.indexOf(v) === i);
     for (const name of names) {
@@ -6797,7 +6871,10 @@ function buildDeterministicDrafts(title, company, advert, cv, extra, proven, com
   const recentRoleNames = ctx.roleHeaders.slice(0, 2).map(h => normalizeProse(String(h).split(/\s*[·(|]/)[0]).trim()).filter(Boolean);
   const headerLines = cfHeaderLines(ctx);
   const headerBlock = headerLines.join('\n');
-  const bulletPool = ctx.relevantBullets.map(b => normalizeProse(b).replace(/[.]+$/, '').trim()).filter(Boolean);
+  // Key-skills bullets carry a "Label: detail" prefix. Spoken as evidence ("I have customer service:
+  // handled calls") that reads broken, so the label is dropped wherever a bullet is quoted.
+  const cfEvidenceText = (s) => normalizeProse(String(s || '')).replace(/^[^:]{2,45}:\s+/, '').replace(/[.]+$/, '').trim();
+  const bulletPool = ctx.relevantBullets.map(cfEvidenceText).filter(Boolean);
   const usedBullets = new Set();
 
   const takeBullet = (topic) => {
@@ -6814,7 +6891,7 @@ function buildDeterministicDrafts(title, company, advert, cv, extra, proven, com
   };
   const bestBullet = (topic) => {
     const b = findBestBulletForTopic(ctx.relevantBullets, topic);
-    return b ? normalizeProse(b).replace(/[.]+$/, '').trim() : '';
+    return b ? cfEvidenceText(b) : '';
   };
 
   const used = new Set();
@@ -7208,7 +7285,39 @@ function buildDeterministicDrafts(title, company, advert, cv, extra, proven, com
   const whyGoodFit = sanitizeDocText(statementParas.join('\n\n'));
   const coverLetter = sanitizeDocText([dateStr, 'Dear Hiring Manager,', reLine, ...letter, `Yours sincerely,\n${ctx.candidateName || '[Your Name]'}`].filter(Boolean).join('\n\n'));
 
-  return { cvSummary, whyGoodFit, coverLetter, modeLabel: 'Grounded offline (full documents)' };
+  // Outreach: two short emails from the same evidence pool as the letter. The follow-up adds one
+  // real CV line and nothing else, so neither email can promise work they have not done.
+  const outreachName = (ctx.candidateName || '').trim();
+  const outreachProof = bestBullet(`${facts.duties[0] || ''} ${roleName} ${topSkills[0] || ''}`);
+  const outreachProof2 = bulletPool.find(b => b !== outreachProof);
+  const orgSuffix = meta.isEmployerKnown ? `, ${orgName}` : '';
+  const emailBody = [
+    'Hello,',
+    `I would like to apply for the ${roleName} role${atOrg}.`,
+    outreachProof ? `I have ${cfLowerLead(outreachProof)}.` : '',
+    extraProse ? `${cfCap(extraProse)}.` : '',
+    'My CV is attached. Would you be open to a short conversation this week?',
+    'Thank you for your time.',
+    outreachName
+  ].filter(Boolean);
+  const followBody = [
+    'Hello,',
+    `I applied for the ${roleName} role${atOrg} last week and I am still interested.`,
+    outreachProof2 ? `One thing worth adding: I have ${cfLowerLead(outreachProof2)}.` : '',
+    'If the role has been filled, I would be glad to be considered for similar work.',
+    'Thank you for your time.',
+    outreachName
+  ].filter(Boolean);
+  const outreach = sanitizeDocText([
+    `Subject: Application - ${roleName}${orgSuffix}`,
+    ...emailBody,
+    '',
+    'Follow-up email (send 5 to 7 days later if there is no reply)',
+    `Subject: Following up - ${roleName}${orgSuffix}`,
+    ...followBody
+  ].join('\n'));
+
+  return { cvSummary, whyGoodFit, coverLetter, outreach, modeLabel: 'Grounded offline (full documents)' };
 }
 
 
@@ -7216,7 +7325,7 @@ function findFabricatedDetails(drafts, cv, extra, advert) {
   const source = normalizeProse(`${cv || ''} ${extra || ''} ${advert || ''}`).toLowerCase();
   const flatSource = source.replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ');
   const flatSourceNoYears = flatSource.replace(/\b(?:19|20)\d{2}\b/g, '').replace(/\bpresent\b/g, '').replace(/\s+/g, ' ').trim();
-  const combined = [drafts.cvSummary || '', drafts.whyGoodFit || '', drafts.coverLetter || ''].join('\n');
+  const combined = [drafts.cvSummary || '', drafts.whyGoodFit || '', drafts.coverLetter || '', drafts.outreach || ''].join('\n');
   const issues = [];
   for (const line of combined.split('\n')) {
     const t = line.trim();
@@ -7236,7 +7345,7 @@ function findFabricatedDetails(drafts, cv, extra, advert) {
 }
 
 function auditZeroFabrication(drafts, cv, extra) {
-  const source = (cv + '\n' + extra).toLowerCase(), combined = [drafts.cvSummary, drafts.whyGoodFit, drafts.coverLetter].join('\n');
+  const source = (cv + '\n' + extra).toLowerCase(), combined = [drafts.cvSummary, drafts.whyGoodFit, drafts.coverLetter, drafts.outreach].join('\n');
   return CREDENTIAL_GUARD.filter(rule => rule.pattern.test(combined) && !rule.cvPattern.test(source)).map(r => r.label);
 }
 
@@ -7295,7 +7404,7 @@ async function runCheck(skipCreateUploadedCard = false) {
   const c = readConstraintsFromUI(), apiKey = document.getElementById('geminiKey').value.trim();
   const gapAnswers = confirmedGapAnswers();
   const gapExtra = buildGapHaveSentence(Object.keys(gapAnswers).filter(t => gapAnswers[t] === 'have'));
-  const extraFull = [extra, gapExtra].filter(Boolean).join(' ');
+  const extraFull = [extra, gapExtra, heldTicketsSentence()].filter(Boolean).join(' ');
 
   if (!skipCreateUploadedCard) {
     if (SELECTED_JOB_ORIGIN === 'uploaded' && SELECTED_JOB_ID) {
@@ -7913,12 +8022,13 @@ function renderResults(p) {
   document.getElementById('outWhy').value = p.drafts.whyGoodFit || '';
   document.getElementById('outLetter').value = p.drafts.coverLetter || '';
   document.getElementById('outPrep').value = p.drafts.interviewPrep || '';
+  document.getElementById('outOutreach').value = p.drafts.outreach || '';
   updateThemeUi();
   refreshOpenPreviews();
 }
 
 function refreshOpenPreviews() {
-  for (const kind of ['cv', 'why', 'letter', 'prep']) {
+  for (const kind of ['cv', 'why', 'letter', 'prep', 'outreach']) {
     const meta = getDocMeta(kind), ta = document.getElementById(meta.id), pv = document.getElementById(meta.id + 'Preview');
     if (ta && pv && pv.style.display !== 'none') pv.innerHTML = formatSingleDocumentHtml(kind, ta.value);
   }
@@ -8042,10 +8152,12 @@ function formatSingleDocumentHtml(kind, rawText) {
         closeList(); html += `<p class="role-meta" align="left">${esc(l)}</p>`;
       } else if (kind === 'letter' && /^yours\s+(?:sincerely|faithfully),?$/i.test(l)) {
         closeList(); prevSig = true; html += `<p class="sig-gap" align="left">${esc(l)}</p>`;
-      } else if ((kind === 'letter' || kind === 'prep') && /^(?:re|subject):/i.test(l)) {
+      } else if ((kind === 'letter' || kind === 'prep' || kind === 'outreach') && /^(?:re|subject):/i.test(l)) {
         closeList(); html += `<p class="re-line" align="left"><strong>${esc(l)}</strong></p>`;
       } else if ((kind === 'letter' || kind === 'prep') && /^dear\s/i.test(l)) {
         closeList(); html += `<p class="dear-line" align="left">${esc(l)}</p>`;
+      } else if (kind === 'outreach' && /^follow-up email\b/i.test(l)) {
+        closeList(); html += `<p class="prep-head" align="left">${esc(l)}</p>`;
       } else if (kind === 'prep' && !/[a-z]/.test(l) && /[A-Z]{2}/.test(l) && l.length < 90) {
         closeList(); html += `<p class="prep-head" align="left">${esc(l)}</p>`;
       } else if (kind === 'prep' && /^\d+\.\s+["\u201c]/.test(l)) {
@@ -8077,7 +8189,596 @@ function formatSingleDocumentHtml(kind, rawText) {
   return `${makeHeader(cfHeaderLines(ctx))}${docLabel ? `<h2 class="sec-head" align="left">${esc(docLabel)}</h2>` : ''}${renderLinesToHtml(bodyLines)}`;
 }
 
-function getActiveKitKind() { const a = document.querySelector('.kit-tab.active')?.dataset?.pane; return a === 'paneWhy' ? 'why' : a === 'paneLetter' ? 'letter' : a === 'panePrep' ? 'prep' : 'cv'; }
+/* ---------------------------------------------------------------------------------------------
+   CV health check: review the CV on its own terms (no advert needed), then rebuild it from the
+   candidate's own wording. Nothing is added: tidyCvLine only strips framing, fixes spacing and
+   common misspellings, and drops duplicate or empty lines, so the rebuild cannot invent a job,
+   a date or a skill the CV never had.
+--------------------------------------------------------------------------------------------- */
+const CV_TYPO_FIXES = {
+  protyping: 'prototyping', recieve: 'receive', recieved: 'received', seperate: 'separate', seperated: 'separated',
+  responsable: 'responsible', responsibilty: 'responsibility', managment: 'management', definately: 'definitely',
+  acheive: 'achieve', acheived: 'achieved', occured: 'occurred', proffesional: 'professional', enviroment: 'environment',
+  comunication: 'communication', experiance: 'experience', succesful: 'successful', untill: 'until', wich: 'which',
+  alot: 'a lot', adress: 'address', buisness: 'business', liason: 'liaison', neccessary: 'necessary',
+  maintainance: 'maintenance', speacial: 'special', thier: 'their', writting: 'writing', begining: 'beginning'
+};
+const CV_WEAK_OPENERS = [
+  { re: /^(?:i\b|i'?ve\b)/i, fix: 'remove the first person and start with the action verb' },
+  { re: /^(?:was\s+)?responsible\s+for\b/i, fix: 'say what you actually did instead of "responsible for"' },
+  { re: /^(?:my\s+)?(?:duties|tasks|responsibilities)\s+(?:included|include|were|are)\b/i, fix: 'a bullet should be an action, not "duties included"' },
+  { re: /^(?:helped|assisted)\s+(?:with|in|to)\b/i, fix: 'say what you did rather than that you helped with it' },
+  { re: /^(?:worked|working)\s+(?:in|on|as|within)\b/i, fix: 'lead with what you achieved, not "worked in"' },
+  { re: /^(?:involved\s+in|part\s+of\s+(?:a\s+)?team\s+that)\b/i, fix: 'lead with your own contribution' }
+];
+const CV_GENERIC_ADJECTIVES = ['hard-working', 'hard working', 'team player', 'passionate', 'dynamic', 'go-getter', 'excellent communication', 'good communication', 'friendly', 'reliable', 'dedicated', 'motivated', 'well organised', 'well-organized'];
+
+// PDF and copy-paste paths sometimes flatten a CV into one long line. Fold the known section
+// headings back onto their own lines so the review is not confidently wrong about structure.
+function cvIsGlued(cvText) {
+  const raw = String(cvText || '').trim();
+  return raw.length > 400 && raw.split(/\n/).filter(l => l.trim()).length <= 4;
+}
+
+function cvRepairLineBreaks(cvText) {
+  const raw = String(cvText || '');
+  if (!cvIsGlued(raw)) return raw;
+  let out = raw;
+  for (const heading of ['PERSONAL PROFILE', 'PROFILE', 'PERSONAL STATEMENT', 'KEY SKILLS', 'CORE SKILLS', 'SKILLS', 'WORK EXPERIENCE', 'EXPERIENCE', 'EMPLOYMENT HISTORY', 'EDUCATION', 'TRAINING', 'QUALIFICATIONS', 'ADDITIONAL INFORMATION', 'INTERESTS', 'REFERENCES']) {
+    out = out.replace(new RegExp(`\\s+(${heading})\\s+`, 'g'), '\n$1\n');
+  }
+  return out.replace(/[ \t]{2,}/g, ' ').trim();
+}
+
+// Qualifications UK adverts ask for constantly and that candidates often hold without listing.
+// Answering once stores the fact; it is only ever written into checks and documents after the user
+// confirms it, so nothing is claimed on their behalf.
+const UK_TICKETS = [
+  { id: 'gcse-maths-english', label: 'GCSE Maths and English (grade 4 / C or above)', phrase: 'GCSEs in maths and English', re: /\b(?:maths|mathematics)\b[\s\S]{0,40}\benglish\b|\benglish\b[\s\S]{0,40}\b(?:maths|mathematics)\b/i },
+  { id: 'driving-licence', label: 'Full UK driving licence', phrase: 'a full UK driving licence', re: /\bdriving\s+licen[cs]e\b/i },
+  { id: 'own-vehicle', label: 'Own car or van', phrase: 'my own transport', re: /\b(?:own|my)\s+(?:car|vehicle|van|transport)\b/i },
+  { id: 'cscs', label: 'CSCS card', phrase: 'a CSCS card', re: /\bcscs\b/i },
+  { id: 'dbs', label: 'Enhanced DBS certificate', phrase: 'an enhanced DBS certificate', re: /\bdbs\b/i },
+  { id: 'sia', label: 'SIA licence', phrase: 'an SIA licence', re: /\bsia\b/i },
+  { id: 'food-hygiene', label: 'Level 2 Food Hygiene certificate', phrase: 'a Level 2 Food Hygiene certificate', re: /\bfood\s+(?:hygiene|safety)\b/i },
+  { id: 'first-aid', label: 'Emergency First Aid at Work', phrase: 'Emergency First Aid at Work training', re: /\bfirst\s+aid\b/i },
+  { id: 'forklift', label: 'Counterbalance forklift licence', phrase: 'a counterbalance forklift licence', re: /\b(?:forklift|flt|counterbalance)\b/i },
+  { id: 'manual-handling', label: 'Manual handling certificate', phrase: 'manual handling training', re: /\bmanual\s+handling\b/i },
+  { id: 'health-safety', label: 'Level 2 Health and Safety in the Workplace', phrase: 'a Level 2 Health and Safety certificate', re: /\bhealth\s*(?:and|&)\s*safety\b/i },
+  { id: 'right-to-work', label: 'Right to work in the UK', phrase: 'the right to work in the UK', re: /\bright\s+to\s+work\b/i }
+];
+
+function heldTickets() {
+  try {
+    const saved = getState().heldTickets;
+    return saved && typeof saved === 'object' ? saved : {};
+  } catch { return {}; }
+}
+
+function heldTicketsSentence() {
+  const held = heldTickets();
+  const phrases = UK_TICKETS.filter(t => held[t.id] === true).map(t => t.phrase);
+  return phrases.length ? `I hold ${cfJoinList(phrases)}.` : '';
+}
+
+// A confirmed ticket and a ticked "I don't have this" constraint must never disagree, so answering
+// one updates the other.
+const TICKET_CONSTRAINTS = { 'driving-licence': 'c-noDrive', 'own-vehicle': 'c-noCar', cscs: 'c-noCscs', sia: 'c-noSia', dbs: 'c-noDbs' };
+
+function answerTicket(id, has) {
+  const ticket = UK_TICKETS.find(t => t.id === id);
+  if (!ticket) return;
+  saveState({ heldTickets: { ...heldTickets(), [id]: Boolean(has) } });
+  const constraintId = TICKET_CONSTRAINTS[id];
+  const constraintEl = constraintId ? document.getElementById(constraintId) : null;
+  if (constraintEl && constraintEl.checked === has) {
+    constraintEl.checked = !has;
+    try { persistInputs(); } catch {}
+  }
+  if (window._cvHealth) renderCvHealthTickets(window._cvHealth.review, window._cvHealth.cv);
+  toast(has
+    ? `${ticket.label} added to your details - it now appears in advert checks and documents`
+    : `${ticket.label} marked as not held - it will never be claimed`);
+}
+
+function escapeCvRe(text) {
+  return String(text || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Pivot suggestions are assembled from the app's own skill bank and career ladders: a role is only
+// offered when the CV already proves the skills it lists. No new claims, no guessed sectors.
+function buildPivotSuggestions(cvText) {
+  const text = sanitizeDocText(String(cvText || ''));
+  const lower = text.toLowerCase();
+  if (lower.trim().length < 60) return { adjacent: [], oneStep: [], nextStep: [] };
+  const proven = SKILL_BANK.filter(s => (s.terms || []).some(t => new RegExp('\\b' + escapeCvRe(t) + '\\b', 'i').test(lower)));
+  const byRole = new Map();
+  for (const skill of proven) {
+    for (const role of skill.roles || []) {
+      const entry = byRole.get(role) || { role, why: [] };
+      if (!entry.why.includes(skill.label)) entry.why.push(skill.label);
+      byRole.set(role, entry);
+    }
+  }
+  const ctx = extractCvAndAdvertContext(text, '', []);
+  const titles = (ctx.roleHeaders || []).map(h => String(h).toLowerCase());
+  // Never suggest a job the CV already shows them doing.
+  const alreadyDoing = (role) => {
+    const r = String(role || '').toLowerCase();
+    return titles.some(t => t.includes(r) || (r.length > 6 && t.length > 6 && r.includes(t)));
+  };
+  // Which of this role's skills does the CV not evidence? Wording is deliberate: "not shown in
+  // your CV", never "you lack it" - the user may simply not have written it down, and CheckFirst
+  // never assumes a skill the CV does not prove.
+  const missingFor = (role) => {
+    const out = [];
+    for (const skill of SKILL_BANK) {
+      if (!(skill.roles || []).includes(role)) continue;
+      if (proven.some(p => p.label === skill.label)) continue;
+      out.push(skill.label);
+    }
+    return out.slice(0, 3);
+  };
+  const adjacent = [], oneStep = [];
+  for (const entry of byRole.values()) {
+    if (alreadyDoing(entry.role)) continue;
+    const item = { role: entry.role, why: entry.why.slice(0, 3).join(', '), missing: missingFor(entry.role) };
+    if (entry.why.length >= 2) adjacent.push(item);
+    else oneStep.push(item);
+  }
+  const byTitle = (a, b) => a.role.localeCompare(b.role);
+  const nextStep = [];
+  for (const [key, ladder] of Object.entries(CAREER_LADDERS)) {
+    if (!titles.some(t => t.includes(key))) continue;
+    for (const step of ladder.slice(0, 2)) {
+      if (!alreadyDoing(step) && !nextStep.some(n => n.role === step)) nextStep.push({ role: step, why: `next step from ${key}`, missing: missingFor(step) });
+    }
+    if (nextStep.length >= 3) break;
+  }
+  return { adjacent: adjacent.sort(byTitle).slice(0, 4), oneStep: oneStep.sort(byTitle).slice(0, 4), nextStep: nextStep.slice(0, 3) };
+}
+
+function renderCvHealthTickets(review, cvText) {
+  const host = document.getElementById('cvHealthTickets');
+  if (!host) return;
+  const text = sanitizeDocText(String(cvText || ''));
+  const held = heldTickets();
+  const rows = UK_TICKETS.filter(t => !t.re.test(text) && held[t.id] !== true && held[t.id] !== false);
+  const confirmed = UK_TICKETS.filter(t => held[t.id] === true);
+  const parts = [];
+  if (rows.length) {
+    parts.push('<h3 class="cv-health-sub">Worth checking: things your CV does not mention</h3>');
+    parts.push('<p class="muted" style="margin:0 0 8px">Answer once and CheckFirst uses it in every advert check and document from now on. Nothing is claimed until you confirm it.</p>');
+    parts.push(rows.map(t => `<div class="ticket-row"><span class="ticket-label">${esc(t.label)}</span><div class="gap-btns"><button type="button" class="gap-btn have" onclick="answerTicket('${t.id}', true)">I have this</button><button type="button" class="gap-btn cant" onclick="answerTicket('${t.id}', false)">I don't</button></div></div>`).join(''));
+  }
+  if (confirmed.length) {
+    parts.push(`<p class="muted" style="margin:8px 0 0"><strong>Already confirmed:</strong> ${esc(confirmed.map(t => t.label).join(', '))}. These are used in advert checks and documents.</p>`);
+  }
+  host.innerHTML = parts.join('');
+}
+
+function renderCvHealthPivot(cvText) {
+  const host = document.getElementById('cvHealthPivot');
+  if (!host) return;
+  const pivot = buildPivotSuggestions(cvText);
+  if (!pivot.adjacent.length && !pivot.oneStep.length && !pivot.nextStep.length) { host.innerHTML = ''; return; }
+  // Each role is a button: the decision and the application share one evidence base, so the jump
+  // from "this is what my CV supports" to live adverts for that title is a single click.
+  const group = (label, items) => items.length
+    ? `<div class="cv-pivot-group"><strong>${esc(label)}</strong>${items.map(i => `<button type="button" class="cv-pivot-role" data-role="${esc(i.role)}" title="Search live UK adverts for ${esc(i.role)}" onclick="searchPivotRole(this.dataset.role)"><b>${esc(i.role)}</b><span>${esc(i.why)}</span>${i.missing && i.missing.length ? `<small>Not shown in your CV: ${esc(i.missing.join(', '))}</small>` : ''}</button>`).join('')}</div>`
+    : '';
+  host.innerHTML = `<h3 class="cv-health-sub">Where your evidence points</h3>`
+    + group('Roles your CV already supports', pivot.adjacent)
+    + group('Roles your CV partly supports', pivot.oneStep)
+    + group('Next step up from your current title', pivot.nextStep)
+    + '<p class="muted" style="margin:6px 0 0">Click a role to see what is actually being advertised near you right now. A guide, not a promise: these are titles your proven skills and current job title point to. Nothing on the "not shown in your CV" line is a claim that you lack it - if you have done it, add it to your CV.</p>';
+}
+
+// One click from "where my evidence points" to the live search for that title. Sets the role as the
+// keywords, keeps the user's own location/radius, then scrolls to the results card.
+async function searchPivotRole(role) {
+  const title = String(role || '').trim();
+  if (!title) return;
+  const modeSel = document.getElementById('searchMode');
+  if (modeSel) {
+    modeSel.value = 'custom';
+    if (typeof updateSearchModeUI === 'function') updateSearchModeUI();
+  }
+  const kwInput = document.getElementById('searchKeywords');
+  if (kwInput) kwInput.value = title;
+  try { persistInputs(); } catch {}
+  await searchBoard('all');
+  try { renderPivotGapNote(title, document.getElementById('cvText')?.value || ''); } catch {}
+  const card = document.getElementById('liveJobsCard');
+  if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// What did the adverts this user just retrieved keep asking for that their CV never shows? Every
+// number here is a count of adverts actually fetched in this search - nothing is inferred, and a
+// skill the CV proves can never appear. Adverts with only a title are ignored: they prove nothing.
+function pivotAdvertGaps(cvText, jobs) {
+  const list = Array.isArray(jobs) ? jobs : [];
+  const has = (body, terms) => terms.some(t => new RegExp('\\b' + escapeCvRe(t) + '\\b', 'i').test(body));
+  const cv = sanitizeDocText(String(cvText || '')).toLowerCase();
+  const held = heldTickets();
+  const counts = new Map();
+  let checked = 0;
+  for (const job of list) {
+    const body = [job && job.title, job && job.company, job && job.description].filter(Boolean).join(' \n ').toLowerCase();
+    if (body.trim().length < 80) continue;
+    checked += 1;
+    for (const t of UK_TICKETS) {
+      if (!t.re.test(body) || t.re.test(cv)) continue;
+      const key = 'ticket:' + t.id;
+      if (!counts.has(key)) counts.set(key, { label: t.label, n: 0, exact: 0, confirmedMissing: held[t.id] === false });
+      counts.get(key).n += 1;
+      if (body.includes(String(t.label).toLowerCase())) counts.get(key).exact += 1;
+    }
+    for (const s of SKILL_BANK) {
+      const terms = s.terms || [];
+      if (!has(body, terms) || has(cv, terms)) continue;
+      const key = 'skill:' + s.label;
+      if (!counts.has(key)) counts.set(key, { label: s.label, n: 0, exact: 0, confirmedMissing: false });
+      counts.get(key).n += 1;
+    }
+  }
+  // Two tickets can describe the same requirement ("Full UK driving licence" and "Clean UK driving
+  // licence"), which would double-count one advert. Merge labels that share most of their words,
+  // keeping the entry the most adverts backed.
+  const words = (label) => new Set(String(label).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2));
+  const sameThing = (a, b) => {
+    const A = words(a), B = words(b);
+    if (!A.size || !B.size) return false;
+    const shared = [...A].filter(w => B.has(w)).length;
+    return shared >= 2 && shared / Math.min(A.size, B.size) >= 0.6;
+  };
+  const merged = [];
+  // Prefer the label the adverts used verbatim, then the shorter one: "Full UK driving licence"
+  // summarises adverts that only said that, where "Clean UK driving licence" would overstate them.
+  for (const gap of [...counts.values()].sort((a, b) => b.n - a.n || b.exact - a.exact || a.label.length - b.label.length || a.label.localeCompare(b.label))) {
+    const twin = merged.find(m => sameThing(m.label, gap.label));
+    if (!twin) { merged.push({ ...gap }); continue; }
+    if (gap.n > twin.n || (gap.n === twin.n && gap.exact > twin.exact)) { twin.label = gap.label; twin.n = gap.n; twin.exact = gap.exact; }
+    twin.confirmedMissing = twin.confirmedMissing || gap.confirmedMissing;
+  }
+  const gaps = merged.filter(g => g.n >= 2).slice(0, 3);
+  return { checked, gaps };
+}
+
+function renderPivotGapNote(role, cvText) {
+  const host = document.getElementById('pivotGapNote');
+  if (!host) return;
+  const { checked, gaps } = pivotAdvertGaps(cvText, LIVE_JOBS);
+  if (!checked) { host.style.display = 'none'; host.innerHTML = ''; return; }
+  const roleText = role ? ` for ${esc(role)}` : '';
+  const missingConfirmed = gaps.some(g => g.confirmedMissing);
+  const body = gaps.length
+    ? `They kept asking for ${gaps.map(g => `<strong>${esc(g.label)}</strong> (${g.n} of ${checked})`).join(', ')}. ${missingConfirmed ? 'You told CheckFirst you do not have some of these, so those adverts are worth skipping. ' : ''}None of it is shown in your CV - that is a missing line, not necessarily a missing skill.`
+    : `Nothing came up repeatedly in the ${checked} adverts${roleText} that your CV leaves out.`;
+  host.style.display = 'block';
+  host.innerHTML = `<div class="finding amber"><span class="emoji-bright">🔎</span><div class="finding-body"><strong>What these adverts asked for${role ? ` (${esc(role)})` : ''}</strong><span class="quote">${body}</span></div></div>`;
+}
+
+function mailtoOutreach() {
+  const text = (document.getElementById('outOutreach')?.value || '').trim();
+  if (!text) { toast('Check an advert first to generate an outreach email'); return; }
+  const firstBlock = text.split(/\n\s*Follow-up email/i)[0];
+  const subject = (firstBlock.match(/^Subject:\s*(.+)$/im) || [])[1] || 'Application';
+  const body = firstBlock.replace(/^Subject:.*$/im, '').trim();
+  window.location.href = `mailto:?subject=${encodeURIComponent(subject.trim())}&body=${encodeURIComponent(body)}`;
+}
+
+function cvHealthHasSection(parsed, key) {
+  return Array.isArray(parsed.sections?.[key]) && parsed.sections[key].some(l => String(l || '').trim().length > 0);
+}
+
+function cvHealthBullets(parsed) {
+  const out = [];
+  for (const raw of parsed.allLines || []) {
+    const s = String(raw || '');
+    if (!/^\s*-\s+/.test(s)) continue;
+    const t = s.replace(/^\s*-\s+/, '').trim();
+    if (t) out.push(t);
+  }
+  return out;
+}
+
+// A CV written as paragraphs still has duty lines worth checking. When there are no bullets, fall
+// back to the prose lines inside EXPERIENCE so weak openers and 40-word sentences are still caught.
+function cvHealthEvidenceLines(parsed) {
+  const bullets = cvHealthBullets(parsed);
+  if (bullets.length) return bullets;
+  const out = [];
+  for (const raw of parsed.sections?.experience || []) {
+    const l = String(raw || '').trim();
+    if (!l || /^-\s+/.test(l) || l.length < 40) continue;
+    if (/(?:19|20)\d{2}/.test(l) && l.length < 120) continue;
+    out.push(l);
+  }
+  return out;
+}
+
+function cvHealthRoleRanges(parsed) {
+  const source = [...(parsed.primaryExperience || []), ...(parsed.sections?.experience || [])];
+  const ranges = [];
+  for (const raw of source) {
+    const s = String(raw || '');
+    if (/^\s*-\s+/.test(s)) continue;
+    const l = s.trim();
+    const m = l.match(/\b((?:19|20)\d{2})\s*(?:-|\u2013|\u2014|to|until)\s*((?:19|20)\d{2}|present|current|now)\b/i);
+    if (!m) continue;
+    const end = /present|current|now/i.test(m[2]) ? new Date().getFullYear() : Number(m[2]);
+    if (ranges.some(r => r.start === Number(m[1]) && r.end === end && r.line === l)) continue;
+    ranges.push({ start: Number(m[1]), end, line: l });
+  }
+  return ranges.sort((a, b) => a.start - b.start);
+}
+
+function cvHealthContact(text, parsed) {
+  const emails = [...new Set(text.match(/[\w.+-]+@[\w-]+\.[\w.]{2,}/g) || [])];
+  const phone = (text.match(/\b(?:\+44\s?)?0\d(?:[\s-]?\d){8,10}\b/) || [''])[0];
+  const place = (text.match(UK_POSTCODE_RE) || [''])[0];
+  const nameLine = (parsed.headerLines || []).map(l => String(l || '').trim()).find(l => /^[A-Z][A-Za-z'\u2019.-]+(?:\s+[A-Z][A-Za-z'\u2019.-]+){1,3}$/.test(l)) || '';
+  return { email: emails[0] || '', emails, phone, place, nameLine };
+}
+
+function cvHealthGaps(roles, parsed) {
+  const eduYears = (parsed.sections?.education || []).join(' ').match(/\b(?:19|20)\d{2}\b/g)?.map(Number) || [];
+  const gaps = [];
+  let reach = 0;
+  for (const role of roles) {
+    if (reach && role.start - reach >= 2) {
+      const covered = eduYears.some(y => y >= reach && y <= role.start);
+      if (!covered) gaps.push({ from: reach, to: role.start });
+    }
+    reach = Math.max(reach, role.end);
+  }
+  return gaps;
+}
+
+function analyzeCvHealth(cvText) {
+  const raw = String(cvText || '').trim();
+  const emptyBand = { label: 'Nothing to review yet', tone: 'red' };
+  if (raw.length < 20) {
+    return { score: 0, band: emptyBand, findings: [{ level: 'red', kind: 'blocker', label: 'No CV text yet', quote: '', fix: 'Upload a CV file or paste the text in Step 2, then review it.' }], stats: { words: 0, bullets: 0, roles: 0, sections: [] } };
+  }
+
+  const glued = cvIsGlued(raw), source = cvRepairLineBreaks(raw);
+  const parsed = parseFullCvStructure(source), text = sanitizeDocText(source);
+  const bullets = cvHealthBullets(parsed), evidence = cvHealthEvidenceLines(parsed), roles = cvHealthRoleRanges(parsed);
+  const unit = bullets.length ? 'bullet' : 'line';
+  const words = (text.match(/\b[A-Za-z0-9'\u2019-]+\b/g) || []).length;
+  const findings = [];
+  const add = (level, label, quote, fix) => findings.push({ level, kind: level === 'red' ? 'blocker' : level === 'amber' ? 'warn' : 'ok', label, quote: quote || '', fix: fix || '' });
+  const sections = ['summary', 'skills', 'experience', 'education'].filter(k => cvHealthHasSection(parsed, k));
+  const stats = { words, bullets: bullets.length, roles: roles.length, sections };
+
+  if (glued) add('amber', 'CV text arrived as one block with the line breaks lost', '', 'Upload the .pdf or .docx, or paste it with its original line breaks. Sections were rebuilt for this review, but bullets and role headings cannot be recovered.');
+
+  const contact = cvHealthContact(text, parsed);
+  if (!contact.email) add('red', 'No email address on the CV', '', 'Add a professional address to the top line; recruiters and agencies copy it straight from there.');
+  if (!contact.phone) add('red', 'No phone number on the CV', '', 'Add a mobile number to the top line so an employer can call you the same day.');
+  if (!contact.nameLine) add('amber', 'No clear name at the very top', '', 'Put your name on the first line, with one contact line under it.');
+  if (!contact.place) add('amber', 'No town or postcode on the CV', '', 'Add your town and postcode: UK recruiters filter by area before they read anything else.');
+  if (contact.emails.length > 1) add('amber', `${contact.emails.length} different email addresses on the CV`, contact.emails.join(' · '), 'Use one address everywhere, including on every version of the CV.');
+
+  if (words < 120) add('red', `CV is very short (${words} words)`, '', 'Too little evidence to shortlist from. Aim for 400-900 words over two pages.');
+  else if (words < 300) add('amber', `CV is short (${words} words)`, '', 'Add a bullet or two to each recent role: what you handled, how much of it, and how it was checked.');
+  else if (words > 1100) add('amber', `CV is long (${words} words)`, '', 'Cut anything older than about ten years or not relevant to the jobs you are applying for. Two pages is the UK norm.');
+
+  if (!sections.includes('summary')) add('amber', 'No profile or summary section', '', 'Two or three lines at the top: what you do, how long you have done it, and what you are looking for now.');
+  if (!sections.includes('skills')) add('amber', 'No key skills section', '', 'Group five or six skills and back each one with a duty: "Stock control: date checks, replenishment and stock counts".');
+  if (!sections.includes('experience')) add('red', 'No experience section found', '', 'Add an EXPERIENCE heading above your roles so a reader can find them in seconds.');
+  if (!sections.includes('education')) add('amber', 'No education or training section', '', 'Even GCSEs belong here, especially where a role asks for maths and English.');
+
+  if (!roles.length) add('red', 'No dated roles found', '', 'Give every job a date range, for example "Shop Assistant | Haywards Butchers | 2013 - 2018".');
+  if (!glued) {
+    if (!bullets.length) add('amber', 'No bullet points, so the CV reads as blocks of text', '', 'Bullets let a reader scan the whole CV in twenty seconds.');
+    else if (roles.length >= 2 && bullets.length / roles.length < 2) add('amber', 'Thin bullets: fewer than two per role', '', 'Aim for three to five bullets on recent roles and at least two on older ones.');
+  }
+
+  const withNumbers = evidence.filter(b => /\d|%|\u00a3/.test(b)).length;
+  if (!withNumbers) add('amber', `No numbers anywhere in your ${unit}s`, '', 'Add only what you can honestly count: vans loaded per shift, stock lines checked, customers served, team size, tills balanced, hours covered.');
+  else if (withNumbers < 3) add('amber', `Only ${withNumbers} ${unit}(s) carry a number`, '', `Two or three measured ${unit}s do more for a CV than any adjective.`);
+  else add('green', `${withNumbers} ${unit}s carry a number or a measure`, '', '');
+
+  const weak = evidence.filter(b => CV_WEAK_OPENERS.some(w => w.re.test(b)));
+  if (weak.length) {
+    const rule = CV_WEAK_OPENERS.find(w => w.re.test(weak[0]));
+    add('amber', `${weak.length} ${unit}(s) open weakly`, weak[0], `Rewrite so it starts with the action: ${rule ? rule.fix : 'lead with the verb'}.`);
+  }
+
+  const longBullets = evidence.filter(b => b.split(/\s+/).length > 32);
+  if (longBullets.length) add('amber', `${longBullets.length} ${unit}(s) are long enough to be skipped`, longBullets[0], `Split it in two, or keep only the part that shows what changed. Aim under 25 words per ${unit}.`);
+
+  const summaryText = [...(parsed.sections?.summary || []), ...(parsed.headerLines || [])].join(' ').toLowerCase();
+  const generic = CV_GENERIC_ADJECTIVES.filter(w => summaryText.includes(w));
+  if (generic.length >= 3) add('amber', `${generic.length} generic adjectives in your profile`, generic.slice(0, 4).join(', '), 'Keep one of them and replace the rest with a fact: years, sectors, systems or a result.');
+
+  const typos = [];
+  for (const m of text.matchAll(/\b([A-Za-z]{4,})\b/g)) {
+    const fix = CV_TYPO_FIXES[m[1].toLowerCase()];
+    if (fix && !typos.some(t => t.word.toLowerCase() === m[1].toLowerCase())) typos.push({ word: m[1], fix });
+  }
+  if (typos.length) add('amber', `${typos.length} likely spelling mistake(s)`, typos.slice(0, 3).map(t => `"${t.word}" → "${t.fix}"`).join(' · '), 'A CV with a spelling error is often rejected before it is read.');
+
+  if (/\breferences?\s+(?:are\s+)?(?:available|on\s+request|supplied)\b/i.test(text)) add('amber', '"References available on request" is taking up space', '', 'Delete it: employers assume you will supply references when asked.');
+
+  for (const gap of cvHealthGaps(roles, parsed).slice(0, 2)) {
+    add('amber', `Unexplained gap: ${gap.from} to ${gap.to}`, '', 'One line over the gap is enough (study, caring responsibilities, health, travel). An unexplained gap reads worse than the reason.');
+  }
+
+  const reds = findings.filter(f => f.level === 'red').length, ambers = findings.filter(f => f.level === 'amber').length;
+  const score = Math.max(10, Math.min(100, 100 - reds * 12 - ambers * 5));
+  const band = score >= 88 ? { label: 'Strong CV', tone: 'green' }
+    : score >= 70 ? { label: 'Good base, fix the amber items', tone: 'amber' }
+    : score >= 50 ? { label: 'Holding you back', tone: 'amber' }
+    : { label: 'Needs a rebuild', tone: 'red' };
+  const weight = (f) => f.level === 'red' ? 0 : f.level === 'amber' ? 1 : 2;
+  findings.sort((a, b) => weight(a) - weight(b));
+  return { score, band, findings, stats, contact };
+}
+
+function tidyCvLine(line) {
+  const raw = String(line || '');
+  const bullet = /^\s*-\s+/.test(raw) || /^\s*[\u2022\u00b7*]\s+/.test(raw);
+  const isSub = /^\s{2,}[-\u2022*]\s+/.test(raw);
+  let body = raw.replace(/^\s*[-\u2022\u00b7*]\s+/, '').trim();
+  if (!body || /^[\u2022\u00b7\-*\s]+$/.test(body)) return { text: '', bullet, sub: isSub };
+  body = sanitizeDocText(body).replace(/\s+/g, ' ').trim();
+  body = body.replace(/\b([A-Za-z]{4,})\b/g, (w) => {
+    const fix = CV_TYPO_FIXES[w.toLowerCase()];
+    if (!fix) return w;
+    return /^[A-Z]/.test(w) ? fix.charAt(0).toUpperCase() + fix.slice(1) : fix;
+  });
+  if (bullet) {
+    body = body
+      .replace(/^(?:my\s+)?(?:duties|tasks|responsibilities)\s+(?:included|include|were|are)\s*:?\s*/i, '')
+      .replace(/^(?:i\s+)?(?:was|am|have\s+been|had\s+been)\s+(?:responsible|tasked)\s+(?:for|with)\s+/i, '')
+      .replace(/^responsible\s+for\s+/i, '')
+      .replace(/^i\s+(?:also\s+|would\s+|have\s+|had\s+)?/i, '')
+      .replace(/^(?:helped|assisted)\s+(?:with|in|to)\s+/i, '')
+      .replace(/^([a-z])/, m => m.toUpperCase())
+      .replace(/[;,]+$/, '')
+      .trim();
+  }
+  if (bullet && !body) return { text: '', bullet, sub: isSub };
+  return { text: body, bullet, sub: isSub };
+}
+
+function buildImprovedCv(cvText) {
+  const raw = String(cvText || ''), glued = cvIsGlued(raw);
+  const parsed = parseFullCvStructure(cvRepairLineBreaks(raw));
+  const changes = { improved: 0, removed: 0 };
+  const seen = new Set();
+  const clean = (lines, opts = {}) => {
+    const kept = [];
+    for (const raw of lines || []) {
+      const original = String(raw || '').trim();
+      if (!original) continue;
+      if (/^references?\b/i.test(original.replace(/^\s*[-\u2022*]\s+/, ''))) { changes.removed++; continue; }
+      const { text, bullet, sub } = tidyCvLine(raw);
+      if (!text) { changes.removed++; continue; }
+      if (bullet) {
+        const key = text.toLowerCase().replace(/[^a-z0-9 ]+/g, '').replace(/\s+/g, ' ').trim();
+        if (key.length > 14 && seen.has(key)) { changes.removed++; continue; }
+        if (key.length > 14) seen.add(key);
+        if (opts.improve !== false && text !== original.replace(/^\s*[-\u2022*]\s+/, '').trim()) changes.improved++;
+        kept.push(`${sub ? '  ' : ''}- ${text}`);
+      } else {
+        const tidyHead = typeof cfTidyDates === 'function' ? cfTidyDates(text) : text;
+        kept.push(tidyHead);
+      }
+    }
+    return kept;
+  };
+
+  const out = [];
+  const header = [];
+  for (const raw of parsed.headerLines || []) {
+    const t = sanitizeDocText(raw).replace(/\s+/g, ' ').trim();
+    if (!t || /^(?:cv|curriculum\s+vitae|resume)$/i.test(t) || header.includes(t)) continue;
+    header.push(t);
+  }
+  if (header.length) out.push(header.join('\n'));
+
+  const blocks = [
+    ['PROFILE', clean(parsed.sections?.summary)],
+    ['KEY SKILLS', clean(parsed.sections?.skills)],
+    ['EXPERIENCE', clean(parsed.sections?.experience)],
+    ['EDUCATION AND TRAINING', clean(parsed.sections?.education)],
+    ['ADDITIONAL INFORMATION', clean(parsed.sections?.other)]
+  ];
+  for (const [title, lines] of blocks) {
+    if (!lines.length) continue;
+    out.push(`${title}\n${lines.join('\n')}`);
+  }
+  return { text: out.join('\n\n').trim(), changes, glued };
+}
+
+function renderCvHealth(review, improved, cvText) {
+  const panel = document.getElementById('cvHealthPanel');
+  if (!panel) return;
+  panel.style.display = 'block';
+  const emptyPanel = document.getElementById('emptyPanel');
+  if (emptyPanel && document.getElementById('resultsPanel')?.style.display === 'none') emptyPanel.style.display = 'none';
+  const scoreEl = document.getElementById('cvHealthScore');
+  scoreEl.className = `cv-health-score ${review.band.tone === 'green' ? 'green' : review.band.tone === 'red' ? 'red' : 'amber'}`;
+  scoreEl.innerHTML = `<span class="cv-health-num">${review.score}</span><span class="cv-health-of">/100</span><span class="cv-health-band">${esc(review.band.label)}</span>`;
+  document.getElementById('cvHealthStats').innerHTML = [
+    `${review.stats.words} words`,
+    `${review.stats.roles} dated role${review.stats.roles === 1 ? '' : 's'}`,
+    `${review.stats.bullets} bullet${review.stats.bullets === 1 ? '' : 's'}`,
+    improved.changes.improved ? `${improved.changes.improved} bullet${improved.changes.improved === 1 ? '' : 's'} tightened` : '',
+    improved.changes.removed ? `${improved.changes.removed} line${improved.changes.removed === 1 ? '' : 's'} removed` : ''
+  ].filter(Boolean).map(s => `<span class="cv-health-stat">${esc(s)}</span>`).join('');
+  const findingHtml = (f) => `<li class="finding ${f.level}"><span class="emoji-bright" aria-hidden="true">${getStatusEmoji(f)}</span><div class="finding-body"><strong>${esc(f.label)}</strong>${f.quote ? `<span class="quote">${esc(f.quote)}</span>` : ''}${f.fix ? `<div class="cv-health-fix">${esc(f.fix)}</div>` : ''}</div></li>`;
+  const top = review.findings.slice(0, 3), rest = review.findings.slice(3);
+  document.getElementById('cvHealthFindings').innerHTML = top.map(findingHtml).join('')
+    + (rest.length ? `<details class="cv-health-more"><summary>Show all ${review.findings.length} checks</summary><ul class="finding-list mt-8">${rest.map(findingHtml).join('')}</ul></details>` : '');
+  renderCvHealthTickets(review, cvText);
+  renderCvHealthPivot(cvText);
+  document.getElementById('cvHealthPreviewWrap').style.display = 'none';
+  document.getElementById('cvHealthPreview').innerHTML = '';
+  document.getElementById('cvHealthActions').style.display = improved.glued ? 'none' : 'flex';
+  document.getElementById('cvHealthGluedNote').style.display = improved.glued ? 'block' : 'none';
+}
+
+function runCvHealthCheck() {
+  const cv = document.getElementById('cvText').value.trim();
+  if (cv.length < 20) {
+    toast('Add your CV first - upload a file or paste it in Step 2');
+    document.getElementById('cvTextDetails')?.setAttribute('open', '');
+    document.getElementById('cvFile')?.click();
+    return;
+  }
+  const review = analyzeCvHealth(cv), improved = buildImprovedCv(cv);
+  window._cvHealth = { review, improved, cv };
+  renderCvHealth(review, improved, cv);
+  document.getElementById('cvHealthPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  toast(`CV scored ${review.score}/100 - ${review.findings.filter(f => f.level !== 'green').length} thing(s) to fix`);
+}
+
+function closeCvHealth() {
+  document.getElementById('cvHealthPanel').style.display = 'none';
+  const emptyPanel = document.getElementById('emptyPanel');
+  if (emptyPanel && document.getElementById('resultsPanel')?.style.display === 'none') emptyPanel.style.display = 'block';
+}
+
+function toggleCvHealthPreview() {
+  if (!window._cvHealth) { toast('Review your CV first'); return; }
+  const wrap = document.getElementById('cvHealthPreviewWrap'), pv = document.getElementById('cvHealthPreview');
+  if (wrap.style.display === 'none') {
+    pv.innerHTML = formatSingleDocumentHtml('cv', window._cvHealth.improved.text);
+    wrap.style.display = 'block';
+  } else wrap.style.display = 'none';
+}
+
+function improvedCvFileName() {
+  const ctx = extractCvAndAdvertContext(document.getElementById('cvText').value.trim(), '', []);
+  const name = (ctx.candidateName || 'My CV').replace(/[^A-Za-z0-9 _-]/g, '').trim() || 'My CV';
+  return `${name} - CV (improved)`;
+}
+
+function downloadImprovedCv() {
+  if (!window._cvHealth) { toast('Review your CV first'); return; }
+  const t = getActiveExportTheme(), base = improvedCvFileName();
+  const docHtml = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(base)}</title><style>@page{size:A4;margin:2cm;}${buildDocumentCss(t, 'body')}</style></head><body style="text-align:left;margin:0;padding:0;">${formatSingleDocumentHtml('cv', window._cvHealth.improved.text)}</body></html>`;
+  triggerBlobDownload(new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' }), `${base}.doc`);
+  toast('Downloaded your improved CV (.doc)');
+}
+
+async function copyImprovedCv() {
+  if (!window._cvHealth) { toast('Review your CV first'); return; }
+  try {
+    await navigator.clipboard.writeText(window._cvHealth.improved.text);
+    toast('Improved CV copied');
+  } catch {
+    toast('Copy failed - use Download improved CV instead');
+  }
+}
+
+function getActiveKitKind() { const a = document.querySelector('.kit-tab.active')?.dataset?.pane; return a === 'paneWhy' ? 'why' : a === 'paneLetter' ? 'letter' : a === 'panePrep' ? 'prep' : a === 'paneOutreach' ? 'outreach' : 'cv'; }
 
 function getDocMeta(kind) {
   const role = (document.getElementById('jobTitle').value.trim() || window._lastCheckedTitle || 'Application').replace(/[^A-Za-z0-9 _-]/g, '').trim() || 'Role';
@@ -8086,6 +8787,7 @@ function getDocMeta(kind) {
   return kind === 'why' ? { id: 'outWhy', label: 'Supporting Statement', fileBase: `${namePart}Supporting Statement - ${role}` }
     : kind === 'letter' ? { id: 'outLetter', label: 'Cover Letter', fileBase: `${namePart}Cover Letter - ${role}` }
     : kind === 'prep' ? { id: 'outPrep', label: 'Interview Prep', fileBase: `${namePart}Interview Prep - ${role}` }
+    : kind === 'outreach' ? { id: 'outOutreach', label: 'Outreach email', fileBase: `${namePart}Outreach email - ${role}` }
     : { id: 'outSummary', label: 'CV', fileBase: `${namePart}CV - ${role}` };
 }
 
@@ -8136,7 +8838,7 @@ function reopenRecent(idx) {
     const extra = document.getElementById('extraInfo').value.trim();
     const gapAnswers = confirmedGapAnswers();
     const gapExtra = buildGapHaveSentence(Object.keys(gapAnswers).filter(t => gapAnswers[t] === 'have'));
-    const extraFull = [extra, gapExtra].filter(Boolean).join(' ');
+    const extraFull = [extra, gapExtra, heldTicketsSentence()].filter(Boolean).join(' ');
     const hasCv = cv.length >= 20;
     const rebuiltDrafts = hasCv
       ? buildDeterministicDrafts(item.title, item.company, item.advertText || '', cv, extraFull, item.proven || [], item.commute || null, { missing: item.missing || [], blockers: (item.findings || []).filter(f => f.level === 'red').map(f => f.label) })
@@ -8321,8 +9023,32 @@ async function checkIncomingHashJob() {
     if (el) el.setAttribute('aria-live', 'polite');
   });
   updateStorageUsage();
-  renderRecent(); checkIncomingHashJob();
-  window.addEventListener('hashchange', checkIncomingHashJob);
+  renderRecent(); checkIncomingHashJob(); checkIncomingDemo();
+  window.addEventListener('hashchange', () => { checkIncomingHashJob(); checkIncomingDemo(); });
+
+  // A link you can send to a provider: …/#demo loads the worked example and runs the check, so the
+  // product demonstrates itself with no setup and nothing to paste. Runs once per page load.
+  async function checkIncomingDemo() {
+    if (String(window.location.hash || '').toLowerCase() !== '#demo' || window._demoLoaded) return;
+    window._demoLoaded = true;
+    // Not loadSample(): it prompts when the editor already holds content. Not pasteAndCheck(): that
+    // reads the clipboard. The demo fills empty boxes only (never overwrites a real CV) and then
+    // adds the sample advert the same way an uploaded advert is added, so the full check runs.
+    try {
+      const fillEmpty = (id, text) => {
+        const el = document.getElementById(id);
+        if (el && !String(el.value || '').trim()) el.value = text;
+      };
+      fillEmpty('cvText', SAMPLE_DATA.cvText);
+      fillEmpty('extraInfo', SAMPLE_DATA.extraInfo);
+      fillEmpty('homeLocation', SAMPLE_DATA.homeLocation);
+      const jobs = (typeof UPLOADED_JOBS !== 'undefined' && Array.isArray(UPLOADED_JOBS)) ? UPLOADED_JOBS : [];
+      const existing = jobs.find(j => j && /sample advert/i.test(String(j.source || '')));
+      if (existing) { await selectUploadedJob(existing.id); return; }
+      const added = await addUploadedJob({ source: 'Sample Advert', title: 'Stores & Customer Counter Assistant', company: 'Weald Trade Supplies', url: '', text: SAMPLE_DATA.advertText });
+      if (added) await selectUploadedJob(added.id);
+    } catch {}
+  }
 })();
 </script>
 </body>
