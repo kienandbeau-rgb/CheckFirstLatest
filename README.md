@@ -48,6 +48,11 @@ The Tailored Application Kit has a fifth document: a short application email plu
 - **Link + extension boards:** Civil Service Jobs, Jobsite, Indeed UK, and LinkedIn Jobs (open pre-filtered searches and pull adverts back in 1 click with `checkfirst-extension/`).
 - Search terms are normalized to clean 1–3 word keywords; fetches race `/api/proxy`, the user's own proxy URL from Settings (the repo ships `DEFAULT_PROXY_URL` blank — deploy `cloudflare-worker/worker.js` and paste its URL), and public relays including `r.jina.ai` markdown fallback; parsers include raw-HTML fallbacks and non-destructive card overflow toggles for long DWP adverts.
 
+## Versions
+
+- **v2.0** — current. Clickable pivot roles with named gaps, the advert-gap note, the `#demo` deep link, fictional sample data throughout, and the provider pilot documents.
+- **v1.0** — archived baseline, tagged so the previous version stays readable in git instead of being kept as a second copy of the folder.
+
 ## Privacy
 
 Zero-friction, local-first: CV text, constraints, tracker, saved searches, and recent checks stay in the browser (`localStorage`, with current live search results cached temporarily in `sessionStorage`). The demo CV and advert used by the sample button are invented (`Alex Taylor`, fictional employers and an Ofcom reserved phone number); no real person's details ship with the app. The only optional external service is a user-supplied client-side Gemini API key (Settings) for screenshot OCR and AI prose polish. Both `server.ts` and `cloudflare-worker/worker.js` restrict proxied fetches to explicitly allowlisted UK job-board and geocoding hosts.
