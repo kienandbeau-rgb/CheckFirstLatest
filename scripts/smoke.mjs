@@ -44,6 +44,9 @@ function segment(startMarker, endMarker) {
 }
 
 const metaLine = lines.find(l => l.startsWith('const GENERIC_JOB_META_RE ='));
+// Title guards, employer-chrome cleaning, salary extraction and the postcode->region map sit
+// between the generic-meta regex and sanitizeJobMeta; the board parsers call all of them.
+const listingHelpersBlock = segment('const NOT_A_TITLE_RE', 'function sanitizeJobMeta');
 const queryBlock = segment('const QUERY_FLUFF_RE', 'const DEFAULT_PROXY_URL');
 const skillBlock = segment('const SKILL_BANK', 'const CREDENTIAL_GUARD');
 const inferenceBlock = segment('const ATS_INFERENCE_RULES', 'function analyzeDeterministic');
@@ -65,10 +68,13 @@ const sandbox = {
   fetchWithFallback: async () => '',
 };
 vm.createContext(sandbox);
-vm.runInContext(`${metaLine}\n${queryBlock}\n${skillBlock}\n${inferenceBlock}\n${parserBlock}\n${digestBlock}\n${roleNoiseBlock}`, sandbox);
+vm.runInContext(`${metaLine}\n${listingHelpersBlock}\n${queryBlock}\n${skillBlock}\n${inferenceBlock}\n${parserBlock}\n${digestBlock}\n${roleNoiseBlock}`, sandbox);
 
 const {
   normalizeSearchKeywords,
+  moneyOnly,
+  cleanCompanyName,
+  regionOfPostcode,
   slugifyForBoard,
   buildExternalUrl,
   isBotBlockHtml,
@@ -90,6 +96,7 @@ const {
   atsFilterListings,
   parseTeachingVacanciesJobs,
   preferLocalListings,
+  titleFromJobUrl,
   parseReedApiJson,
   stripRoleNoise,
   inferSkillsFromExperience,
@@ -174,6 +181,63 @@ check('markdown: 2 listings parsed', mdJobs.length, 2);
 check('markdown: title extracted', mdJobs[0]?.title, 'Care Assistant');
 check('markdown: pay extracted', /\u00a3/.test(mdJobs[0]?.payText || ''), true);
 
+// 7b. Board-card field cleaning (the failures seen in live runs: a glued DWP salary, page chrome
+// in the employer slot, a job id used as a title, and a national feed ignoring the radius).
+check('dwp: salary keeps only the money phrase', moneyOnly('\u00a333,000Total weekly hours 50Shift Pattern'), '\u00a333,000');
+check('dwp: hourly pay keeps its unit', moneyOnly('\u00a313.20 per hour, 36 hours per week'), '\u00a313.20 per hour');
+check('dwp: no money means no salary', moneyOnly('Competitive'), '');
+check('dwp: pay range survives', moneyOnly('\u00a324,000 - \u00a327,000 per annum, 37 hours'), '\u00a324,000 - \u00a327,000 per annum');
+check('charity: page chrome is not an employer', cleanCompanyName('Posted today Apply Now'), '');
+check('charity: a real employer survives cleaning', cleanCompanyName('Hestia, Chatham'), 'Hestia, Chatham');
+check('charity: employment type is not part of the name', cleanCompanyName('Bupa Care Homes Full time'), 'Bupa Care Homes');
+check('region: LS1 is Yorkshire', regionOfPostcode('LS1 4AP'), 'yorkshire');
+check('region: CH41 is North West', regionOfPostcode('CH41 1AA'), 'north west');
+check('region: a town name does not filter', regionOfPostcode('Leeds'), '');
+
+// 7c. The same three defects, through the markdown relay path that live searches actually use.
+const relayDwp = [
+  '[Store Detective](https://www.jobs.service.gov.uk/jobs/abcdef123456)',
+  'Mitie - Leeds, Bradford, Halifax, Salary: \u00a333,000Total weekly hours 50Shift Pattern',
+  'Permanent',
+  'Save to favourites'
+].join('\n');
+const relayDwpJobs = parseMarkdownJobListings(relayDwp, {
+  source: 'DWP Work Hub', origin: 'https://www.jobs.service.gov.uk',
+  urlRe: /(?:jobs\.service\.gov\.uk)?\/jobs\/[0-9a-f]{12,}/i, fallbackLoc: 'LS1 4AP'
+});
+check('relay dwp: salary is only the money', relayDwpJobs[0]?.salary, '\u00a333,000');
+check('relay dwp: location keeps the town, not the pay label', relayDwpJobs[0]?.location, 'Leeds, Bradford, Halifax');
+check('relay dwp: employer is the real one', relayDwpJobs[0]?.company, 'Mitie');
+
+const relayCharity = [
+  '[Executive and Administrative Assistant](https://www.charityjob.co.uk/jobs/isrv/exec-assistant/123456)',
+  'Posted today Apply Now',
+  'International Society of Respiratory Viruses, Remote',
+  '\u00a335,000 - \u00a345,000 per year'
+].join('\n');
+const relayCharityJobs = parseMarkdownJobListings(relayCharity, {
+  source: 'CharityJob', origin: 'https://www.charityjob.co.uk',
+  urlRe: /(?:charityjob\.co\.uk)?\/jobs\/[a-z0-9-]+\/[a-z0-9-]+\/\d+/i, fallbackLoc: 'LS1 4AP'
+});
+check('relay charity: page chrome is not the employer', /^(?:posted|apply now)/i.test(relayCharityJobs[0]?.company || ''), false);
+check('relay charity: pay range survives', relayCharityJobs[0]?.salary, '\u00a335,000 - \u00a345,000 per year');
+
+const relayCvLib = [
+  '[225900542](https://www.cv-library.co.uk/job/225900542/warehouse-team-leader-willenhall)',
+  'Back to Top',
+  'LS1 4AP',
+  'Pay not stated'
+].join('\n');
+const relayCvLibJobs = parseMarkdownJobListings(relayCvLib, {
+  source: 'CV-Library', origin: 'https://www.cv-library.co.uk',
+  urlRe: /(?:cv-library\.co\.uk)?\/job\/\d+/i, fallbackLoc: 'LS1 4AP'
+});
+check('relay cvlib: a job id is never used as a title', /^\d+$/.test(relayCvLibJobs[0]?.title || ''), false);
+check('relay cvlib: the role is recovered from the advert URL', relayCvLibJobs[0]?.title, 'Warehouse Team Leader Willenhall');
+check('slug: title recovered from a job URL', titleFromJobUrl('https://www.cv-library.co.uk/job/225911395/warehouse-team-leader-1-10pm-willenhall'), 'Warehouse Team Leader 1 10pm Willenhall');
+check('slug: a bare id URL yields nothing', titleFromJobUrl('https://www.cv-library.co.uk/job/225900542/x'), '');
+check('slug: query strings are ignored', titleFromJobUrl('https://www.reed.co.uk/jobs/care-assistant/123?src=search'), 'Care Assistant');
+
 // 8. Generic raw-HTML fallback when card selectors are outdated.
 const reedHtml = `<html><body><div class="results">
 <a class="some-new-class" href="/jobs/care-assistant-jobs/11111111?src=search">Care Assistant</a>
@@ -221,7 +285,8 @@ const dwpCard = sandbox.parseDwpWorkHubCard(fakeDwpAnchor, 'Leeds');
 check('dwp card: title', dwpCard?.title, 'Care Assistant');
 check('dwp card: company split from combo line', dwpCard?.company, 'Mash Care');
 check('dwp card: location split from combo line', dwpCard?.location, 'Bradford');
-check('dwp card: pay extracted', dwpCard?.payText, '\u00a313 to \u00a313 an hour');
+// A rate repeated on both sides of a range is one rate, not a range.
+check('dwp card: pay extracted', dwpCard?.payText, '\u00a313 an hour');
 check('dwp card: absolute URL', dwpCard?.url, 'https://www.jobs.service.gov.uk/jobs/6b001aef834a07ae16fbf0c6');
 const dwpReject = sandbox.parseDwpWorkHubCard({ ...fakeDwpAnchor, textContent: 'Read more', getAttribute: (n) => (n === 'href' ? '/jobs/6b001aef834a07ae16fbf0c6' : null) }, 'Leeds');
 check('dwp card: "Read more" anchor rejected', dwpReject, null);
@@ -256,7 +321,7 @@ const dwpMdJobs = parseMarkdownJobListings(dwpMd, {
 check('dwp markdown: 1 listing parsed', dwpMdJobs.length, 1);
 check('dwp markdown: title extracted', dwpMdJobs[0]?.title, 'Care Assistant \u2013 Bradford & Surrounding Areas');
 check('dwp markdown: company split cleanly', dwpMdJobs[0]?.company, 'Mash Care');
-check('dwp markdown: pay extracted', dwpMdJobs[0]?.payText, '\u00a313 to \u00a313 an hour');
+check('dwp markdown: pay extracted', dwpMdJobs[0]?.payText, '\u00a313 an hour');
 check('dwp markdown: location split cleanly (not type badges)', dwpMdJobs[0]?.location, 'Bradford');
 check('dwp markdown: jobType extracted separately', dwpMdJobs[0]?.jobType, 'Field-based \u00b7 Permanent \u00b7 Full-time');
 check('dwp markdown: metadata stripped from description', /Mash Care|\u00a313|Field-based/.test(dwpMdJobs[0]?.description || ''), false);

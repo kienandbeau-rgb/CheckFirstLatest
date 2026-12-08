@@ -11,8 +11,9 @@ A UK job-search app in a single `index.html` (plus a local host, a browser exten
 ```
 npm install
 PORT=3000 npm start          # http://127.0.0.1:3000/  (#demo loads a worked example)
-npm test                     # smoke + document-quality suites (420 checks)
+npm test                     # smoke + document-quality suites (699 checks)
 npm run lint                 # tsc --noEmit
+npm run build:extension      # packages the extension for Chrome/Edge/Brave and Firefox into dist-extension/
 ```
 
 Always keep `npm run lint` and `npm test` green. Both are what CI runs.
@@ -34,8 +35,10 @@ Always keep `npm run lint` and `npm test` green. Both are what CI runs.
 | `docs/BUSINESS_CHECKFIRST.md` | Business notes and the honest constraints |
 | `docs/PILOT_CHECKFIRST.md` | External 8-week provider pilot offer (send-ready) |
 | `docs/PLAYBOOK_CHECKFIRST.md` | Internal one-person operating plan |
+| `docs/MARKET_CHECKFIRST.md` | Competitor research, the UK problems none of them solve, and how each is addressed |
 | `scripts/smoke.mjs` | Board parsers, geocoding, document generation, advert screening |
 | `scripts/docquality.mjs` | Writing rules, zero-fabrication audits, CV coach, pivot, outreach |
+| `scripts/cvformats.mjs` | CV format regression suite: em-dash bullets, emoji headings, pipe tables, two-column pastes, MM/YYYY dates, flattened pastes |
 | `checkfirst-extension/` | MV3 extension (indeed/LinkedIn/Civil Service/Work Hub capture) |
 | `cloudflare-worker/worker.js` | CORS proxy mirror of the server allowlist |
 | `server.ts` | Express host and `/api/proxy` |
@@ -49,5 +52,6 @@ Always keep `npm run lint` and `npm test` green. Both are what CI runs.
 
 ## Versions
 
-- `v2.0` — current: pivot gaps, advert-gap note, `#demo`, fictional sample data, pilot pack.
+- `v2.1` — unreleased (working tree): honest credential matching, UK advert findings, pin-and-compare, closing dates, save-from-search, CV format normalisation, Chrome + Firefox extension builds.
+- `v2.0` — current tag: pivot gaps, advert-gap note, `#demo`, fictional sample data, pilot pack.
 - `v1.0` — archived baseline before that work.

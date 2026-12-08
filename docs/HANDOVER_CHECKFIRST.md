@@ -137,3 +137,103 @@ GitHub is used as a straight backup of the most updated project: work is pushed 
 - **Geocoding regression.** `geocodeUK` asked postcodes.io for the whole string, so `"Leeds, West Yorkshire"` returned an empty list; it then cached that `null` for the session, which removed every distance and pushed all results into "next step". It now tries the town before the comma, falls back to OpenStreetMap Nominatim, never geocodes a country name, and retries a failure after 60 seconds instead of for the rest of the session.
 - **Reed count hidden.** A board with listings but none in the top twelve showed only "ranked below your top matches". It now shows how many it found.
 - **CV headings as job titles.** Headings such as "Career Break | Labouring" produced searches like `Career Break Labouring`; `stripRoleNoise` drops the gap phrase and keeps the role.
+
+## December 2026 — the testing session
+
+Live searches answered through the markdown relays, not the HTML card parsers, so the earlier parser fixes never reached a real search. Everything below was found by running the app against real boards and by a stress harness over ten job families and seven edge-case CVs.
+
+- **Fabricated licence.** A CV saying "no SIA licence" was read as holding one, and the statement said "I have hands-on experience in SIA". `stripNegatedClaims` now removes denied or expired claims before any evidence match (screening, skills, inferred skills, `auditZeroFabrication`), and the audit treats an honest gap line as a denial rather than a claim.
+- **Markdown relay fields.** Glued DWP pay ("£33,000Total weekly hours 50Shift Pattern"), page chrome as the employer ("Posted today Apply Now"), job ids as titles, and "…, Salary" inside locations. All cleaned in `parseMarkdownJobListings`, which is the path live traffic uses.
+- **One-line cards.** `splitOrgAndPlace` separates "International Society of Respiratory Viruses, Remote" without treating "Leeds, West Yorkshire" as an employer.
+- **Advert digest kept only the first bullet** of each list (18-character floor), so screening saw one duty and one requirement. Short bullets now count; comparison and the advert panels show the whole list.
+- **Grammar of quoted bullets.** Three frames — past tense, gerund, noun phrase — replace the blind "I …" prefix that produced "I picking orders" and "I have stock checks".
+- **Duty verbs** (respond, patrol, control, liaise) were parsed as nouns ("The role covers respond to alarms").
+- **Audit false positives.** A job title ("HGV Class 2 Driver") was read as a licence claim.
+- **Relevance floor.** When a search finds real matches, 0% and negative-score cards no longer head the list.
+- **New:** expired-card CV health check, "experience asked for: N years" finding (silent when the CV evidences the area), `no readable matches` wording when a board parses to nothing, pinned-advert comparison (up to three, requirement matrix marked "In your CV" / "Not shown in your CV"), and an unknown document kind now falls back instead of downloading a blank file.
+- **CV-Library id-only cards recovered.** When the anchor text is just a job number, the role is rebuilt from the advert's own URL slug (`/job/123/warehouse-team-leader-willenhall` → "Warehouse Team Leader Willenhall") instead of dropping the card. A slug without words still yields nothing, so no invented titles.
+- **Save a live advert.** 💾 on any search result copies it into the tracker (deduplicated by URL, or title + employer), so it can be tracked and compared after the search is gone.
+- **Closing dates on cards.** A closed advert is badged red, one closing within three days amber, and closed adverts sort below live ones. The comparison table carries the closing date too.
+- **Virtual postcode did this too — remote kept remote.** Cleaned location text now accepts "Remote", "Hybrid" and "Home-based" as real answers rather than falling back to the search postcode (which made home-based adverts look local).
+- **Filenames.** `Stores & Counter Assistant` no longer produces `Stores  Counter Assistant.doc` (double space).
+## December 2026 — rival research and 26-CV testing
+
+Rivals all measure keyword overlap and treat a missing keyword as a gap to fill (see
+`docs/MARKET_CHECKFIRST.md`). None checks whether a credential is current, whether the pay is legal, who
+the employer actually is, or whether a visa is possible. That is the gap this round widened.
+
+- **Em-dash bullets destroyed CV structure.** `sanitizeDocText` used `\s` around dashes, and `\s`
+  matches newlines, so "PRESENT\n— Supervised five staff" was collapsed to one line. Any CV using em
+  dashes (very common) lost every duty behind the role heading. Now only spaces and tabs are consumed.
+- **CV formats now read as written:** en/em-dash and arrow/square bullets, emoji headings, pipe-delimited
+  Word tables, two-column pastes (split before sanitising, which is what collapses the gutter), `MM/YYYY`
+  date ranges, `Name:` labels, and `CURRICULUM VITAE` headers.
+- **Names.** A job title is no longer taken as the candidate's name ("Warehouse Operative" in a letter),
+  emoji are stripped from a name, and headings, digits, sentences and lines longer than five words are
+  rejected as names.
+- **Double full stop.** "the same standard this role would need.. The job also involves…" — now collapsed,
+  with ellipses left alone.
+- **New advert findings:** agency-placed adverts ("our client"), stated no-sponsorship, and pro-rata pay
+  converted to the real annual and hourly figure at the stated hours.
+- **Testing:** 26 CVs (22 by sector and format, 2 published Prospects examples, plus pathological inputs)
+  run through review, match, all four documents and the fabrication audit. No crashes, no fabrication
+  flags; the published examples score 90 and 95. The harness lives outside the repo.
+- **Expired credentials were still scored as held.** `stripNegatedClaims` only cut a denial that came
+  *before* the credential, so "SIA licence (expired 2023)" survived as evidence and the advert listed
+  SIA as proven. A second pattern now removes credential-then-denial wording (expired, lapsed, revoked,
+  awaiting renewal), so the advert lists it as not shown instead.
+- **Sponsorship dealbreaker.** New "I need visa sponsorship" filter: the same advert sentence is a
+  caution to most users and a red blocker to someone who needs a visa.
+- **Rolled-up holiday pay** converted to a basic rate (12.07%).
+- **Early-shift caution** when the user travels by public transport and the advert starts before 06:00.
+- **Re-advertised post** wording flagged.
+- **Card text was sliced mid-sentence.** `.jdesc-clamp` used a fixed `max-height: 230px` with
+  `overflow: hidden`, so a line was cut through the middle at the bottom of every card. It now clamps
+  on whole lines with a soft fade, and the "Show remaining" button only appears when there is
+  actually something hidden (it used to appear on 13 of 13 cards; now 6 of 13).
+- **Two pay bugs visible on the cards.** A rate repeated on both sides of a range ("£14.96 to £14.96 an
+  hour") now reads once; and the job-type cleaner split "£40,000" on its comma and re-joined it as
+  "£40 · 000", so a salary could appear inside the contract type. Salary-like segments are dropped and
+  a town is never accepted as a contract type.
+- **Relay scaffolding.** CharityJob markdown arrived with `[](https://… "Saved jobs")` and
+  `![Image 7: …](javascript:void(0))` inside the description. Those are stripped, at parse time and again
+  at render so listings cached from an earlier session are cleaned too.
+- **Excerpts say so.** Boards that return only part of the card text (NHS, for one) now get
+  "Search-card excerpt — open the advert for the rest" instead of an ellipsis that looks like a failure.
+- **Suite is now 538 checks** (`npm test`), including relay-parser fixtures, escaping checks for all five document kinds, and the comparison model.
+
+## State at the end of the December 2026 session
+
+Everything below is **uncommitted in the working tree** and was verified with `npm test` (699 checks),
+`npm run lint` and `npm run build:extension`. Nothing was committed, pushed, deployed or published.
+
+| File | What changed |
+|---|---|
+| `index.html` | Credential matching, advert findings, CV format normalisation, card rendering, comparison, closing dates, save-from-search |
+| `scripts/docquality.mjs` | ~120 new checks: typography, credentials, sponsorship, pay arithmetic, cards, comparison |
+| `scripts/smoke.mjs` | Relay-path fixtures, salary/type cleaning, title-from-URL |
+| `scripts/cvformats.mjs` | **New.** Ten invented CVs in the formats candidates actually submit; 161 checks |
+| `checkfirst-extension/manifest.firefox.json` | **New.** Firefox build of the MV3 manifest with a Gecko id |
+| `scripts/build-extension.mjs` | **New.** Packages Chrome-family and Firefox builds into `dist-extension/` |
+| `docs/MARKET_CHECKFIRST.md` | **New.** Rival comparison and how each UK gap is addressed |
+| `README.md`, `AGENTS.md`, this file | Facts, counts and version lines kept true |
+
+To publish tomorrow:
+
+```bash
+npm test && npm run lint          # 699 checks, then tsc
+git add -A
+git commit -m "Honest credential matching, UK advert findings, CV format normalisation, Firefox build"
+git push
+```
+
+### What is still open
+
+- **Firefox extension** packages and validates, but has not been loaded in a browser here. If it
+  misbehaves, `chrome.scripting.executeScript` is the likely cause; add a `browser.*` fallback.
+- **Company existence check** (Companies House), **repost detection across sessions**, **interview
+  dates in the tracker**, **bus/train travel time** — all would need an external API or extra state.
+- The CharityJob relay still puts `Employer, Place` in the location field when the employer parses as
+  a number; new parses no longer read the number as the company, but the location keeps both.
+- The 26-CV stress matrix used during the session lived in `/tmp` and is gone; `scripts/cvformats.mjs`
+  now holds ten of its cases permanently.

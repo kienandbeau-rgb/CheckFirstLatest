@@ -7,9 +7,10 @@
     "dev": "tsx server.ts",
     "build": "vite build",
     "start": "tsx server.ts",
-    "test": "node scripts/smoke.mjs && node scripts/docquality.mjs",
+    "test": "node scripts/smoke.mjs && node scripts/docquality.mjs && node scripts/cvformats.mjs",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "build:extension": "node scripts/build-extension.mjs"
   },
   "dependencies": {
     "express": "^4.21.2"

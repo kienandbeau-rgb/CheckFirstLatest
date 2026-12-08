@@ -55,7 +55,7 @@ sandbox.globalThis = sandbox;
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(code + `
-globalThis.__doc = {buildDeterministicDrafts, buildInterviewPrep, formatSingleDocumentHtml, sanitizeDocText, normalizeProse, cleanPastedAdvert, analyzeDeterministic, inferSkillsFromExperience, cfAdvertFacts, extractCvAndAdvertContext, buildDocumentCss, DEFAULT_CV_THEME, SAMPLE_DATA, analyzeCvHealth, buildImprovedCv, tidyCvLine, buildPivotSuggestions, pivotAdvertGaps, heldTicketsSentence, UK_TICKETS, SKILL_BANK};
+globalThis.__doc = {buildDeterministicDrafts, buildInterviewPrep, formatSingleDocumentHtml, sanitizeDocText, normalizeProse, cleanPastedAdvert, analyzeDeterministic, inferSkillsFromExperience, cfAdvertFacts, extractCvAndAdvertContext, buildDocumentCss, DEFAULT_CV_THEME, SAMPLE_DATA, analyzeCvHealth, buildImprovedCv, tidyCvLine, buildPivotSuggestions, pivotAdvertGaps, heldTicketsSentence, UK_TICKETS, SKILL_BANK, auditZeroFabrication, cfBulletClause, splitOrgAndPlace, buildCompareModel, cleanJobLocationText, jobClosingState, tidyDocPunctuation, stripNegatedClaims, cleanJobSalaryText, cleanJobTypeText, stripRelayArtefacts, cleanJobDateText};
 `, sandbox, {timeout: 30000});
 
 const api = sandbox.__doc;
@@ -430,6 +430,248 @@ ok('cv rebuild: normal line-broken input is not flagged', api.buildImprovedCv(me
 // --- interview prep still grounded ---
 ok('interview prep names the role', /INTERVIEW PREP/i.test(care.drafts.interviewPrep) && /Night Care Assistant/.test(care.drafts.interviewPrep));
 ok('interview prep quotes no invented figures', !/\b(?:1[3-9]|2[0-9]|[3-9]\d)\s+years\b/.test(care.drafts.interviewPrep));
+
+// --- a CV that denies a licence must never have it claimed back ---
+const guardCv = `Darren Pike \u2014 Labourer (Manchester)
+07700 900125 \u00b7 darren.pike@example.com
+CSCS card (valid to 2028). Right to work in the UK. Full UK driving licence.
+
+EXPERIENCE
+Groundworker \u00b7 Keltbray (2020\u20132025)
+- Dug trenches, laid drainage and prepared sub-base for concrete pours.
+- Operated a dumper and a compaction plate.
+- Kept plant and tools maintained and reported defects.`;
+
+const guardAdvert = `Security Officer
+Northern Guarding Ltd \u2014 Manchester M1
+\u00a314.00 per hour, 48 hours per week, nights and weekends
+
+We are recruiting SIA licensed Security Officers for a city centre site.
+
+Duties:
+- Patrol the building and log incidents
+- Control access at the reception desk
+- Respond to alarms and liaise with the police
+
+Requirements:
+- Valid SIA door supervisor licence essential`;
+
+const guard = generate('Security Officer', 'Northern Guarding Ltd', guardAdvert, guardCv, 'Right to work in the UK \u00b7 CSCS card, no SIA licence');
+const guardText = `${guard.drafts.cvSummary}\n${guard.drafts.whyGoodFit}\n${guard.drafts.coverLetter}`;
+ok('licence: a denied SIA is never claimed as experience', !/hands-on experience in SIA|experience in SIA/i.test(guardText));
+ok('licence: never listed among skills to bring', !/I would bring (?:an )?SIA\b|I have (?:hands-on )?experience in (?:an )?SIA/i.test(guardText));
+ok('licence: the gap is stated plainly instead', /(?:do not hold|do not have)/i.test(guardText));
+ok('licence: a credential line is never read as a job title', !/worked as ([^.]{0,80})\./i.test(guardText) || !/(?:licence|card|cscs|sia|dbs)/i.test((guardText.match(/worked as ([^.]{0,80})\./i) || ['', ''])[1]));
+ok('licence: zero-fabrication audit passes', api.auditZeroFabrication(guard.drafts, guardCv, 'CSCS card, no SIA licence').length === 0);
+
+// --- bullet and duty grammar hold across every fixture ---
+const allDocText = [...docs, guard].map(d => `${d.drafts.cvSummary}\n${d.drafts.whyGoodFit}\n${d.drafts.coverLetter}`).join('\n');
+ok('grammar: no bare gerund after "I"', !/\bI (?:picking|packing|using|serving|stocking|cleaning|loading|restocking)\b/i.test(allDocText));
+ok('grammar: a noun phrase is not forced into "I have"', !/\bI have (?:also )?(?:stock checks|cycle counts|deliveries)\b/i.test(allDocText));
+ok('grammar: duty verbs are not used as nouns', !/\b(?:covers|built around|asks for) (?:respond|control|patrol|liaise|serve|greet)\b/i.test(allDocText));
+ok('grammar: no sentence starts with a lowercase letter', !/(?:^|\n)[a-z]/.test([...docs, guard].map(d => d.drafts.coverLetter).join('\n')));
+ok('bullet frames: a gerund keeps its verb', api.cfBulletClause('picking and packing orders', 'have'), 'I have been picking and packing orders');
+ok('bullet frames: a noun phrase gets a verb', api.cfBulletClause('stock checks and cycle counts', 'also'), 'I covered stock checks and cycle counts');
+ok('bullet frames: a past-tense bullet is left alone', api.cfBulletClause('Served customers on the till', 'also'), 'I served customers on the till');
+
+// --- document HTML: escaping and an unknown kind must never produce a blank file ---
+{
+  const injected = 'Hello <script>alert(1)</script> and <img src=x onerror=alert(2)> there.\n\nSecond paragraph.';
+  for (const kind of ['cv', 'letter', 'why', 'prep', 'outreach']) {
+    const h = api.formatSingleDocumentHtml(kind, injected);
+    ok(`html ${kind}: script payload escaped`, !/<\s*(?:script|img|iframe)\b/i.test(h), h.slice(0, 80));
+    ok(`html ${kind}: payload text still present`, /Hello/.test(h) && h.length > 400);
+  }
+  const unknown = api.formatSingleDocumentHtml('bogus-kind', 'Some text here.\n\nAnother line.');
+  ok('html: an unknown kind still renders the text', /Some text here/.test(unknown) && unknown.length > 200, `${unknown.length} chars`);
+}
+
+// --- outreach proof line keeps its grammar ---
+{
+  const messyDoc = 'JAMIE O\'ROURKE\nLeeds, LS9\n07700 900128\nEXPERIENCE\nWarehouse Operative - ASOS, Barnsley 2019 - present\n  * picking and packing orders to target\n  * stock checks and cycle counts\nEDUCATION\nGCSE Maths C, English C';
+  const shopAdv = 'Warehouse Picker\nASOS — Barnsley S71\n£12.40 per hour\nPicking and packing customer orders using handheld scanners. Stock checks.\nMust have experience in a warehouse.';
+  const shop = generate('Warehouse Picker', 'ASOS', shopAdv, messyDoc, 'Right to work in the UK');
+  ok('outreach: a noun-phrase bullet gets a verb', !/I have stock checks/i.test(shop.drafts.outreach), (shop.drafts.outreach.match(/I have [^.]{0,40}/i) || [''])[0]);
+  ok('outreach: no fabrication introduced', api.auditZeroFabrication(shop.drafts, messyDoc, '').length === 0);
+}
+
+// --- naming the job is not claiming its licence ---
+{
+  const fakeDrafts = {cvSummary: '', whyGoodFit: '', coverLetter: 'I am applying for the HGV Class 2 Driver role at Bidfood. I have worked on building sites for five years.', outreach: 'Subject: Application - HGV Class 2 Driver, Bidfood'};
+  ok('audit: a job title is not a licence claim', api.auditZeroFabrication(fakeDrafts, 'Labourer with five years on building sites.', '').length === 0, JSON.stringify(api.auditZeroFabrication(fakeDrafts, 'Labourer with five years on building sites.', '')));
+  const realClaim = {cvSummary: '', whyGoodFit: '', coverLetter: 'I hold a valid SIA door supervisor licence and a CSCS card.', outreach: ''};
+  ok('audit: a real licence claim is still caught', api.auditZeroFabrication(realClaim, 'Labourer.', '').length > 0);
+}
+
+// --- expired cards are called out, current ones are left alone ---
+{
+  const expiredCv = `Jamie Roe — Warehouse Operative (Leeds)\njamie.roe@example.com · 07700 900123\nFLT counterbalance licence (expired 2023)\nCSCS card (valid to 2028)\n\nEXPERIENCE\nWarehouse Operative · ASOS, Barnsley (2019 - present)\n- Picking and packing orders to target.\n- Using handheld scanners.`;
+  const health = api.analyzeCvHealth(expiredCv);
+  ok('coach: an expired card is flagged', health.findings.some(f => /expired card/i.test(f.label)), JSON.stringify(health.findings.map(f => f.label)));
+  ok('coach: a current card is not flagged', !health.findings.some(f => /passes|has passed/i.test(f.label)), JSON.stringify(health.findings.map(f => f.label)));
+}
+
+// --- a years-of-experience requirement is reported, not silently passed ---
+{
+  const shopAdv = 'Sales Assistant\nFenwick — Leeds LS1 5AT\n£11.94 per hour\n\nWe need an enthusiastic Sales Assistant with at least one year of retail experience to support our floor.\n\nRequirements:\n- 1 year retail experience essential';
+  const firstJobCv = 'Casey Mullan\n07700 900124\n\nEXPERIENCE\nVolunteer Retail Assistant · St Gemma\'s Hospice Shop (2024)\n- Served customers on the till and handled cash and card payments.';
+  const firstJob = generate('Sales Assistant', 'Fenwick', shopAdv, firstJobCv, 'Right to work in the UK');
+  ok('screening: a years-of-experience requirement is reported', firstJob.det.findings.some(f => /experience asked for|experience requirement/i.test(f.label)), JSON.stringify(firstJob.det.findings.map(f => f.label)));
+  const sampleDet = api.analyzeDeterministic(api.cleanPastedAdvert(S.advertText), S.cvText, S.extraInfo, constraints);
+  ok('screening: an experience area the CV shows is not flagged', !sampleDet.findings.some(f => /^Experience requirement/i.test(f.label)), JSON.stringify(sampleDet.findings.map(f => f.label)));
+}
+
+// --- employer/place split on one-line cards ---
+{
+  const split = api.splitOrgAndPlace('International Society of Respiratory Viruses, Remote');
+  ok('cards: an employer and a place split cleanly', Boolean(split) && split.org === 'International Society of Respiratory Viruses' && split.place === 'Remote', JSON.stringify(split));
+  ok('cards: a town pair is not treated as an employer', api.splitOrgAndPlace('Leeds, West Yorkshire') === null);
+}
+
+// --- card text that used to read like a fault ---
+{
+  ok('cards: an identical pay range is written once', api.cleanJobSalaryText('£14.96 to £14.96 an hour') === '£14.96 an hour', api.cleanJobSalaryText('£14.96 to £14.96 an hour'));
+  ok('cards: a real pay range survives', api.cleanJobSalaryText('£40,000 - £45,000 per annum') === '£40,000 - £45,000 per annum');
+  ok('cards: a location glued onto the salary is cut off', api.cleanJobSalaryText('£40,000 - £45,000 per annum · Leeds, West Yorkshire') === '£40,000 - £45,000 per annum');
+  ok('cards: a pay figure is never read as a contract type', !/£|per annum/.test(api.cleanJobTypeText('£40,000 - £45,000 per annum, Leeds')), api.cleanJobTypeText('£40,000 - £45,000 per annum, Leeds'));
+  ok('cards: a real contract type still reads', api.cleanJobTypeText('Full-time, Permanent') === 'Full-time · Permanent', api.cleanJobTypeText('Full-time, Permanent'));
+}
+
+// --- relay scaffolding and card excerpts ---
+{
+  const junk = api.stripRelayArtefacts('[](https://www.charityjob.co.uk/jobs?Keywords=x# "Saved jobs")\n![Image 7: Sands ](javascript:void(0) "Sands ")\nCRM, Data and Insight Manager\n- Patrol the site and log incidents\n');
+  ok('relay: link scaffolding is removed', !/https?:|javascript:|Saved jobs/.test(junk), JSON.stringify(junk));
+  ok('relay: the advert lines and bullets survive', junk === 'CRM, Data and Insight Manager\n- Patrol the site and log incidents', JSON.stringify(junk));
+  ok('cards: a button after the date is not part of it', api.cleanJobDateText('2 weeks ago Apply Now') === '2 weeks ago', api.cleanJobDateText('2 weeks ago Apply Now'));
+  ok('cards: a plain posted date is untouched', api.cleanJobDateText('18 November 2026') === '18 November 2026');
+}
+
+// --- typography that used to destroy structure ---
+{
+  const dashed = api.sanitizeDocText('EXPERIENCE\nSUPERVISOR — THE SHOP — 2018 — PRESENT\n— Supervised five staff\n— Reconciled tills');
+  ok('typography: an em-dash bullet stays on its own line', dashed.includes('\n- Supervised five staff'), JSON.stringify(dashed));
+  ok('typography: an em-dash range stays one line', dashed.includes('SUPERVISOR - THE SHOP - 2018 - PRESENT'), JSON.stringify(dashed));
+  ok('typography: a double full stop is collapsed', api.tidyDocPunctuation('this role would need.. The job also involves stock.') === 'this role would need. The job also involves stock.');
+  ok('typography: an ellipsis is left alone', api.tidyDocPunctuation('Wait... really') === 'Wait... really');
+  ok('typography: a comma before a full stop is tidied', api.tidyDocPunctuation('and that is it,.') === 'and that is it.');
+}
+
+// --- UK contract realities the advert states ---
+{
+  const base = (body) => `${body}\n\nDuties:\n- Pick orders and check stock\n- Keep the warehouse tidy\n\nRequirements:\n- Two years of warehouse experience\n`;
+  const find = (advert, re) => api.analyzeDeterministic(advert, careCv, '', constraints).findings.find(f => re.test(f.label));
+
+  ok('advert: agency placement is named as an agency', !!find(base('Warehouse Operative\nOur client, a national distributor, needs two pickers.\n£13.50 per hour'), /placed by an agency/));
+  ok('advert: a direct employer is not called an agency', !find(base('Warehouse Operative\nWeald Trade Supplies is a family business in Leeds.\n£13.50 per hour'), /placed by an agency/));
+  ok('advert: no-sponsorship wording is reported', !!find(base('Warehouse Operative\n£13.50 per hour\nPlease note we are unable to offer sponsorship for this role.'), /cannot sponsor a visa/));
+  ok('advert: a normal advert raises no visa note', !find(base('Warehouse Operative\n£13.50 per hour\nRight to work in the UK required.'), /cannot sponsor a visa/));
+
+  // The credential that is there but out of date: the exact case keyword matchers get wrong.
+  ok('credential: an expired licence is cut from the evidence', !/\bsia\b/i.test(api.stripNegatedClaims('SIA licence (expired 2023)')), api.stripNegatedClaims('SIA licence (expired 2023)'));
+  ok('credential: a current licence survives', /\bsia\b/i.test(api.stripNegatedClaims('SIA licence valid to 2027')));
+  ok('credential: lapsed DBS is cut from the evidence', !/\bdbs\b/i.test(api.stripNegatedClaims('DBS certificate - lapsed 2022')));
+  const siaAdvert = 'Security Officer\n£13.00 per hour\n\nDuties:\n- Patrol the site and log incidents\n\nRequirements:\n- SIA licence essential\n- Experience in security';
+  const siaCv = 'Jamie Scott\njamie@example.com\nLeeds LS1\n\nEXPERIENCE\nSecurity Officer - Securitas (2015 - 2024)\n- Patrolled three sites per shift\n- Wrote 200 incident reports a year\n\nLICENCES\nSIA licence (expired 2023)';
+  const siaDet = api.analyzeDeterministic(siaAdvert, siaCv, '', constraints);
+  ok('credential: an expired SIA licence is not counted as held', !siaDet.proven.includes('SIA licence'), siaDet.proven.join(','));
+  ok('credential: it is listed as not shown instead', siaDet.missing.includes('SIA licence'), siaDet.missing.join(','));
+
+  const lapsedCv = "Jamie Scott\njamie@example.com\n\nEXPERIENCE\nWarehouse Operative - ASOS (2019 - 2024)\n- Picked and packed orders\n\nFLT counterbalance licence (expired 2023)";
+  const quoted = {cvSummary: 'WORK EXPERIENCE\n2019 to Present\n- Picked and packed orders\n\nFLT counterbalance licence (expired 2023)', whyGoodFit: '', coverLetter: '', outreach: ''};
+  ok('audit: quoting the CV\'s own expired licence is not fabrication', api.auditZeroFabrication(quoted, lapsedCv, '').length === 0, api.auditZeroFabrication(quoted, lapsedCv, '').join(','));
+  const claimed = {cvSummary: 'I hold a valid forklift licence and use it daily.', whyGoodFit: '', coverLetter: '', outreach: ''};
+  ok('audit: claiming a lapsed licence is still caught', api.auditZeroFabrication(claimed, lapsedCv, '').includes('Forklift licence'));
+
+  const sponsorAdvert = base('Warehouse Operative\n£13.50 per hour\nWe are unable to offer sponsorship for this role.');
+  const needVisa = api.analyzeDeterministic(sponsorAdvert, careCv, '', Object.assign({}, constraints, {needSponsorship: true}));
+  ok('sponsorship: a no-sponsorship advert becomes a dealbreaker when sponsorship is needed', !!needVisa.findings.find(f => f.level === 'red' && /no visa sponsorship/.test(f.label)));
+  ok('sponsorship: it stays a caution when it is not needed', !api.analyzeDeterministic(sponsorAdvert, careCv, '', constraints).findings.some(f => f.level === 'red' && /sponsorship/.test(f.label)));
+
+  const earlyAdvert = base('Warehouse Operative\n£13.50 per hour\nShifts start at 05:00, Monday to Friday.');
+  ok('travel: a pre-06:00 start with public transport is raised', !!api.analyzeDeterministic(earlyAdvert, careCv, '', Object.assign({}, constraints, {transit: true})).findings.find(f => /first bus/.test(f.label)));
+  ok('travel: it is not raised when driving', !api.analyzeDeterministic(earlyAdvert, careCv, '', Object.assign({}, constraints, {transit: false})).findings.some(f => /first bus/.test(f.label)));
+
+  ok('advert: a re-advertised post is noted', !!api.analyzeDeterministic(base('Warehouse Operative\n£13.50 per hour\nThis role has been re-advertised.'), careCv, '', constraints).findings.find(f => /re-advertised/.test(f.label)));
+
+  const holiday = api.analyzeDeterministic('Warehouse Operative\n£13.50 per hour, inclusive of holiday pay\n\nDuties:\n- Pick orders and check stock\n\nRequirements:\n- Warehouse experience', careCv, '', constraints);
+  const holLine = holiday.findings.find(f => /rolled-up holiday/.test(f.label));
+  ok('pay: rolled-up holiday pay is converted to a basic rate', !!holLine && /£12\.05\/hr basic/.test(holLine.label), holLine && holLine.label);
+
+  const prorata = api.analyzeDeterministic('Administrator\nSalary: £24,000 per annum pro rata, 18.75 hours per week\n\nDuties:\n- Manage records and bookings\n\nRequirements:\n- Experience in an office', officeCv, '', constraints);
+  const proLine = prorata.findings.find(f => /Pro-rata:/.test(f.label));
+  ok('pay: pro-rata salary is converted to the real figure', !!proLine && /£12,000/.test(proLine.label), proLine && proLine.label);
+  ok('pay: the pro-rata rate is per hour too', !!proLine && /12\.31\/hr/.test(proLine.label), proLine && proLine.label);
+  const noHours = api.analyzeDeterministic('Administrator\nSalary: £24,000 per annum pro rata\n\nDuties:\n- Manage records\n\nRequirements:\n- Office experience', officeCv, '', constraints);
+  ok('pay: pro-rata without hours stays a caution, no invented figure', !noHours.findings.some(f => /Pro-rata:/.test(f.label)) && noHours.findings.some(f => /Pro-rata \/ FTE/.test(f.label)));
+}
+
+// --- CVs as they actually arrive ---
+{
+  const amyCaps = `AMY CLARKE\nAMY.CLARKE@EXAMPLE.COM — 07700 900321 — SHEFFIELD S2\n\nEXPERIENCE\nSUPERVISOR — THE GADGET SHOP — 2018 — PRESENT\n— Supervised a team of five across a 4,000 sq ft store\n— Reconciled tills totalling £8,000 per day\n`;
+  const amyHealth = api.analyzeCvHealth(amyCaps);
+  ok('cv: em-dash bullets count as bullets', amyHealth.stats.bullets === 2, amyHealth.stats.bullets);
+  ok('cv: em-dash date range counts as a role', amyHealth.stats.roles === 1, amyHealth.stats.roles);
+  ok('cv: em-dash bullets are reviewed as duties', amyHealth.findings.every(f => !/No bullet points/.test(f.label)));
+
+  const slashDates = `Nadia Hussain\nnadia.hussain@example.com\nBradford BD1\n\nEMPLOYMENT HISTORY\nPharmacy Dispenser | Boots | 01/2019 - 06/2024\n- Dispensed 200 prescriptions per day\n\nCounter Assistant | Rowlands Pharmacy | 09/2016 - 12/2018\n- Served 80 customers a day\n`;
+  ok('cv: MM/YYYY date ranges count as roles', api.analyzeCvHealth(slashDates).stats.roles === 2, api.analyzeCvHealth(slashDates).stats.roles);
+
+  const emoji = `Kai Robinson\nkai.robinson@example.com\nLeeds LS9\n\n🚀 PROFILE\nFast learner with 2 years in food production.\n\n💼 EXPERIENCE\nProduction Operative — Fox's Biscuits (2022 – Present)\n▪ Operated two packing lines producing 3,000 packs an hour\n▪ Completed quality checks every 30 minutes\n\n📚 EDUCATION\nLevel 2 Food Safety`;
+  const emojiHealth = api.analyzeCvHealth(emoji);
+  ok('cv: emoji headings still give sections', emojiHealth.stats.sections.includes('experience') && emojiHealth.stats.sections.includes('education'), emojiHealth.stats.sections.join('/'));
+  ok('cv: arrow/square bullets count as bullets', emojiHealth.stats.bullets === 2, emojiHealth.stats.bullets);
+  ok('cv: a name with an emoji loses the emoji', api.extractCvAndAdvertContext('Zoe Bennett 🎯\nzoe@example.com\nLeeds', '', []).candidateName === 'Zoe Bennett');
+
+  const pipes = `| Name | Tomasz Kowalski |\n| Email | t.kowalski@example.com |\n\n| EXPERIENCE | |\n| Production Operative | Walkers Snacks |\n| 2020 - 2024 | Ran two packing lines |\n`;
+  ok('cv: pipe tables yield a name', api.extractCvAndAdvertContext(pipes, '', []).candidateName === 'Tomasz Kowalski');
+  ok('cv: pipe tables keep a dated role', api.analyzeCvHealth(pipes).stats.roles === 1, api.analyzeCvHealth(pipes).stats.roles);
+
+  const twoCol = `SAM OKAFOR\nNorwich NR1 3AB\n07700 900123\n\nSKILLS                    EXPERIENCE\nSage 50                   Office Administrator | Norse Community Services\nExcel                     2019 - 2024\nReception                 - Managed reception and room bookings\n`;
+  const twoColHealth = api.analyzeCvHealth(twoCol);
+  ok('cv: two-column paste yields a role', twoColHealth.stats.roles === 1, twoColHealth.stats.roles);
+  ok('cv: two-column paste yields the duty', twoColHealth.stats.bullets === 1, twoColHealth.stats.bullets);
+
+  ok('cv: a job title is never taken as the name', api.extractCvAndAdvertContext('Warehouse Operative\n\nSUMMARY\nHardworking operative with 4 years of experience.', '', []).candidateName === '');
+  ok('cv: a heading is never taken as the name', api.extractCvAndAdvertContext('KEY SKILLS\nCustomer service and cash handling.\n', '', []).candidateName === '');
+  ok('cv: "Name:" label is understood', api.extractCvAndAdvertContext('CURRICULUM VITAE\n\nName: Peter Adeyemi\nTelephone: 07700 900202', '', []).candidateName === 'Peter Adeyemi');
+}
+
+// --- closing dates on the cards ---
+{
+  const day = 86400000;
+  const iso = (offset) => new Date(Date.now() + offset * day).toISOString().slice(0, 10);
+  ok('closing: yesterday reads as closed', api.jobClosingState({closingDate: iso(-1)})?.tone === 'red');
+  ok('closing: in two days reads as closing soon', api.jobClosingState({closingDate: iso(2)})?.label === 'Closes in 2 days');
+  ok('closing: today reads plainly', api.jobClosingState({closingDate: iso(0)})?.label === 'Closes today');
+  ok('closing: far ahead adds no badge', api.jobClosingState({closingDate: iso(20)}) === null);
+  ok('closing: no date adds no badge', api.jobClosingState({}) === null);
+  ok('closing: unreadable date adds no badge', api.jobClosingState({closingDate: 'ASAP'}) === null);
+}
+
+// --- a remote advert keeps saying so ---
+{
+  ok('cards: remote is kept, not replaced by the search postcode', api.cleanJobLocationText('Remote', 'LS1 4AP') === 'Remote', api.cleanJobLocationText('Remote', 'LS1 4AP'));
+  ok('cards: hybrid is kept', api.cleanJobLocationText('Hybrid', 'LS1 4AP') === 'Hybrid');
+  ok('cards: a real town still wins over the fallback', api.cleanJobLocationText('Leeds', 'LS1 4AP') === 'Leeds');
+}
+
+// --- pinned advert comparison ---
+{
+  const jobs = [
+    {title: 'Security Officer', company: 'Northern Guarding', description: 'Requirements:\n- Valid SIA licence essential\n- Own car required', proven: ['Customer service']},
+    {title: 'Store Assistant', company: 'Toolstation', description: 'Requirements:\n- Customer service experience essential\n- Own car required', proven: ['Customer service']}
+  ];
+  const model = api.buildCompareModel(jobs, '');
+  ok('compare: one column per pinned advert', model.columns.length === 2);
+  ok('compare: an employer is carried onto the column', model.columns[0].company === 'Northern Guarding');
+  ok('compare: requirements line up across adverts', model.rows.length >= 3, JSON.stringify(model.rows.map(r => r.label)));
+  ok('compare: every bullet of a list is read, not just the first', model.rows.some(r => /own car/i.test(r.label)), JSON.stringify(model.rows.map(r => r.label)));
+  ok('compare: each cell states evidence or the gap', model.rows.every(r => r.cells.every(c => ['In your CV', 'Not shown in your CV', '\u2014'].includes(c.text))));
+  ok('compare: capped at three adverts', api.buildCompareModel([...jobs, ...jobs, ...jobs]).columns.length === 3);
+  ok('compare: no adverts means no rows', api.buildCompareModel([]).rows.length === 0);
+  const withClosing = api.buildCompareModel([{title: 'Closing job', company: 'X', description: '', closingDate: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10)}]);
+  ok('compare: a closing date is carried onto the column', /^Closes in 2 days$/.test(withClosing.columns[0].closing), withClosing.columns[0].closing);
+}
 
 if (failures) {
   console.error(`\n${failures} document quality check(s) failed`);
